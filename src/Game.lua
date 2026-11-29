@@ -1,0 +1,45 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ГОНКА НА ВРЕМЯ!")
+Core.SetShop("1|Нитро +скорость — 100")
+Core.PassId = 0
+local cps = {}
+for _, c in workspace:WaitForChild("RaceCP"):GetChildren() do table.insert(cps, c) end
+table.sort(cps, function(a, b) return tonumber(a.Name) < tonumber(b.Name) end)
+local progress, startT = {}, {}
+Players.PlayerAdded:Connect(function(p)
+	p.CharacterAdded:Connect(function(char)
+		local d = Core.Data[p.UserId]
+		char.Humanoid.WalkSpeed = 16 + (d and d.Extra.Nitro or 0) * 20
+	end)
+end)
+for i, cp in cps do
+	cp.Touched:Connect(function(hit)
+		local p = Players:GetPlayerFromCharacter(hit.Parent)
+		if not p then return end
+		if i == 1 then startT[p] = tick(); progress[p] = 1
+		elseif progress[p] == i - 1 then
+			progress[p] = i
+			if i == #cps then
+				local t = tick() - (startT[p] or tick())
+				local d = Core.Data[p.UserId]
+				local reward = math.max(50, math.floor(2000 - t * 20))
+				d.Coins += reward
+				Core.Notify(p, string.format("Финиш! %.1f сек, +%d монет", t, reward))
+				progress[p] = nil
+				Core.Sync(p)
+			end
+		end
+	end)
+end
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if id == 1 and d.Coins >= 100 then
+		d.Coins -= 100
+		d.Extra.Nitro = (d.Extra.Nitro or 0) + 1
+		if p.Character then p.Character.Humanoid.WalkSpeed += 20 end
+		return true
+	end
+	return false
+end
