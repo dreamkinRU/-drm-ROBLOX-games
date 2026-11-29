@@ -5,14 +5,14 @@ local BadgeService = game:GetService("BadgeService")
 local Core = require(RS:WaitForChild("Core"))
 
 local DAY = 86400
-local BADGES = {FirstAction = 0, Rich10k = 0}
+local BADGES = {FirstAction = 0, Rich10k = 0, Rich100k = 0, Veteran60 = 0}
 local CODES = {WELCOME = 500, BOOST = 1000, STAR = 2500}
 local TIPS = {
 	"Не забывай про ежедневные задания слева!",
 	"Промокод WELCOME даёт +500 монет!",
 	"Купи x2 — и весь доход удвоится.",
-	"Заходи каждый день: бонус за возвращение до 7 дней!",
-	"Выполняй квесты — награды суммируются.",
+	"Заходи каждый день: 7-й день подряд даёт x7!",
+	"Недельные задания справа внизу — награды до +20 000!",
 }
 
 local QUESTS = {
@@ -21,19 +21,41 @@ local QUESTS = {
 	{id = "coins10k", desc = "иметь 10 000 монет", target = 10000, reward = 1000, kind = "coins"},
 }
 
+local WEEKLY = {
+	{id = "w_act1000", desc = "1000 действий за неделю", target = 1000, reward = 5000, kind = "actions"},
+	{id = "w_min60", desc = "60 минут за неделю", target = 60, reward = 3000, kind = "minutes"},
+	{id = "w_coins100k", desc = "100 000 монет за неделю", target = 100000, reward = 20000, kind = "coins"},
+}
+
+local function weekId() return os.date("%Y-%W") end
+
 local function questProgress(d, q)
 	if q.kind == "actions" then return d.Extra.Actions or 0
 	elseif q.kind == "minutes" then return d.Extra.PlayMinutes or 0
 	else return d.Coins end
 end
 
+local function weeklyProgress(d, q)
+	local base = d.Extra.WeekBase or {actions = 0, minutes = 0}
+	if q.kind == "actions" then return (d.Extra.Actions or 0) - base.actions
+	elseif q.kind == "minutes" then return (d.Extra.PlayMinutes or 0) - base.minutes
+	else return d.Coins end
+end
+
 local function questsString(p)
 	local d = Core.Data[p.UserId]
 	if not d then return "" end
+	d.Extra = d.Extra or {}
 	local done = d.Extra.QuestDone or {}
 	local lines = {}
 	for _, q in QUESTS do
 		local mark = done[q.id] and "✔" or (math.min(questProgress(d, q), q.target) .. "/" .. q.target)
+		table.insert(lines, q.desc .. " → +" .. q.reward .. " [" .. mark .. "]")
+	end
+	table.insert(lines, "— неделя —")
+	local wdone = d.Extra.WeekDone or {}
+	for _, q in WEEKLY do
+		local mark = wdone[q.id] and "✔" or (math.min(weeklyProgress(d, q), q.target) .. "/" .. q.target)
 		table.insert(lines, q.desc .. " → +" .. q.reward .. " [" .. mark .. "]")
 	end
 	return table.concat(lines, "\n")
@@ -112,7 +134,7 @@ Players.PlayerRemoving:Connect(function(p)
 	if d then d.Extra.LastSeen = os.time() end
 end)
 
-local function checkQuests(p)
+local function checkDaily(p)
 	local d = Core.Data[p.UserId]
 	if not d then return end
 	d.Extra = d.Extra or {}
@@ -130,18 +152,55 @@ local function checkQuests(p)
 			Core.Sync(p)
 		end
 	end
+end
+
+local function checkWeekly(p)
+	local d = Core.Data[p.UserId]
+	if not d then return end
+	d.Extra = d.Extra or {}
+	local w = weekId()
+	if d.Extra.WeekId ~= w then
+		d.Extra.WeekId = w
+		d.Extra.WeekBase = {actions = d.Extra.Actions or 0, minutes = d.Extra.PlayMinutes or 0}
+		d.Extra.WeekDone = {}
+	end
+	d.Extra.WeekDone = d.Extra.WeekDone or {}
+	for _, q in WEEKLY do
+		if not d.Extra.WeekDone[q.id] and weeklyProgress(d, q) >= q.target then
+			d.Extra.WeekDone[q.id] = true
+			d.Coins += q.reward
+			Core.Notify(p, "Недельное задание: " .. q.desc .. " → +" .. q.reward)
+			Core.Sync(p)
+		end
+	end
+end
+
+local function checkBadges(p)
+	local d = Core.Data[p.UserId]
+	if not d then return end
+	d.Extra = d.Extra or {}
 	if BADGES.FirstAction ~= 0 and (d.Extra.Actions or 0) >= 1 then
 		pcall(function() BadgeService:AwardBadge(p, BADGES.FirstAction) end)
 	end
 	if BADGES.Rich10k ~= 0 and d.Coins >= 10000 then
 		pcall(function() BadgeService:AwardBadge(p, BADGES.Rich10k) end)
 	end
+	if BADGES.Rich100k ~= 0 and d.Coins >= 100000 then
+		pcall(function() BadgeService:AwardBadge(p, BADGES.Rich100k) end)
+	end
+	if BADGES.Veteran60 ~= 0 and (d.Extra.PlayMinutes or 0) >= 60 then
+		pcall(function() BadgeService:AwardBadge(p, BADGES.Veteran60) end)
+	end
 end
 
 task.spawn(function()
 	while true do
 		task.wait(5)
-		for _, p in Players:GetPlayers() do checkQuests(p) end
+		for _, p in Players:GetPlayers() do
+			checkDaily(p)
+			checkWeekly(p)
+			checkBadges(p)
+		end
 	end
 end)
 
@@ -150,10 +209,7 @@ task.spawn(function()
 		task.wait(30)
 		for _, p in Players:GetPlayers() do
 			local d = Core.Data[p.UserId]
-			if d then
-				checkQuests(p)
-				pcall(function() getLB():SetAsync(p.UserId, d.Coins) end)
-			end
+			if d then pcall(function() getLB():SetAsync(p.UserId, d.Coins) end) end
 		end
 	end
 end)
