@@ -1,0 +1,62 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ЗАЩИЩАЙ БАЗУ!")
+Core.SetShop("1|Башня — 50;2|Пушка — 300;3|Лазер — 2000")
+Core.PassId = 0
+local COST = {[1] = 50, [2] = 300, [3] = 2000}
+local towers = {}
+local path = {}
+for _, w in workspace:WaitForChild("Path"):GetChildren() do table.insert(path, w) end
+table.sort(path, function(a, b) return tonumber(a.Name) < tonumber(b.Name) end)
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if not COST[id] or d.Coins < COST[id] then return false end
+	d.Coins -= COST[id]
+	local t = Instance.new("Part", workspace)
+	t.Name = "Tower"
+	t.Size = Vector3.new(2, 6, 2)
+	t.Anchored = true
+	t.Color = Color3.fromRGB(80, 120, 255)
+	t.Position = Vector3.new(math.random(-25, 25), 3, math.random(-25, 25))
+	table.insert(towers, {part = t, dmg = id * 3, range = 15 + id * 10})
+	return true
+end
+local wave = 0
+task.spawn(function()
+	while true do
+		task.wait(6)
+		wave += 1
+		for i = 1, wave * 2 do
+			task.spawn(function()
+				local e = Instance.new("Part", workspace)
+				e.Name = "Enemy"
+				e.Size = Vector3.new(2, 2, 2)
+				e.Anchored = true
+				e.Color = Color3.fromRGB(220, 50, 50)
+				e.Position = path[1].Position + Vector3.new(0, 1, 0)
+				local hp = wave * 15
+				local wi = 1
+				while hp > 0 and e.Parent do
+					if wi < #path then
+						local target = path[wi + 1].Position
+						e.Position += (target - e.Position).Unit * 2.5
+						if (e.Position - target).Magnitude < 3 then wi += 1 end
+					end
+					for _, t in towers do
+						if (e.Position - t.part.Position).Magnitude < t.range then hp -= t.dmg end
+					end
+					task.wait(0.2)
+				end
+				if e.Parent then e:Destroy() end
+				if hp <= 0 then
+					for _, p in Players:GetPlayers() do
+						local d = Core.Data[p.UserId]
+						d.Coins += 10 + wave
+						Core.Sync(p)
+					end
+				end
+			end)
+		end
+	end
+end)
