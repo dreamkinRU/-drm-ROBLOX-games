@@ -15,16 +15,25 @@ function Core.OnBuy(p, id)
 	Core.Notify(p, "Яйцо треснуло! Вылупление через " .. hatchTime .. " сек...")
 	task.delay(hatchTime, function()
 		local char = p.Character
+		local m
 		if char and char.PrimaryPart then
-			local m = Instance.new("Part", workspace)
+			m = Instance.new("Part", workspace)
 			m.Name = pet
 			m.Size = Vector3.new(1.2, 1.2, 1.2)
 			m.Anchored = true
 			m.Color = Color3.fromRGB(math.random(80, 255), math.random(80, 255), math.random(80, 255))
 			m.Position = char.PrimaryPart.Position + Vector3.new(2, 1, 0)
 		end
+		if m then
+			task.spawn(function()
+				while m.Parent and p.Character and p.Character.PrimaryPart do
+					m.Position = p.Character.PrimaryPart.Position + Vector3.new(2, 1, 0)
+					task.wait(0.3)
+				end
+			end)
+		end
 		d.Extra.Pets = (d.Extra.Pets or 0) + 1
-		Core.Notify(p, "Вылупился: " .. pet .. "!")
+		Core.Notify(p, "Вылупился: " .. pet .. "! Он следует за тобой!")
 		Core.Sync(p)
 	end)
 	return true
