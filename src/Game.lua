@@ -12,7 +12,13 @@ function Core.OnBuy(p, id)
 	if not m or d.Coins < m.cost then return false end
 	d.Coins -= m.cost
 	d.Extra.Rate = (d.Extra.Rate or 0) + m.rate
-	Core.Notify(p, "Машина куплена!")
+	local mv = Instance.new("Part", workspace)
+	mv.Name = "Machine"
+	mv.Size = Vector3.new(4, 4, 4)
+	mv.Anchored = true
+	mv.Color = Color3.fromRGB(255, 140, 40)
+	mv.Position = Vector3.new(math.random(-15, 15), 2, math.random(-15, 15))
+	Core.Notify(p, "Машина куплена! Она видна на фабрике")
 	return true
 end
 function Core.OnAction(p)
