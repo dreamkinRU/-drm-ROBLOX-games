@@ -21,6 +21,7 @@ local Core = {}
 Core.Data = {}
 Core.StoreName = "default"
 Core.PassId = 0
+Core.Products = {}
 Core.OnAction = function(player) end
 Core.OnBuy = function(player, id) return false end
 Core.OnProduct = function(productId, data) end
@@ -60,6 +61,14 @@ end
 
 function Core.SetActionLabel(t) strVal("ActionLabel", t) end
 function Core.SetShop(t) strVal("ShopItems", t) end
+function Core.SetRobuxItems(t)
+	local parts = {}
+	for item in string.gmatch(t, "[^;]+") do
+		local id = tonumber(string.match(item, "([^|]+)|"))
+		if id and id ~= 0 then table.insert(parts, item) end
+	end
+	strVal("RobuxItems", table.concat(parts, ";"))
+end
 function Core.Notify(p, msg) notify:FireClient(p, msg) end
 
 Players.PlayerAdded:Connect(function(p)
@@ -116,6 +125,8 @@ MPS.ProcessReceipt = function(info)
 	if info.ProductType == Enum.ProductType.GamePass and info.ProductId == Core.PassId then
 		d.Extra.X2 = true
 	elseif info.ProductType == Enum.ProductType.DeveloperProduct then
+		local f = Core.Products[info.ProductId]
+		if f then pcall(f, d) end
 		Core.OnProduct(info.ProductId, d)
 	end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
