@@ -54,3 +54,6 @@
 
 ## Sprint 8
 - Все ветки: X2-флаг в leaderstats + 👑 в UI, server-frenzy event. CI: secret-scan + structure checks (.github/workflows/ci.yml).
+
+## Sprint 9 (QA)
+- Lua block-balance checker во всех ветках и в CI; QA.md. Статус: все 10 игр статически чистые, готовы к публикации.

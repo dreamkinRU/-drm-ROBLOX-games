@@ -19,17 +19,20 @@ jobs:
             echo "::error::credential-like pattern found"; exit 1
           fi
           echo "secret scan: clean"
+      - name: lua block-balance QA (game branches)
+        if: startsWith(github.ref, 'refs/heads/vibe/')
+        run: python3 tools/lua_check.py src/*.lua
       - name: structure check (main)
         if: github.ref == 'refs/heads/main'
         run: |
-          for f in README.md BOARD.md BUDGET.md LIMITS.md MONETIZATION.md docs/DECISIONS.md docs/AUTOPUBLISH.md .github/workflows/ci.yml; do
+          for f in README.md BOARD.md BUDGET.md LIMITS.md MONETIZATION.md QA.md tools/lua_check.py docs/DECISIONS.md docs/AUTOPUBLISH.md .github/workflows/ci.yml; do
             test -f "$f" || { echo "::error::missing $f"; exit 1; }
           done
           echo "structure: ok"
       - name: lua files present on game branches
         if: startsWith(github.ref, 'refs/heads/vibe/')
         run: |
-          for f in src/Core.lua src/ClientUI.lua src/Game.lua src/Extras.lua src/Pro.lua README.md docs/ROADMAP.md docs/COMPLIANCE.md; do
+          for f in src/Core.lua src/ClientUI.lua src/Game.lua src/Extras.lua src/Pro.lua tools/lua_check.py README.md docs/ROADMAP.md docs/COMPLIANCE.md; do
             test -f "$f" || { echo "::error::missing $f"; exit 1; }
           done
           echo "game branch structure: ok"
