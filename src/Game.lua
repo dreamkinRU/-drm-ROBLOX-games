@@ -3,7 +3,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
 Core.StoreName = "g02-lava-obby"
 Core.SetActionLabel("ДОЙТИ ДО ФИНИША!")
-Core.SetShop("1|Сохранить чекпоинт — 150")
+Core.SetShop("1|Сохранить чекпоинт — 150;2|Пропустить чекпоинт — 300")
 Core.PassId = 0
 for _, cp in workspace:WaitForChild("Checkpoints"):GetChildren() do
 	cp.Touched:Connect(function(hit)
@@ -28,5 +28,19 @@ end)
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
 	if id == 1 and d.Coins >= 150 then d.Coins -= 150; d.Extra.SavedCp = true; return true end
+	if id == 2 and d.Coins >= 300 then
+		d.Coins -= 300
+		local char = p.Character
+		if char and char.PrimaryPart then
+			for _, cp in workspace.Checkpoints:GetChildren() do
+				if not cp:FindFirstChild("u" .. p.UserId) then
+					char:SetPrimaryPartCFrame(cp.CFrame * CFrame.new(0, 3, 0))
+					Core.Notify(p, "Чекпоинт пропущен!")
+					break
+				end
+			end
+		end
+		return true
+	end
 	return false
 end
