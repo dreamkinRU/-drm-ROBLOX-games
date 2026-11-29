@@ -222,3 +222,36 @@ task.spawn(function()
 		for _, p in Players:GetPlayers() do Core.Notify(p, "Совет: " .. TIPS[i]) end
 	end
 end)
+
+task.spawn(function()
+	while true do
+		task.wait(math.random(480, 900))
+		local dur = 60
+		for _, p in Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d then
+				d.Extra = d.Extra or {}
+				d.Extra.ServerFrenzy = os.time() + dur
+			end
+			Core.Notify(p, "ЛИХОРАДКА СЕРВЕРА! 60 сек: +100 каждые 10 сек всем!")
+		end
+		task.wait(dur)
+		for _, p in Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and d.Extra then d.Extra.ServerFrenzy = nil end
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(10)
+		for _, p in Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.ServerFrenzy or 0) > os.time() then
+				d.Coins += 100 * (d.Extra.X2 and 2 or 1)
+				Core.Sync(p)
+			end
+		end
+	end
+end)
