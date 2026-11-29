@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g06-pizza-sim"
 Core.SetActionLabel("ОТДАТЬ ЗАКАЗ!")
 Core.SetShop("1|Новая печь — 200;2|Курьер — 800")
 Core.PassId = 0
