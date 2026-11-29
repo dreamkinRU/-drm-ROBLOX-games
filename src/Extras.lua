@@ -15,8 +15,13 @@ Players.PlayerAdded:Connect(function(p)
 		d.Extra.LastDaily = now
 		d.Extra.Streak = streak
 		local reward = 50 * streak * (d.Extra.X2 and 2 or 1)
+		if streak % 7 == 0 then
+			reward *= 7
+			Core.Notify(p, string.format("НЕДЕЛЬНЫЙ БОНУС! 7-й день подряд: x7 → +%d монет!", reward))
+		else
+			Core.Notify(p, string.format("Ежедневная награда: день %d, +%d монет!", streak, reward))
+		end
 		d.Coins += reward
-		Core.Notify(p, string.format("Ежедневная награда: день %d, +%d монет!", streak, reward))
 		Core.Sync(p)
 	end
 end)
