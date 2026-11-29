@@ -1,5 +1,6 @@
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g03-egg-hatch"
 Core.SetActionLabel("ПОГЛАДИТЬ ПИТОМЦА!")
 Core.SetShop("1|Обычное яйцо — 100;2|Редкое — 1000;3|Легендарное — 10000")
 Core.PassId = 0
