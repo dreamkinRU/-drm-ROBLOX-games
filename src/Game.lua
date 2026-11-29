@@ -1,0 +1,34 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ПРОДАТЬ ГРУЗ!")
+Core.SetShop("1|Дрель +1/с — 100;2|Пресс +5/с — 500;3|Комбайн +25/с — 5000")
+Core.PassId = 0
+local MACHINES = {[1] = {cost = 100, rate = 1}, [2] = {cost = 500, rate = 5}, [3] = {cost = 5000, rate = 25}}
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	local m = MACHINES[id]
+	if not m or d.Coins < m.cost then return false end
+	d.Coins -= m.cost
+	d.Extra.Rate = (d.Extra.Rate or 0) + m.rate
+	Core.Notify(p, "Машина куплена!")
+	return true
+end
+function Core.OnAction(p)
+	local d = Core.Data[p.UserId]
+	d.Coins += (d.Extra.Cargo or 0) * 10
+	d.Extra.Cargo = 0
+end
+workspace:WaitForChild("CargoZone").Touched:Connect(function(hit)
+	local p = Players:GetPlayerFromCharacter(hit.Parent)
+	if p then Core.Data[p.UserId].Extra.Cargo = (Core.Data[p.UserId].Extra.Cargo or 0) + 1 end
+end)
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, p in Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.Rate or 0) > 0 then d.Extra.Cargo = (d.Extra.Cargo or 0) + d.Extra.Rate end
+		end
+	end
+end)
