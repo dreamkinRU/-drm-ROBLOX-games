@@ -31,6 +31,16 @@ local function getDS()
 	return DS
 end
 
+local function withRetry(fn, tries)
+	tries = tries or 3
+	for i = 1, tries do
+		local ok, res = pcall(fn)
+		if ok then return res end
+		task.wait(0.5 * i)
+	end
+	return nil
+end
+
 function Core.Defaults() return {Coins = 0, Keys = 0, Extra = {}} end
 
 function Core.Sync(p)
@@ -45,7 +55,7 @@ end
 
 function Core.Save(p)
 	local d = Core.Data[p.UserId]
-	if d then pcall(function() getDS():SetAsync("u" .. p.UserId, d) end) end
+	if d then withRetry(function() getDS():SetAsync("u" .. p.UserId, d) end) end
 end
 
 function Core.SetActionLabel(t) strVal("ActionLabel", t) end
@@ -53,8 +63,14 @@ function Core.SetShop(t) strVal("ShopItems", t) end
 function Core.Notify(p, msg) notify:FireClient(p, msg) end
 
 Players.PlayerAdded:Connect(function(p)
-	local ok, saved = pcall(function() return getDS():GetAsync("u" .. p.UserId) end)
-	Core.Data[p.UserId] = (ok and saved) or Core.Defaults()
+	local saved = withRetry(function() return getDS():GetAsync("u" .. p.UserId) end)
+	if saved then
+		saved.Coins = saved.Coins or 0
+		saved.Keys = saved.Keys or 0
+		saved.Extra = saved.Extra or {}
+		saved.Version = 1
+	end
+	Core.Data[p.UserId] = saved or Core.Defaults()
 	Core.Data[p.UserId].Extra = Core.Data[p.UserId].Extra or {}
 	Core.Sync(p)
 	task.delay(6, function()
@@ -79,7 +95,17 @@ action.OnServerEvent:Connect(function(p)
 	Core.OnAction(p)
 	Core.Sync(p)
 end)
-buy.OnServerInvoke = function(p, id) local ok = Core.OnBuy(p, id); Core.Sync(p); return ok end
+
+local lastBuy = {}
+buy.OnServerInvoke = function(p, id)
+	local now = tick()
+	if now - (lastBuy[p.UserId] or 0) < 0.1 then return false end
+	lastBuy[p.UserId] = now
+	local ok = Core.OnBuy(p, id)
+	Core.Sync(p)
+	return ok
+end
+
 askPass.OnServerEvent:Connect(function(p)
 	if Core.PassId ~= 0 then pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end) end
 end)
