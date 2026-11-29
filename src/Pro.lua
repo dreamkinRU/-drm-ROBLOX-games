@@ -6,8 +6,14 @@ local Core = require(RS:WaitForChild("Core"))
 
 local DAY = 86400
 local BADGES = {FirstAction = 0, Rich10k = 0}
-
 local CODES = {WELCOME = 500, BOOST = 1000, STAR = 2500}
+local TIPS = {
+	"Не забывай про ежедневные задания слева!",
+	"Промокод WELCOME даёт +500 монет!",
+	"Купи x2 — и весь доход удвоится.",
+	"Заходи каждый день: бонус за возвращение до 7 дней!",
+	"Выполняй квесты — награды суммируются.",
+}
 
 local QUESTS = {
 	{id = "act100", desc = "Сделать 100 действий", target = 100, reward = 500, kind = "actions"},
@@ -51,6 +57,28 @@ redeem.OnServerInvoke = function(p, code)
 	d.Coins += reward * (d.Extra.X2 and 2 or 1)
 	Core.Sync(p)
 	return "Код принят! +" .. reward
+end
+
+local LB
+local function getLB()
+	if not LB then LB = DSS:GetOrderedDataStore("LB_" .. Core.StoreName) end
+	return LB
+end
+
+local top = Instance.new("RemoteFunction", RS.GameEvents)
+top.Name = "GetTop"
+top.OnServerInvoke = function(p)
+	local ok, pages = pcall(function() return getLB():GetSortedAsync(false, 10) end)
+	if not ok then return "" end
+	local lines = {}
+	local i = 0
+	for _, entry in pages:GetCurrentPage() do
+		i += 1
+		local name = tostring(entry.key)
+		pcall(function() name = Players:GetNameFromUserIdAsync(entry.key) end)
+		table.insert(lines, i .. ". " .. name .. " — " .. entry.value)
+	end
+	return table.concat(lines, "\n")
 end
 
 Players.PlayerAdded:Connect(function(p)
@@ -110,12 +138,6 @@ local function checkQuests(p)
 	end
 end
 
-local LB
-local function getLB()
-	if not LB then LB = DSS:GetOrderedDataStore("LB_" .. Core.StoreName) end
-	return LB
-end
-
 task.spawn(function()
 	while true do
 		task.wait(5)
@@ -133,5 +155,14 @@ task.spawn(function()
 				pcall(function() getLB():SetAsync(p.UserId, d.Coins) end)
 			end
 		end
+	end
+end)
+
+task.spawn(function()
+	local i = 0
+	while true do
+		task.wait(180)
+		i = (i % #TIPS) + 1
+		for _, p in Players:GetPlayers() do Core.Notify(p, "Совет: " .. TIPS[i]) end
 	end
 end)

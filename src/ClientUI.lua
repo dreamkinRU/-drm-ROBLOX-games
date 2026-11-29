@@ -15,6 +15,27 @@ counter.TextColor3 = Color3.new(1, 1, 1)
 counter.TextSize = 22
 counter.Font = Enum.Font.GothamBold
 
+local lb = Instance.new("TextLabel", gui)
+lb.Size = UDim2.fromOffset(250, 180)
+lb.Position = UDim2.new(0, 10, 0, 64)
+lb.BackgroundColor3 = Color3.fromRGB(25, 20, 50)
+lb.TextColor3 = Color3.new(1, 1, 1)
+lb.TextSize = 13
+lb.TextXAlignment = Enum.TextXAlignment.Left
+lb.TextYAlignment = Enum.TextYAlignment.Top
+lb.Text = "Топ игроков: …"
+local function updTop()
+	local f = ev:FindFirstChild("GetTop")
+	if f then
+		local s = f:InvokeServer()
+		if s and s ~= "" then lb.Text = "Топ игроков:\n" .. s end
+	end
+end
+task.spawn(function()
+	while task.wait(15) do updTop() end
+end)
+updTop()
+
 local btn = Instance.new("TextButton", gui)
 btn.Size = UDim2.fromOffset(220, 90)
 btn.AnchorPoint = Vector2.new(0.5, 1)
