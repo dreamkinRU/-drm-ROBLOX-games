@@ -19,12 +19,17 @@ end
 
 local Core = {}
 Core.Data = {}
+Core.StoreName = "default"
 Core.PassId = 0
 Core.OnAction = function(player) end
 Core.OnBuy = function(player, id) return false end
 Core.OnProduct = function(productId, data) end
 
-local DS = DSS:GetDataStore("Portfolio_v1")
+local DS
+local function getDS()
+	if not DS then DS = DSS:GetDataStore("Game_" .. Core.StoreName) end
+	return DS
+end
 
 function Core.Defaults() return {Coins = 0, Keys = 0, Extra = {}} end
 
@@ -40,7 +45,7 @@ end
 
 function Core.Save(p)
 	local d = Core.Data[p.UserId]
-	if d then pcall(function() DS:SetAsync("u" .. p.UserId, d) end) end
+	if d then pcall(function() getDS():SetAsync("u" .. p.UserId, d) end) end
 end
 
 function Core.SetActionLabel(t) strVal("ActionLabel", t) end
@@ -48,7 +53,7 @@ function Core.SetShop(t) strVal("ShopItems", t) end
 function Core.Notify(p, msg) notify:FireClient(p, msg) end
 
 Players.PlayerAdded:Connect(function(p)
-	local ok, saved = pcall(function() return DS:GetAsync("u" .. p.UserId) end)
+	local ok, saved = pcall(function() return getDS():GetAsync("u" .. p.UserId) end)
 	Core.Data[p.UserId] = (ok and saved) or Core.Defaults()
 	Core.Sync(p)
 	task.delay(6, function()

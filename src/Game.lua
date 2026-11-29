@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g04-factory"
 Core.SetActionLabel("ПРОДАТЬ ГРУЗ!")
 Core.SetShop("1|Дрель +1/с — 100;2|Пресс +5/с — 500;3|Комбайн +25/с — 5000")
 Core.PassId = 0
