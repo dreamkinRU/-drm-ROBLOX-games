@@ -7,6 +7,14 @@ local ev = RS:WaitForChild("GameEvents")
 local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
 gui.ResetOnSpawn = false
 
+local uis = Instance.new("UIScale", gui)
+local function fit()
+	local s = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y)
+	uis.Scale = math.clamp(s / 800, 0.7, 1.3)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+fit()
+
 local counter = Instance.new("TextLabel", gui)
 counter.Size = UDim2.fromOffset(240, 46)
 counter.Position = UDim2.new(0.5, -120, 0, 10)
@@ -182,3 +190,43 @@ local function upd()
 end
 player:WaitForChild("leaderstats").Coins.Changed:Connect(upd)
 upd()
+
+local function showTutorial()
+	local ls = player:WaitForChild("leaderstats")
+	local td = ls:WaitForChild("TutorialDone", 10)
+	if td and td.Value then return end
+	local ov = Instance.new("Frame", gui)
+	ov.Size = UDim2.fromScale(1, 1)
+	ov.BackgroundColor3 = Color3.fromRGB(10, 8, 25)
+	ov.BackgroundTransparency = 0.35
+	ov.ZIndex = 10
+	local box = Instance.new("Frame", ov)
+	box.Size = UDim2.fromOffset(380, 240)
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.new(0.5, 0, 0.5, 0)
+	box.BackgroundColor3 = Color3.fromRGB(30, 25, 60)
+	local txt = Instance.new("TextLabel", box)
+	txt.Size = UDim2.new(1, -24, 1, -70)
+	txt.Position = UDim2.fromOffset(12, 12)
+	txt.BackgroundTransparency = 1
+	txt.TextColor3 = Color3.new(1, 1, 1)
+	txt.TextSize = 16
+	txt.TextXAlignment = Enum.TextXAlignment.Left
+	txt.TextYAlignment = Enum.TextYAlignment.Top
+	txt.Text = "Добро пожаловать!\n1. Жми большую кнопку снизу — получаешь монеты.\n2. Справа — магазин улучшений за монеты и золотой блок за R$.\n3. Слева — задания дня и топ игроков.\n4. Заходи каждый день: ежедневные награды и бонусы!"
+	local ok = Instance.new("TextButton", box)
+	ok.Size = UDim2.fromOffset(170, 46)
+	ok.AnchorPoint = Vector2.new(0.5, 1)
+	ok.Position = UDim2.new(0.5, 0, 1, -12)
+	ok.BackgroundColor3 = Color3.fromRGB(255, 200, 40)
+	ok.TextColor3 = Color3.fromRGB(30, 20, 60)
+	ok.Text = "Понятно!"
+	ok.TextSize = 18
+	ok.Font = Enum.Font.GothamBold
+	ok.MouseButton1Click:Connect(function()
+		local d = ev:FindFirstChild("DoneTutorial")
+		if d then d:FireServer() end
+		ov:Destroy()
+	end)
+end
+task.delay(1, showTutorial)
