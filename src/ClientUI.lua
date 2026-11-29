@@ -23,6 +23,31 @@ counter.TextColor3 = Color3.new(1, 1, 1)
 counter.TextSize = 22
 counter.Font = Enum.Font.GothamBold
 
+local online = Instance.new("TextLabel", gui)
+online.Size = UDim2.fromOffset(150, 26)
+online.Position = UDim2.new(0.5, 130, 0, 12)
+online.BackgroundTransparency = 1
+online.TextColor3 = Color3.fromRGB(150, 160, 200)
+online.TextSize = 14
+local function updOnline() online.Text = "Онлайн: " .. #Players:GetPlayers() end
+task.spawn(function()
+	while task.wait(5) do updOnline() end
+end)
+updOnline()
+
+local fxOn = true
+local fxToggle = Instance.new("TextButton", gui)
+fxToggle.Size = UDim2.fromOffset(90, 26)
+fxToggle.Position = UDim2.new(0.5, 130, 0, 42)
+fxToggle.BackgroundColor3 = Color3.fromRGB(40, 30, 80)
+fxToggle.TextColor3 = Color3.new(1, 1, 1)
+fxToggle.TextSize = 12
+fxToggle.Text = "FX: вкл"
+fxToggle.MouseButton1Click:Connect(function()
+	fxOn = not fxOn
+	fxToggle.Text = fxOn and "FX: вкл" or "FX: выкл"
+end)
+
 local lb = Instance.new("TextLabel", gui)
 lb.Size = UDim2.fromOffset(250, 180)
 lb.Position = UDim2.new(0, 10, 0, 64)
@@ -121,20 +146,20 @@ rpanel.Size = UDim2.fromOffset(230, 16 + rn * 50)
 rpanel.Visible = rn > 0
 
 local quests = Instance.new("TextLabel", gui)
-quests.Size = UDim2.fromOffset(280, 100)
-quests.Position = UDim2.new(0, 10, 0.5, -90)
+quests.Size = UDim2.fromOffset(290, 190)
+quests.Position = UDim2.new(0, 10, 0.5, -95)
 quests.AnchorPoint = Vector2.new(0, 0.5)
 quests.BackgroundColor3 = Color3.fromRGB(25, 20, 50)
 quests.TextColor3 = Color3.new(1, 1, 1)
-quests.TextSize = 13
+quests.TextSize = 12
 quests.TextXAlignment = Enum.TextXAlignment.Left
 quests.TextYAlignment = Enum.TextYAlignment.Top
-quests.Text = "Задания дня: …"
+quests.Text = "Задания: …"
 local function updQuests()
 	local f = ev:FindFirstChild("GetQuests")
 	if f then
 		local s = f:InvokeServer()
-		if s and s ~= "" then quests.Text = "Задания дня:\n" .. s end
+		if s and s ~= "" then quests.Text = "Задания:\n" .. s end
 	end
 end
 task.spawn(function()
@@ -144,7 +169,7 @@ updQuests()
 
 local codeBox = Instance.new("TextBox", gui)
 codeBox.Size = UDim2.fromOffset(180, 34)
-codeBox.Position = UDim2.new(0, 10, 0.5, 40)
+codeBox.Position = UDim2.new(0, 10, 0.5, 100)
 codeBox.AnchorPoint = Vector2.new(0, 0.5)
 codeBox.BackgroundColor3 = Color3.fromRGB(25, 20, 50)
 codeBox.TextColor3 = Color3.new(1, 1, 1)
@@ -153,7 +178,7 @@ codeBox.Text = ""
 codeBox.TextSize = 14
 local codeBtn = Instance.new("TextButton", gui)
 codeBtn.Size = UDim2.fromOffset(90, 34)
-codeBtn.Position = UDim2.new(0, 196, 0.5, 40)
+codeBtn.Position = UDim2.new(0, 196, 0.5, 100)
 codeBtn.AnchorPoint = Vector2.new(0, 0.5)
 codeBtn.BackgroundColor3 = Color3.fromRGB(90, 70, 180)
 codeBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -173,7 +198,7 @@ local function upd()
 	counter.Text = "Монеты: " .. c
 	local delta = c - lastCoins
 	lastCoins = c
-	if delta > 0 then
+	if delta > 0 and fxOn then
 		local f = Instance.new("TextLabel", gui)
 		f.BackgroundTransparency = 1
 		f.Text = "+" .. delta
@@ -213,7 +238,7 @@ local function showTutorial()
 	txt.TextSize = 16
 	txt.TextXAlignment = Enum.TextXAlignment.Left
 	txt.TextYAlignment = Enum.TextYAlignment.Top
-	txt.Text = "Добро пожаловать!\n1. Жми большую кнопку снизу — получаешь монеты.\n2. Справа — магазин улучшений за монеты и золотой блок за R$.\n3. Слева — задания дня и топ игроков.\n4. Заходи каждый день: ежедневные награды и бонусы!"
+	txt.Text = "Добро пожаловать!\n1. Жми большую кнопку снизу — получаешь монеты.\n2. Справа — магазин улучшений за монеты и золотой блок за R$.\n3. Слева — задания дня/недели и топ игроков.\n4. Заходи каждый день: 7-й день подряд даёт бонус x7!"
 	local ok = Instance.new("TextButton", box)
 	ok.Size = UDim2.fromOffset(170, 46)
 	ok.AnchorPoint = Vector2.new(0.5, 1)
