@@ -88,6 +88,30 @@ for item in string.gmatch(RS:WaitForChild("ShopItems").Value, "[^;]+") do
 end
 panel.Size = UDim2.fromOffset(230, 16 + n * 50)
 
+local rpanel = Instance.new("Frame", gui)
+rpanel.Position = UDim2.new(1, -240, 0, 64)
+rpanel.BackgroundColor3 = Color3.fromRGB(60, 45, 10)
+rpanel.BorderSizePixel = 0
+local rlayout = Instance.new("UIListLayout", rpanel)
+rlayout.Padding = UDim.new(0, 6)
+local rn = 0
+for item in string.gmatch(RS:WaitForChild("RobuxItems").Value, "[^;]+") do
+	local id, label = string.match(item, "([^|]+)|(.+)")
+	rn += 1
+	local b = Instance.new("TextButton", rpanel)
+	b.Size = UDim2.new(1, -16, 0, 44)
+	b.LayoutOrder = rn
+	b.BackgroundColor3 = Color3.fromRGB(255, 190, 40)
+	b.TextColor3 = Color3.fromRGB(60, 40, 0)
+	b.TextSize = 14
+	b.Text = label
+	b.MouseButton1Click:Connect(function()
+		game:GetService("MarketplaceService"):PromptProductPurchase(player, tonumber(id))
+	end)
+end
+rpanel.Size = UDim2.fromOffset(230, 16 + rn * 50)
+rpanel.Visible = rn > 0
+
 local quests = Instance.new("TextLabel", gui)
 quests.Size = UDim2.fromOffset(280, 100)
 quests.Position = UDim2.new(0, 10, 0.5, -90)

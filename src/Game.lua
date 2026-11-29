@@ -52,3 +52,9 @@ function Core.OnBuy(p, id)
 	if id == 2 and d.Coins >= 250 then d.Coins -= 250; d.Keys += 2; return true end
 	return false
 end
+
+local PROD_COINS = 0
+local PROD_PACK = 0
+Core.SetRobuxItems(PROD_COINS .. "|+1 000 монет — 99 R$;" .. PROD_PACK .. "|Стартовый пак +10 000 — 299 R$")
+Core.Products[PROD_COINS] = function(d) d.Coins += 1000 * (d.Extra.X2 and 2 or 1) end
+Core.Products[PROD_PACK] = function(d) d.Coins += 10000 * (d.Extra.X2 and 2 or 1) end
