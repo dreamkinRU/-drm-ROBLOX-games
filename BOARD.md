@@ -42,3 +42,6 @@
 
 ## Sprint 5 (monetization everywhere)
 - Все 10 веток: Core v5 (Core.Products + SetRobuxItems), золотая R$-панель в UI, 2 продукта за R$ в каждой игре. Условие «каждая игра зарабатывает» — в MONETIZATION.md.
+
+## Sprint 6
+- Все ветки: туториал при первом входе, UIScale (мобайл), Core v6. Лимиты Roblox — LIMITS.md.
