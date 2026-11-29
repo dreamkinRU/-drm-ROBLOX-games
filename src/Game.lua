@@ -43,6 +43,22 @@ task.spawn(function()
 						local target = path[wi + 1].Position
 						e.Position += (target - e.Position).Unit * 2.5
 						if (e.Position - target).Magnitude < 3 then wi += 1 end
+					else
+						e:Destroy()
+						for _, pl in Players:GetPlayers() do
+							local dd = Core.Data[pl.UserId]
+							if dd then
+								dd.Extra = dd.Extra or {}
+								dd.Extra.Lives = (dd.Extra.Lives or 20) - 1
+								Core.Notify(pl, "Враг прорвался! Жизней осталось: " .. dd.Extra.Lives)
+								if dd.Extra.Lives <= 0 then
+									dd.Extra.Lives = 20
+									dd.Coins = 0
+									Core.Notify(pl, "База пала! Монеты обнулены, 20 жизней восстановлено")
+								end
+								Core.Sync(pl)
+							end
+						end
 					end
 					for _, t in towers do
 						if (e.Position - t.part.Position).Magnitude < t.range then hp -= t.dmg end
