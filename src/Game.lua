@@ -8,6 +8,7 @@ local UP = {[1] = {cost = 100, mult = 2}, [2] = {cost = 500, auto = 5}, [3] = {c
 function Core.OnAction(p)
 	local d = Core.Data[p.UserId]
 	local rb = 1 + 0.5 * (d.Extra.Rebirths or 0)
+	if (d.Extra.Frenzy or 0) > os.time() then rb *= 10 end
 	d.Coins += (d.Extra.Power or 1) * rb * (d.Extra.X2 and 2 or 1)
 end
 function Core.OnBuy(p, id)
