@@ -40,6 +40,7 @@ local function withRetry(fn, tries)
 		if ok then return res end
 		task.wait(0.5 * i)
 	end
+	warn("DataStore: операция не удалась после 3 попыток")
 	return nil
 end
 
