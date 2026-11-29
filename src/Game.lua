@@ -1,0 +1,29 @@
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("КЛИКАТЬ!")
+Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500")
+Core.PassId = 0
+local UP = {[1] = {cost = 100, mult = 2}, [2] = {cost = 500, auto = 5}, [3] = {cost = 2500, mult = 10}}
+function Core.OnAction(p)
+	local d = Core.Data[p.UserId]
+	d.Coins += (d.Extra.Power or 1) * (d.Extra.X2 and 2 or 1)
+end
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	local u = UP[id]
+	if not u or d.Coins < u.cost then return false end
+	d.Coins -= u.cost
+	if u.mult then d.Extra.Power = (d.Extra.Power or 1) * u.mult end
+	if u.auto then d.Extra.Auto = (d.Extra.Auto or 0) + u.auto end
+	return true
+end
+Core.OnProduct = function(pid, d) if pid == 0 then d.Extra.Auto = (d.Extra.Auto or 0) + 10 end end
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.Auto or 0) > 0 then d.Coins += d.Extra.Auto; Core.Sync(p) end
+		end
+	end
+end)
