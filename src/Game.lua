@@ -44,3 +44,15 @@ function Core.OnBuy(p, id)
 	end
 	return false
 end
+
+for _, part in workspace:GetDescendants() do
+	if part:IsA("BasePart") and part.Name == "Lava" then
+		part.Touched:Connect(function(hit)
+			local pl = game:GetService("Players"):GetPlayerFromCharacter(hit.Parent)
+			if pl and pl.Character then
+				local h = pl.Character:FindFirstChild("Humanoid")
+				if h then h.Health = 0 end
+			end
+		end)
+	end
+end
