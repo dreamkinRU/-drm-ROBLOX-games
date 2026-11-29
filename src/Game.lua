@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g05-tower-defense"
 Core.SetActionLabel("ЗАЩИЩАЙ БАЗУ!")
 Core.SetShop("1|Башня — 50;2|Пушка — 300;3|Лазер — 2000")
 Core.PassId = 0
