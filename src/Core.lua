@@ -55,6 +55,7 @@ function Core.Notify(p, msg) notify:FireClient(p, msg) end
 Players.PlayerAdded:Connect(function(p)
 	local ok, saved = pcall(function() return getDS():GetAsync("u" .. p.UserId) end)
 	Core.Data[p.UserId] = (ok and saved) or Core.Defaults()
+	Core.Data[p.UserId].Extra = Core.Data[p.UserId].Extra or {}
 	Core.Sync(p)
 	task.delay(6, function()
 		if Core.PassId ~= 0 and not Core.Data[p.UserId].Extra.X2 then
@@ -65,7 +66,19 @@ end)
 Players.PlayerRemoving:Connect(function(p) Core.Save(p); Core.Data[p.UserId] = nil end)
 game:BindToClose(function() for _, p in Players:GetPlayers() do Core.Save(p) end end)
 
-action.OnServerEvent:Connect(function(p) Core.OnAction(p); Core.Sync(p) end)
+local lastAction = {}
+action.OnServerEvent:Connect(function(p)
+	local now = tick()
+	if now - (lastAction[p.UserId] or 0) < 0.05 then return end
+	lastAction[p.UserId] = now
+	local d = Core.Data[p.UserId]
+	if d then
+		d.Extra = d.Extra or {}
+		d.Extra.Actions = (d.Extra.Actions or 0) + 1
+	end
+	Core.OnAction(p)
+	Core.Sync(p)
+end)
 buy.OnServerInvoke = function(p, id) local ok = Core.OnBuy(p, id); Core.Sync(p); return ok end
 askPass.OnServerEvent:Connect(function(p)
 	if Core.PassId ~= 0 then pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end) end
