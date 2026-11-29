@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local ev = RS:WaitForChild("GameEvents")
 
@@ -23,7 +24,13 @@ btn.TextColor3 = Color3.fromRGB(30, 20, 60)
 btn.TextSize = 26
 btn.Font = Enum.Font.GothamBold
 btn.Text = RS:WaitForChild("ActionLabel").Value
-btn.MouseButton1Click:Connect(function() ev.Action:FireServer() end)
+btn.MouseButton1Click:Connect(function()
+	ev.Action:FireServer()
+	local down = TweenService:Create(btn, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingStyle.Out), {Size = UDim2.fromOffset(195, 82)})
+	local up = TweenService:Create(btn, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingStyle.Out), {Size = UDim2.fromOffset(220, 90)})
+	down:Play()
+	down.Completed:Connect(function() up:Play() end)
+end)
 
 local toast = Instance.new("TextLabel", gui)
 toast.Size = UDim2.fromOffset(340, 40)
@@ -35,7 +42,7 @@ toast.Visible = false
 ev.Notify.OnClientEvent:Connect(function(msg)
 	toast.Text = msg
 	toast.Visible = true
-	task.delay(2, function() toast.Visible = false end)
+	task.delay(2.5, function() toast.Visible = false end)
 end)
 
 local panel = Instance.new("Frame", gui)
@@ -59,9 +66,49 @@ for item in string.gmatch(RS:WaitForChild("ShopItems").Value, "[^;]+") do
 end
 panel.Size = UDim2.fromOffset(230, 16 + n * 50)
 
+local quests = Instance.new("TextLabel", gui)
+quests.Size = UDim2.fromOffset(280, 100)
+quests.Position = UDim2.new(0, 10, 0.5, -50)
+quests.AnchorPoint = Vector2.new(0, 0.5)
+quests.BackgroundColor3 = Color3.fromRGB(25, 20, 50)
+quests.TextColor3 = Color3.new(1, 1, 1)
+quests.TextSize = 13
+quests.TextXAlignment = Enum.TextXAlignment.Left
+quests.TextYAlignment = Enum.TextYAlignment.Top
+quests.Text = "Задания дня: …"
+local function updQuests()
+	local f = ev:FindFirstChild("GetQuests")
+	if f then
+		local s = f:InvokeServer()
+		if s and s ~= "" then quests.Text = "Задания дня:\n" .. s end
+	end
+end
+task.spawn(function()
+	while task.wait(10) do updQuests() end
+end)
+updQuests()
+
+local lastCoins = 0
 local function upd()
 	local ls = player:FindFirstChild("leaderstats")
-	counter.Text = "Монеты: " .. (ls and ls:FindFirstChild("Coins") and ls.Coins.Value or 0)
+	local c = ls and ls:FindFirstChild("Coins") and ls.Coins.Value or 0
+	counter.Text = "Монеты: " .. c
+	local delta = c - lastCoins
+	lastCoins = c
+	if delta > 0 then
+		local f = Instance.new("TextLabel", gui)
+		f.BackgroundTransparency = 1
+		f.Text = "+" .. delta
+		f.TextColor3 = Color3.fromRGB(120, 255, 140)
+		f.TextStrokeTransparency = 0.3
+		f.TextSize = 28
+		f.Font = Enum.Font.GothamBold
+		f.Size = UDim2.fromOffset(140, 40)
+		f.Position = UDim2.new(0.5, math.random(-100, 60), 0.72, math.random(-12, 12))
+		local tw = TweenService:Create(f, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingStyle.Out), {Position = UDim2.new(0.5, f.Position.X.Offset, 0.5, 0), TextTransparency = 1})
+		tw:Play()
+		tw.Completed:Connect(function() f:Destroy() end)
+	end
 end
 player:WaitForChild("leaderstats").Coins.Changed:Connect(upd)
 upd()
