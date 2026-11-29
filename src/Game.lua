@@ -11,17 +11,22 @@ function Core.OnBuy(p, id)
 	if not e or d.Coins < e.cost then return false end
 	d.Coins -= e.cost
 	local pet = e.pets[math.random(#e.pets)]
-	local char = p.Character
-	if char and char.PrimaryPart then
-		local m = Instance.new("Part", workspace)
-		m.Name = pet
-		m.Size = Vector3.new(1.2, 1.2, 1.2)
-		m.Anchored = true
-		m.Color = Color3.fromRGB(math.random(80, 255), math.random(80, 255), math.random(80, 255))
-		m.Position = char.PrimaryPart.Position + Vector3.new(2, 1, 0)
-	end
-	d.Extra.Pets = (d.Extra.Pets or 0) + 1
-	Core.Notify(p, "Вылупился: " .. pet .. "!")
+	local hatchTime = {[1] = 2, [2] = 10, [3] = 30}[id] or 5
+	Core.Notify(p, "Яйцо треснуло! Вылупление через " .. hatchTime .. " сек...")
+	task.delay(hatchTime, function()
+		local char = p.Character
+		if char and char.PrimaryPart then
+			local m = Instance.new("Part", workspace)
+			m.Name = pet
+			m.Size = Vector3.new(1.2, 1.2, 1.2)
+			m.Anchored = true
+			m.Color = Color3.fromRGB(math.random(80, 255), math.random(80, 255), math.random(80, 255))
+			m.Position = char.PrimaryPart.Position + Vector3.new(2, 1, 0)
+		end
+		d.Extra.Pets = (d.Extra.Pets or 0) + 1
+		Core.Notify(p, "Вылупился: " .. pet .. "!")
+		Core.Sync(p)
+	end)
 	return true
 end
 function Core.OnAction(p)
