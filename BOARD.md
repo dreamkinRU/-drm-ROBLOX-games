@@ -24,3 +24,7 @@
 - Все 10 веток: Core v3 (rate-limit), Pro.lua (квесты/значки/лидерборд/оффлайн), UI v2 (float +N, tweens, панель заданий).
 - P0-фичи: g01 золотой ливень x10; g10 pity x5; g03 таймеры вылупления.
 - Статусы веток: готовы к публикации (P0 — в первую очередь).
+
+## Sprint 2 (continuous)
+- Все ветки: промокоды, return-бонус, UI промокода.
+- g02 skip-cp · g04 tiers 4–5 · g05 boss waves · g06 VIP orders · g07 key coins+double key · g08 killstreak · g09 PB records.
