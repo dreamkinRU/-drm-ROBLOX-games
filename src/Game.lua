@@ -1,0 +1,44 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("СРАЖАЙСЯ!")
+Core.SetShop("1|Меч x2 урон — 150")
+Core.PassId = 0
+local dmgEv = Instance.new("RemoteEvent", RS.GameEvents)
+dmgEv.Name = "Hit"
+local lastHit = {}
+local function giveSword(p)
+	local sword = Instance.new("Tool", p:WaitForChild("Backpack"))
+	sword.Name = "Меч"
+	local blade = Instance.new("Part", sword)
+	blade.Name = "Blade"
+	blade.Size = Vector3.new(0.3, 4, 0.6)
+end
+Players.PlayerAdded:Connect(function(p)
+	giveSword(p)
+	p.CharacterAdded:Connect(function(char)
+		giveSword(p)
+		char.Humanoid.Died:Connect(function()
+			local killer = lastHit[char.Humanoid]
+			lastHit[char.Humanoid] = nil
+			if killer and killer ~= p and Core.Data[killer.UserId] then
+				local d = Core.Data[killer.UserId]
+				d.Coins += 50
+				Core.Notify(killer, "Убийство! +50")
+				Core.Sync(killer)
+			end
+		end)
+	end)
+end)
+dmgEv.OnServerEvent:Connect(function(p, targetHum)
+	if not targetHum or not targetHum.Parent then return end
+	local d = Core.Data[p.UserId]
+	local mult = (d.Extra.Sword2 and 2 or 1) * (d.Extra.X2 and 2 or 1)
+	lastHit[targetHum] = p
+	targetHum:TakeDamage(15 * mult)
+end)
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if id == 1 and d.Coins >= 150 then d.Coins -= 150; d.Extra.Sword2 = true; return true end
+	return false
+end
