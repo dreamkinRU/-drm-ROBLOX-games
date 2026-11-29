@@ -3,9 +3,9 @@ local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
 Core.StoreName = "g04-factory"
 Core.SetActionLabel("ПРОДАТЬ ГРУЗ!")
-Core.SetShop("1|Дрель +1/с — 100;2|Пресс +5/с — 500;3|Комбайн +25/с — 5000")
+Core.SetShop("1|Дрель +1/с — 100;2|Пресс +5/с — 500;3|Комбайн +25/с — 5000;4|Робот +100/с — 25000;5|Лазерный резак +500/с — 100000")
 Core.PassId = 0
-local MACHINES = {[1] = {cost = 100, rate = 1}, [2] = {cost = 500, rate = 5}, [3] = {cost = 5000, rate = 25}}
+local MACHINES = {[1] = {cost = 100, rate = 1}, [2] = {cost = 500, rate = 5}, [3] = {cost = 5000, rate = 25}, [4] = {cost = 25000, rate = 100}, [5] = {cost = 100000, rate = 500}}
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
 	local m = MACHINES[id]
