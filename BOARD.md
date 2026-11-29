@@ -28,3 +28,7 @@
 ## Sprint 2 (continuous)
 - Все ветки: промокоды, return-бонус, UI промокода.
 - g02 skip-cp · g04 tiers 4–5 · g05 boss waves · g06 VIP orders · g07 key coins+double key · g08 killstreak · g09 PB records.
+
+## Sprint 3
+- Все ветки: топ-10 лидерборд с UI + советы каждые 3 мин.
+- Мониторинг репозитория: по каждому заходу (ветки/PR/issues/события); автотриггеры — после апгрейда плана (сейчас 403).
