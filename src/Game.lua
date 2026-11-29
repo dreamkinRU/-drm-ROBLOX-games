@@ -8,7 +8,11 @@ Core.PassId = 0
 task.spawn(function()
 	while true do
 		task.wait(8)
-		if not workspace:FindFirstChild("Key") then
+		local keyCount = 0
+		for _, k in workspace:GetChildren() do
+			if k.Name == "Key" then keyCount += 1 end
+		end
+		if keyCount < 3 then
 			local k = Instance.new("Part", workspace)
 			k.Name = "Key"
 			k.Size = Vector3.new(1, 1, 1)
