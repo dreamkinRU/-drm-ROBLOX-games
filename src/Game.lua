@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g09-race"
 Core.SetActionLabel("ГОНКА НА ВРЕМЯ!")
 Core.SetShop("1|Нитро +скорость — 100")
 Core.PassId = 0
