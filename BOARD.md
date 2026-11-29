@@ -57,3 +57,6 @@
 
 ## Sprint 9 (QA)
 - Lua block-balance checker во всех ветках и в CI; QA.md. Статус: все 10 игр статически чистые, готовы к публикации.
+
+## Sprint 10
+- Все ветки: src/Admin.lua (!give/!reset/!event), DataStore-fail warnings, CI учитывает Admin.lua. QA после каждого спринта: OK.

@@ -32,7 +32,7 @@ jobs:
       - name: lua files present on game branches
         if: startsWith(github.ref, 'refs/heads/vibe/')
         run: |
-          for f in src/Core.lua src/ClientUI.lua src/Game.lua src/Extras.lua src/Pro.lua tools/lua_check.py README.md docs/ROADMAP.md docs/COMPLIANCE.md; do
+          for f in src/Core.lua src/ClientUI.lua src/Game.lua src/Extras.lua src/Pro.lua src/Admin.lua tools/lua_check.py README.md docs/ROADMAP.md docs/COMPLIANCE.md; do
             test -f "$f" || { echo "::error::missing $f"; exit 1; }
           done
           echo "game branch structure: ok"

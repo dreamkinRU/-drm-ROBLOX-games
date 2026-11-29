@@ -81,3 +81,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D19 — Sprint 9 (QA)
 - tools/lua_check.py (баланс блоков Lua) во всех ветках + в CI; QA.md — отчёт готовности. Локальный прогон: все 10 веток OK.
 - Единственный ручной шаг: Play Solo + ID pass/products + Publish (нужен доступ к Studio владельца).
+
+## D20 — Sprint 10 (admin tooling)
+- src/Admin.lua во всех 10 ветках: чат-команды владельца (!give N, !reset, !event — ручной запуск лихорадки). ADMINS-таблица для доп. админов.
+- Core: warn() при фейле DataStore после 3 ретраев. CI: проверка src/Admin.lua в структуре.
