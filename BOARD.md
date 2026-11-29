@@ -19,3 +19,8 @@
 - Каждая ветка: src/Core.lua, src/ClientUI.lua, src/Game.lua, src/Extras.lua, docs/ROADMAP.md, docs/COMPLIANCE.md. Per-game DataStore `Game_<slug>`.
 - Compliance: 152-ФЗ (без ПДн), 436-ФЗ (без лутбоксов на деньги), ToS Roblox, налоги самозанятый 4%/6%.
 - Вехи: публикация P0 — неделя 1; первая покупка — неделя 2–3; 30k Earned Robux → DevEx ~$114–162 — месяц 3; $1 000+/мес — месяц 6.
+
+## Обновление: premium pass
+- Все 10 веток: Core v3 (rate-limit), Pro.lua (квесты/значки/лидерборд/оффлайн), UI v2 (float +N, tweens, панель заданий).
+- P0-фичи: g01 золотой ливень x10; g10 pity x5; g03 таймеры вылупления.
+- Статусы веток: готовы к публикации (P0 — в первую очередь).
