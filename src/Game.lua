@@ -26,6 +26,7 @@ for i, cp in cps do
 				local t = tick() - (startT[p] or tick())
 				local d = Core.Data[p.UserId]
 				local reward = math.max(50, math.floor(2000 - t * 20))
+				if t < 60 then reward *= 2; Core.Notify(p, "Золотая медаль (до 60 сек)! Награда x2") end
 				d.Coins += reward
 				d.Extra = d.Extra or {}
 				if not d.Extra.PB or t < d.Extra.PB then
