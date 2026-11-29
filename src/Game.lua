@@ -2,15 +2,27 @@ local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
 Core.StoreName = "g01-star-forge"
 Core.SetActionLabel("КЛИКАТЬ!")
-Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500")
+Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500;4|Ребирт — 10000")
 Core.PassId = 0
 local UP = {[1] = {cost = 100, mult = 2}, [2] = {cost = 500, auto = 5}, [3] = {cost = 2500, mult = 10}}
 function Core.OnAction(p)
 	local d = Core.Data[p.UserId]
-	d.Coins += (d.Extra.Power or 1) * (d.Extra.X2 and 2 or 1)
+	local rb = 1 + 0.5 * (d.Extra.Rebirths or 0)
+	d.Coins += (d.Extra.Power or 1) * rb * (d.Extra.X2 and 2 or 1)
 end
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
+	if id == 4 then
+		local rb = d.Extra.Rebirths or 0
+		local cost = 10000 * (rb + 1)
+		if d.Coins < cost then return false end
+		d.Coins = 0
+		d.Extra.Power = 1
+		d.Extra.Auto = 0
+		d.Extra.Rebirths = rb + 1
+		Core.Notify(p, "Ребирт " .. (rb + 1) .. "! +50% к доходу навсегда")
+		return true
+	end
 	local u = UP[id]
 	if not u or d.Coins < u.cost then return false end
 	d.Coins -= u.cost
@@ -24,7 +36,7 @@ task.spawn(function()
 		task.wait(1)
 		for _, p in game.Players:GetPlayers() do
 			local d = Core.Data[p.UserId]
-			if d and (d.Extra.Auto or 0) > 0 then d.Coins += d.Extra.Auto; Core.Sync(p) end
+			if d and (d.Extra.Auto or 0) > 0 then d.Coins += d.Extra.Auto * (1 + 0.5 * (d.Extra.Rebirths or 0)); Core.Sync(p) end
 		end
 	end
 end)
