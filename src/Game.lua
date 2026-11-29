@@ -12,7 +12,13 @@ task.spawn(function()
 		for _, p in Players:GetPlayers() do
 			if not orders[p] then
 				orders[p] = true
-				Core.Notify(p, "Новый заказ! Нажми кнопку!")
+				Core.Notify(p, "Новый заказ! Успей за 30 сек!")
+				task.delay(30, function()
+					if orders[p] then
+						orders[p] = nil
+						Core.Notify(p, "Заказ сгорел!")
+					end
+				end)
 			end
 		end
 	end
