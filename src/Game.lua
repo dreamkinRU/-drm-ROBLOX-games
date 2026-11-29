@@ -27,7 +27,13 @@ for i, cp in cps do
 				local d = Core.Data[p.UserId]
 				local reward = math.max(50, math.floor(2000 - t * 20))
 				d.Coins += reward
-				Core.Notify(p, string.format("Финиш! %.1f сек, +%d монет", t, reward))
+				d.Extra = d.Extra or {}
+				if not d.Extra.PB or t < d.Extra.PB then
+					d.Extra.PB = t
+					Core.Notify(p, string.format("НОВЫЙ РЕКОРД! %.1f сек → +%d монет", t, reward))
+				else
+					Core.Notify(p, string.format("Финиш! %.1f сек (рекорд %.1f) → +%d", t, d.Extra.PB, reward))
+				end
 				progress[p] = nil
 				Core.Sync(p)
 			end
