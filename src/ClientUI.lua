@@ -39,11 +39,12 @@ toast.BackgroundColor3 = Color3.fromRGB(20, 60, 40)
 toast.TextColor3 = Color3.new(1, 1, 1)
 toast.TextSize = 16
 toast.Visible = false
-ev.Notify.OnClientEvent:Connect(function(msg)
+local function showToast(msg)
 	toast.Text = msg
 	toast.Visible = true
 	task.delay(2.5, function() toast.Visible = false end)
-end)
+end
+ev.Notify.OnClientEvent:Connect(showToast)
 
 local panel = Instance.new("Frame", gui)
 panel.Position = UDim2.new(1, -240, 0.5, -100)
@@ -68,7 +69,7 @@ panel.Size = UDim2.fromOffset(230, 16 + n * 50)
 
 local quests = Instance.new("TextLabel", gui)
 quests.Size = UDim2.fromOffset(280, 100)
-quests.Position = UDim2.new(0, 10, 0.5, -50)
+quests.Position = UDim2.new(0, 10, 0.5, -90)
 quests.AnchorPoint = Vector2.new(0, 0.5)
 quests.BackgroundColor3 = Color3.fromRGB(25, 20, 50)
 quests.TextColor3 = Color3.new(1, 1, 1)
@@ -87,6 +88,30 @@ task.spawn(function()
 	while task.wait(10) do updQuests() end
 end)
 updQuests()
+
+local codeBox = Instance.new("TextBox", gui)
+codeBox.Size = UDim2.fromOffset(180, 34)
+codeBox.Position = UDim2.new(0, 10, 0.5, 40)
+codeBox.AnchorPoint = Vector2.new(0, 0.5)
+codeBox.BackgroundColor3 = Color3.fromRGB(25, 20, 50)
+codeBox.TextColor3 = Color3.new(1, 1, 1)
+codeBox.PlaceholderText = "Промокод..."
+codeBox.Text = ""
+codeBox.TextSize = 14
+local codeBtn = Instance.new("TextButton", gui)
+codeBtn.Size = UDim2.fromOffset(90, 34)
+codeBtn.Position = UDim2.new(0, 196, 0.5, 40)
+codeBtn.AnchorPoint = Vector2.new(0, 0.5)
+codeBtn.BackgroundColor3 = Color3.fromRGB(90, 70, 180)
+codeBtn.TextColor3 = Color3.new(1, 1, 1)
+codeBtn.Text = "OK"
+codeBtn.MouseButton1Click:Connect(function()
+	local r = ev:FindFirstChild("Redeem")
+	if r and codeBox.Text ~= "" then
+		showToast(r:InvokeServer(codeBox.Text))
+		codeBox.Text = ""
+	end
+end)
 
 local lastCoins = 0
 local function upd()

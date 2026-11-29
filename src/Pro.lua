@@ -4,11 +4,14 @@ local DSS = game:GetService("DataStoreService")
 local BadgeService = game:GetService("BadgeService")
 local Core = require(RS:WaitForChild("Core"))
 
+local DAY = 86400
 local BADGES = {FirstAction = 0, Rich10k = 0}
+
+local CODES = {WELCOME = 500, BOOST = 1000, STAR = 2500}
 
 local QUESTS = {
 	{id = "act100", desc = "Сделать 100 действий", target = 100, reward = 500, kind = "actions"},
-	{id = "min15", desc = " провести 15 минут в игре", target = 15, reward = 300, kind = "minutes"},
+	{id = "min15", desc = "провести 15 минут в игре", target = 15, reward = 300, kind = "minutes"},
 	{id = "coins10k", desc = "иметь 10 000 монет", target = 10000, reward = 1000, kind = "coins"},
 }
 
@@ -34,6 +37,22 @@ local gq = Instance.new("RemoteFunction", RS.GameEvents)
 gq.Name = "GetQuests"
 gq.OnServerInvoke = function(p) return questsString(p) end
 
+local redeem = Instance.new("RemoteFunction", RS.GameEvents)
+redeem.Name = "Redeem"
+redeem.OnServerInvoke = function(p, code)
+	local d = Core.Data[p.UserId]
+	if not d then return "Ошибка данных" end
+	code = string.upper(string.gsub(tostring(code), "%s", ""))
+	local reward = CODES[code]
+	if not reward then return "Неверный код" end
+	d.Extra.Codes = d.Extra.Codes or {}
+	if d.Extra.Codes[code] then return "Код уже использован" end
+	d.Extra.Codes[code] = true
+	d.Coins += reward * (d.Extra.X2 and 2 or 1)
+	Core.Sync(p)
+	return "Код принят! +" .. reward
+end
+
 Players.PlayerAdded:Connect(function(p)
 	task.delay(2, function()
 		local d = Core.Data[p.UserId]
@@ -47,6 +66,14 @@ Players.PlayerAdded:Connect(function(p)
 			local gain = math.floor(d.Extra.Auto * away * 0.5)
 			d.Coins += gain
 			Core.Notify(p, string.format("Пока тебя не было (~%d мин): +%d монет", math.floor(away / 60), gain))
+			Core.Sync(p)
+		end
+		local fullAway = now - lastSeen
+		if fullAway > DAY then
+			local days = math.min(math.floor(fullAway / DAY), 7)
+			local bonus = 1000 * days * (d.Extra.X2 and 2 or 1)
+			d.Coins += bonus
+			Core.Notify(p, "С возвращением! Бонус за " .. days .. " дн. пропуска: +" .. bonus)
 			Core.Sync(p)
 		end
 	end)
