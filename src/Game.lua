@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g08-arena-pvp"
 Core.SetActionLabel("СРАЖАЙСЯ!")
 Core.SetShop("1|Меч x2 урон — 150")
 Core.PassId = 0
