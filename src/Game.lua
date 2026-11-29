@@ -22,10 +22,15 @@ Players.PlayerAdded:Connect(function(p)
 		char.Humanoid.Died:Connect(function()
 			local killer = lastHit[char.Humanoid]
 			lastHit[char.Humanoid] = nil
+			local pd = Core.Data[p.UserId]
+			if pd then pd.Extra = pd.Extra or {}; pd.Extra.Streak = 0 end
 			if killer and killer ~= p and Core.Data[killer.UserId] then
 				local d = Core.Data[killer.UserId]
-				d.Coins += 50
-				Core.Notify(killer, "Убийство! +50")
+				d.Extra = d.Extra or {}
+				d.Extra.Streak = (d.Extra.Streak or 0) + 1
+				local bonus = 50 + d.Extra.Streak * 10
+				d.Coins += bonus
+				Core.Notify(killer, "Убийство! серия x" .. d.Extra.Streak .. " → +" .. bonus)
 				Core.Sync(killer)
 			end
 		end)
