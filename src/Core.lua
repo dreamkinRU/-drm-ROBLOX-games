@@ -56,6 +56,9 @@ function Core.Sync(p)
 	local t = ls:FindFirstChild("TutorialDone")
 	if not t then t = Instance.new("BoolValue", ls); t.Name = "TutorialDone" end
 	t.Value = d.Extra.SeenTutorial == true
+	local x = ls:FindFirstChild("X2")
+	if not x then x = Instance.new("BoolValue", ls); x.Name = "X2" end
+	x.Value = d.Extra.X2 == true
 end
 
 function Core.Save(p)
