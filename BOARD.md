@@ -35,3 +35,7 @@
 
 ## Launch config (зафиксировано)
 - Публикуем: g01, g10, g03 (P0-пакет). Реклама: 0 R$ (органика). Репо: публичный. PR-доска: draft PR #1–#10.
+
+## Sprint 4 (polish)
+- Core v4 везде: retry/migration/buy-limit. Per-game фичи: g01 crit, g02 lava-kill, g03 pet-follow, g04 machine visual, g05 lives, g06 order timer, g07 3 keys, g08 spawn protection, g09 gold medal, g10 rarity tiers.
+- Ассеты: см. BUDGET.md ($100/игра, покупает владелец в Studio).
