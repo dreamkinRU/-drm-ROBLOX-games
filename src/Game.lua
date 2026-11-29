@@ -21,8 +21,15 @@ function Core.OnAction(p)
 	if not orders[p] then Core.Notify(p, "Сначала дождись заказа"); return end
 	orders[p] = nil
 	local d = Core.Data[p.UserId]
-	d.Coins += 20 * (d.Extra.X2 and 2 or 1) + (d.Extra.Courier or 0) * 30 + (d.Extra.Oven or 0) * 5
-	Core.Notify(p, "Заказ доставлен!")
+	d.Extra.Orders = (d.Extra.Orders or 0) + 1
+	local base = 20 * (d.Extra.X2 and 2 or 1) + (d.Extra.Courier or 0) * 30 + (d.Extra.Oven or 0) * 5
+	if d.Extra.Orders % 3 == 0 then
+		d.Coins += base * 5
+		Core.Notify(p, "VIP-заказ! x5 → +" .. (base * 5) .. " монет!")
+	else
+		d.Coins += base
+		Core.Notify(p, "Заказ доставлен! +" .. base)
+	end
 end
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
