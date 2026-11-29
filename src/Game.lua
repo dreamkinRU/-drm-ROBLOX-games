@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g02-lava-obby"
 Core.SetActionLabel("ДОЙТИ ДО ФИНИША!")
 Core.SetShop("1|Сохранить чекпоинт — 150")
 Core.PassId = 0
