@@ -3,7 +3,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
 Core.StoreName = "g07-prison-escape"
 Core.SetActionLabel("ИЩИ КЛЮЧ!")
-Core.SetShop("1|Отмычка — 100")
+Core.SetShop("1|Отмычка — 100;2|Двойной ключ — 250")
 Core.PassId = 0
 task.spawn(function()
 	while true do
@@ -18,8 +18,11 @@ task.spawn(function()
 			k.Touched:Connect(function(hit)
 				local p = Players:GetPlayerFromCharacter(hit.Parent)
 				if p then
-					Core.Data[p.UserId].Keys += 1
-					Core.Notify(p, "Ключ найден!")
+					local d = Core.Data[p.UserId]
+					d.Keys += 1
+					d.Coins += 25
+					Core.Notify(p, "Ключ найден! +1 ключ, +25 монет")
+					Core.Sync(p)
 					k:Destroy()
 				end
 			end)
@@ -42,5 +45,6 @@ end)
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
 	if id == 1 and d.Coins >= 100 then d.Coins -= 100; d.Keys += 1; return true end
+	if id == 2 and d.Coins >= 250 then d.Coins -= 250; d.Keys += 2; return true end
 	return false
 end
