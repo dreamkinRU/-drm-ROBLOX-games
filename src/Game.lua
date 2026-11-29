@@ -8,8 +8,14 @@ function Core.OnAction(p)
 	local d = Core.Data[p.UserId]
 	local reward = math.random(10, 100) * (d.Extra.X2 and 2 or 1)
 	if d.Extra.GoldenKey then reward *= 3 end
+	d.Extra.Chests = (d.Extra.Chests or 0) + 1
+	if d.Extra.Chests % 10 == 0 then
+		reward *= 5
+		Core.Notify(p, "Каждый 10-й сундук! x5 → +" .. reward .. " монет!")
+	else
+		Core.Notify(p, "+" .. reward .. " монет!")
+	end
 	d.Coins += reward
-	Core.Notify(p, "+" .. reward .. " монет!")
 end
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
