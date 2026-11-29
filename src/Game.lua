@@ -6,16 +6,17 @@ Core.SetShop("1|Золотой ключ — 200")
 Core.PassId = 0
 function Core.OnAction(p)
 	local d = Core.Data[p.UserId]
-	local reward = math.random(10, 100) * (d.Extra.X2 and 2 or 1)
+	local roll = math.random(1, 100)
+	local mult, tname = 1, "обычный"
+	if roll <= 5 then mult, tname = 20, "ЛЕГЕНДАРНЫЙ"
+	elseif roll <= 20 then mult, tname = 8, "эпический"
+	elseif roll <= 50 then mult, tname = 3, "редкий" end
+	local reward = math.random(10, 100) * mult * (d.Extra.X2 and 2 or 1)
 	if d.Extra.GoldenKey then reward *= 3 end
 	d.Extra.Chests = (d.Extra.Chests or 0) + 1
-	if d.Extra.Chests % 10 == 0 then
-		reward *= 5
-		Core.Notify(p, "Каждый 10-й сундук! x5 → +" .. reward .. " монет!")
-	else
-		Core.Notify(p, "+" .. reward .. " монет!")
-	end
+	if d.Extra.Chests % 10 == 0 then reward *= 5 end
 	d.Coins += reward
+	Core.Notify(p, "Сундук: " .. tname .. " x" .. mult .. " → +" .. reward .. " монет")
 end
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
