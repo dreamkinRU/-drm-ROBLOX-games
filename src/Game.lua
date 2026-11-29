@@ -1,0 +1,17 @@
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ОТКРЫТЬ СУНДУК!")
+Core.SetShop("1|Золотой ключ — 200")
+Core.PassId = 0
+function Core.OnAction(p)
+	local d = Core.Data[p.UserId]
+	local reward = math.random(10, 100) * (d.Extra.X2 and 2 or 1)
+	if d.Extra.GoldenKey then reward *= 3 end
+	d.Coins += reward
+	Core.Notify(p, "+" .. reward .. " монет!")
+end
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if id == 1 and d.Coins >= 200 then d.Coins -= 200; d.Extra.GoldenKey = true; return true end
+	return false
+end
