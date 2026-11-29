@@ -9,6 +9,7 @@ local action = Instance.new("RemoteEvent", ev); action.Name = "Action"
 local buy = Instance.new("RemoteFunction", ev); buy.Name = "Buy"
 local askPass = Instance.new("RemoteEvent", ev); askPass.Name = "AskPass"
 local notify = Instance.new("RemoteEvent", ev); notify.Name = "Notify"
+local doneTut = Instance.new("RemoteEvent", ev); doneTut.Name = "DoneTutorial"
 
 local function strVal(name, val)
 	local s = RS:FindFirstChild(name)
@@ -52,6 +53,9 @@ function Core.Sync(p)
 	local c = ls:FindFirstChild("Coins")
 	if not c then c = Instance.new("IntValue", ls); c.Name = "Coins" end
 	c.Value = d.Coins
+	local t = ls:FindFirstChild("TutorialDone")
+	if not t then t = Instance.new("BoolValue", ls); t.Name = "TutorialDone" end
+	t.Value = d.Extra.SeenTutorial == true
 end
 
 function Core.Save(p)
@@ -117,6 +121,11 @@ end
 
 askPass.OnServerEvent:Connect(function(p)
 	if Core.PassId ~= 0 then pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end) end
+end)
+
+doneTut.OnServerEvent:Connect(function(p)
+	local d = Core.Data[p.UserId]
+	if d then d.Extra.SeenTutorial = true; Core.Sync(p) end
 end)
 
 MPS.ProcessReceipt = function(info)
