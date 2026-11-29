@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main, 'vibe/**']
+  pull_request:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: secret scan (fail on any credential-like pattern)
+        run: |
+          pat1='ghp_[A-Za-z0-9]'; pat1="${pat1}{20,}"
+          pat2='github_pat_'; pat2="${pat2}[A-Za-z0-9_]{20,}"
+          pat3='BEGIN [A-Z ]*PRIVATE KEY'
+          pat4='ROBLO'"SECURITY"
+          if grep -rniE "$pat1|$pat2|$pat3|$pat4" . --exclude-dir=.git; then
+            echo "::error::credential-like pattern found"; exit 1
+          fi
+          echo "secret scan: clean"
+      - name: structure check (main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          for f in README.md BOARD.md BUDGET.md LIMITS.md MONETIZATION.md docs/DECISIONS.md docs/AUTOPUBLISH.md .github/workflows/ci.yml; do
+            test -f "$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          echo "structure: ok"
+      - name: lua files present on game branches
+        if: startsWith(github.ref, 'refs/heads/vibe/')
+        run: |
+          for f in src/Core.lua src/ClientUI.lua src/Game.lua src/Extras.lua src/Pro.lua README.md docs/ROADMAP.md docs/COMPLIANCE.md; do
+            test -f "$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          echo "game branch structure: ok"

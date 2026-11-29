@@ -51,3 +51,6 @@
 
 ## Sprint 7
 - Все ветки: недельные квесты, streak x7 на 7-й день, +2 значка, онлайн-счётчик, FX-тоггл.
+
+## Sprint 8
+- Все ветки: X2-флаг в leaderstats + 👑 в UI, server-frenzy event. CI: secret-scan + structure checks (.github/workflows/ci.yml).
