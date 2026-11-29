@@ -19,6 +19,8 @@ Players.PlayerAdded:Connect(function(p)
 	giveSword(p)
 	p.CharacterAdded:Connect(function(char)
 		giveSword(p)
+		local d0 = Core.Data[p.UserId]
+		if d0 then d0.Extra = d0.Extra or {}; d0.Extra.Prot = os.time() + 3 end
 		char.Humanoid.Died:Connect(function()
 			local killer = lastHit[char.Humanoid]
 			lastHit[char.Humanoid] = nil
@@ -38,6 +40,8 @@ Players.PlayerAdded:Connect(function(p)
 end)
 dmgEv.OnServerEvent:Connect(function(p, targetHum)
 	if not targetHum or not targetHum.Parent then return end
+	local victim = Players:GetPlayerFromCharacter(targetHum.Parent)
+	if victim and (Core.Data[victim.UserId].Extra.Prot or 0) > os.time() then return end
 	local d = Core.Data[p.UserId]
 	local mult = (d.Extra.Sword2 and 2 or 1) * (d.Extra.X2 and 2 or 1)
 	lastHit[targetHum] = p
