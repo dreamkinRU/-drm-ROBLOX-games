@@ -1,5 +1,6 @@
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g10-lucky-chests"
 Core.SetActionLabel("ОТКРЫТЬ СУНДУК!")
 Core.SetShop("1|Золотой ключ — 200")
 Core.PassId = 0
