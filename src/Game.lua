@@ -1,0 +1,29 @@
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ПОГЛАДИТЬ ПИТОМЦА!")
+Core.SetShop("1|Обычное яйцо — 100;2|Редкое — 1000;3|Легендарное — 10000")
+Core.PassId = 0
+local EGGS = {[1] = {cost = 100, pets = {"Пёсик", "Котик"}}, [2] = {cost = 1000, pets = {"Лисёнок", "Сова"}}, [3] = {cost = 10000, pets = {"Дракончик"}}}
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	local e = EGGS[id]
+	if not e or d.Coins < e.cost then return false end
+	d.Coins -= e.cost
+	local pet = e.pets[math.random(#e.pets)]
+	local char = p.Character
+	if char and char.PrimaryPart then
+		local m = Instance.new("Part", workspace)
+		m.Name = pet
+		m.Size = Vector3.new(1.2, 1.2, 1.2)
+		m.Anchored = true
+		m.Color = Color3.fromRGB(math.random(80, 255), math.random(80, 255), math.random(80, 255))
+		m.Position = char.PrimaryPart.Position + Vector3.new(2, 1, 0)
+	end
+	d.Extra.Pets = (d.Extra.Pets or 0) + 1
+	Core.Notify(p, "Вылупился: " .. pet .. "!")
+	return true
+end
+function Core.OnAction(p)
+	local d = Core.Data[p.UserId]
+	d.Coins += (d.Extra.Pets or 0) * 5 * (d.Extra.X2 and 2 or 1)
+end
