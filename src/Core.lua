@@ -1,0 +1,87 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local MPS = game:GetService("MarketplaceService")
+local DSS = game:GetService("DataStoreService")
+
+local ev = Instance.new("Folder", RS)
+ev.Name = "GameEvents"
+local action = Instance.new("RemoteEvent", ev); action.Name = "Action"
+local buy = Instance.new("RemoteFunction", ev); buy.Name = "Buy"
+local askPass = Instance.new("RemoteEvent", ev); askPass.Name = "AskPass"
+local notify = Instance.new("RemoteEvent", ev); notify.Name = "Notify"
+
+local function strVal(name, val)
+	local s = RS:FindFirstChild(name)
+	if not s then s = Instance.new("StringValue", RS); s.Name = name end
+	s.Value = val
+	return s
+end
+
+local Core = {}
+Core.Data = {}
+Core.PassId = 0
+Core.OnAction = function(player) end
+Core.OnBuy = function(player, id) return false end
+Core.OnProduct = function(productId, data) end
+
+local DS = DSS:GetDataStore("Portfolio_v1")
+
+function Core.Defaults() return {Coins = 0, Keys = 0, Extra = {}} end
+
+function Core.Sync(p)
+	local d = Core.Data[p.UserId]
+	if not d then return end
+	local ls = p:FindFirstChild("leaderstats")
+	if not ls then ls = Instance.new("Folder", p); ls.Name = "leaderstats" end
+	local c = ls:FindFirstChild("Coins")
+	if not c then c = Instance.new("IntValue", ls); c.Name = "Coins" end
+	c.Value = d.Coins
+end
+
+function Core.Save(p)
+	local d = Core.Data[p.UserId]
+	if d then pcall(function() DS:SetAsync("u" .. p.UserId, d) end) end
+end
+
+function Core.SetActionLabel(t) strVal("ActionLabel", t) end
+function Core.SetShop(t) strVal("ShopItems", t) end
+function Core.Notify(p, msg) notify:FireClient(p, msg) end
+
+Players.PlayerAdded:Connect(function(p)
+	local ok, saved = pcall(function() return DS:GetAsync("u" .. p.UserId) end)
+	Core.Data[p.UserId] = (ok and saved) or Core.Defaults()
+	Core.Sync(p)
+	task.delay(6, function()
+		if Core.PassId ~= 0 and not Core.Data[p.UserId].Extra.X2 then
+			pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end)
+		end
+	end)
+end)
+Players.PlayerRemoving:Connect(function(p) Core.Save(p); Core.Data[p.UserId] = nil end)
+game:BindToClose(function() for _, p in Players:GetPlayers() do Core.Save(p) end end)
+
+action.OnServerEvent:Connect(function(p) Core.OnAction(p); Core.Sync(p) end)
+buy.OnServerInvoke = function(p, id) local ok = Core.OnBuy(p, id); Core.Sync(p); return ok end
+askPass.OnServerEvent:Connect(function(p)
+	if Core.PassId ~= 0 then pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end) end
+end)
+
+MPS.ProcessReceipt = function(info)
+	local d = Core.Data[info.PlayerId]
+	if not d then return Enum.ProductPurchaseDecision.PurchaseGranted end
+	if info.ProductType == Enum.ProductType.GamePass and info.ProductId == Core.PassId then
+		d.Extra.X2 = true
+	elseif info.ProductType == Enum.ProductType.DeveloperProduct then
+		Core.OnProduct(info.ProductId, d)
+	end
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
+task.spawn(function()
+	while true do
+		task.wait(30)
+		for _, p in Players:GetPlayers() do Core.Save(p) end
+	end
+end)
+
+return Core

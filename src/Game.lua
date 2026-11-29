@@ -1,0 +1,31 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ОТДАТЬ ЗАКАЗ!")
+Core.SetShop("1|Новая печь — 200;2|Курьер — 800")
+Core.PassId = 0
+local orders = {}
+task.spawn(function()
+	while true do
+		task.wait(12)
+		for _, p in Players:GetPlayers() do
+			if not orders[p] then
+				orders[p] = true
+				Core.Notify(p, "Новый заказ! Нажми кнопку!")
+			end
+		end
+	end
+end)
+function Core.OnAction(p)
+	if not orders[p] then Core.Notify(p, "Сначала дождись заказа"); return end
+	orders[p] = nil
+	local d = Core.Data[p.UserId]
+	d.Coins += 20 * (d.Extra.X2 and 2 or 1) + (d.Extra.Courier or 0) * 30 + (d.Extra.Oven or 0) * 5
+	Core.Notify(p, "Заказ доставлен!")
+end
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if id == 1 and d.Coins >= 200 then d.Coins -= 200; d.Extra.Oven = (d.Extra.Oven or 0) + 1; return true end
+	if id == 2 and d.Coins >= 800 then d.Coins -= 800; d.Extra.Courier = (d.Extra.Courier or 0) + 1; return true end
+	return false
+end
