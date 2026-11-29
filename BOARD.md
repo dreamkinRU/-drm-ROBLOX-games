@@ -39,3 +39,6 @@
 ## Sprint 4 (polish)
 - Core v4 везде: retry/migration/buy-limit. Per-game фичи: g01 crit, g02 lava-kill, g03 pet-follow, g04 machine visual, g05 lives, g06 order timer, g07 3 keys, g08 spawn protection, g09 gold medal, g10 rarity tiers.
 - Ассеты: см. BUDGET.md ($100/игра, покупает владелец в Studio).
+
+## Sprint 5 (monetization everywhere)
+- Все 10 веток: Core v5 (Core.Products + SetRobuxItems), золотая R$-панель в UI, 2 продукта за R$ в каждой игре. Условие «каждая игра зарабатывает» — в MONETIZATION.md.
