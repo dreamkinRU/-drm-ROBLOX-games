@@ -1,27 +1,21 @@
-# PROJECT BOARD — 10 игр Roblox
+# PROJECT BOARD — 10 игр Roblox (приоритеты выставлены архитектором, см. docs/DECISIONS.md)
 
-Репозиторий: dreamkinRU/-drm-ROBLOX-games · PM: Vibe · Обновлено: автоматически по коммитам веток.
+Репозиторий: dreamkinRU/-drm-ROBLOX-games
 
-| # | Проект | Ветка | Статус | Следующая веха | KPI-цель |
-|---|--------|-------|--------|----------------|----------|
-| g01 | Звёздная кузня (кликер) | vibe/g01-star-forge-adb8c0 | MVP+прогрессия в репо | публикация place, реклама 100–500 R$ | D1 ≥ 30%, 30k Earned Robux к мес. 3 |
-| g02 | Лавовый подъём (обби) | vibe/g02-lava-obby-adb8c0 | MVP+прогрессия в репо | трасса 20+ чекпоинтов, публикация | D1 ≥ 30%, D7 ≥ 20% |
-| g03 | Яйцеклад (питомцы) | vibe/g03-egg-hatch-adb8c0 | MVP+прогрессия в репо | 3 тира яиц как Dev Products | конверсия ≥ 2% |
-| g04 | Фабрика звёзд (тайкун) | vibe/g04-factory-adb8c0 | MVP+прогрессия в репо | зона CargoZone, машины tiers 4–6 | D1 ≥ 35% |
-| g05 | Башни фронта (TD) | vibe/g05-tower-defense-adb8c0 | MVP+прогрессия в репо | путь Path 1..N, боссы | выживаемость волн |
-| g06 | Пиццерия (симулятор) | vibe/g06-pizza-sim-adb8c0 | MVP+прогрессия в репо | меню 5 блюд, VIP-клиенты | D7 ≥ 20% |
-| g07 | Побег из Серой башни | vibe/g07-prison-escape-adb8c0 | MVP+прогрессия в репо | карта 3 этажа, кооп 2 игрока | D1 ≥ 30% |
-| g08 | Арена (PvP) | vibe/g08-arena-pvp-adb8c0 | MVP+прогрессия в репо | ranked-матчи, скины мечей | средняя сессия ≥ 10 мин |
-| g09 | Неоновый гран-при | vibe/g09-race-adb8c0 | MVP+прогрессия в репо | 3 трассы, гран-при из 5 гонок | D1 ≥ 30% |
-| g10 | Сундуки удачи | vibe/g10-lucky-chests-adb8c0 | MVP+прогрессия в репо | 4 тира сундуков, коллекция | конверсия ≥ 3% |
+| Приоритет | Проект | Ветка | Статус | Следующая веха |
+|---|---|---|---|---|
+| P0 | g01 Звёздная кузня (кликер, +ребирт) | vibe/g01-star-forge-adb8c0 | готов к публикации | publish, реклама 100–500 R$, D1 ≥ 30% |
+| P0 | g10 Сундуки удачи | vibe/g10-lucky-chests-adb8c0 | готов к публикации | publish, конверсия ≥ 3% |
+| P0 | g03 Яйцеклад | vibe/g03-egg-hatch-adb8c0 | готов к публикации | 3 тира яиц как Dev Products |
+| P1 | g06 Пиццерия | vibe/g06-pizza-sim-adb8c0 | MVP+прогрессия | меню 5 блюд, D7 ≥ 20% |
+| P1 | g02 Лавовый подъём | vibe/g02-lava-obby-adb8c0 | MVP+прогрессия | трасса 20+ чекпоинтов |
+| P1 | g04 Фабрика звёзд | vibe/g04-factory-adb8c0 | MVP+прогрессия | CargoZone, машины tiers 4–6 |
+| P2 | g05 Башни фронта (TD) | vibe/g05-tower-defense-adb8c0 | MVP+прогрессия | Path 1..N, боссы |
+| P2 | g09 Неоновый гран-при | vibe/g09-race-adb8c0 | MVP+прогрессия | 3 трассы, гран-при |
+| P2 | g08 Арена (PvP) | vibe/g08-arena-pvp-adb8c0 | MVP+прогрессия | ranked, сессия ≥ 10 мин |
+| P2 | g07 Побег из Серой башни | vibe/g07-prison-escape-adb8c0 | MVP+прогрессия | 3 этажа, кооп 2 игрока |
 
-## Общие правила игры ( Compliance )
-- 152-ФЗ: без сбора персональных данных; 436-ФЗ: без лутбоксов на реальные деньги; ToS Roblox: без читов/продажи Robux вне платформы.
-- Налоги РФ: самозанятый, 4%/6%; DevEx-выплаты deklarする.
-- Каждая ветка: src/Core.lua (ReplicatedStorage), src/ClientUI.lua (StarterPlayerScripts), src/Game.lua + src/Extras.lua (ServerScriptService), docs/ROADMAP.md, docs/COMPLIANCE.md.
-
-## Вехи портфеля
-1. Первая опубликованная игра — неделя 1.
-2. Первая покупка (Game Pass/Dev Product) — неделя 2–3.
-3. 30 000 Earned Robux → первый DevEx Cash Out (~$114–162) — месяц 3.
-4. $1 000+/мес стабильно — месяц 6.
+## Общее
+- Каждая ветка: src/Core.lua, src/ClientUI.lua, src/Game.lua, src/Extras.lua, docs/ROADMAP.md, docs/COMPLIANCE.md. Per-game DataStore `Game_<slug>`.
+- Compliance: 152-ФЗ (без ПДн), 436-ФЗ (без лутбоксов на деньги), ToS Roblox, налоги самозанятый 4%/6%.
+- Вехи: публикация P0 — неделя 1; первая покупка — неделя 2–3; 30k Earned Robux → DevEx ~$114–162 — месяц 3; $1 000+/мес — месяц 6.
