@@ -85,3 +85,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D20 — Sprint 10 (admin tooling)
 - src/Admin.lua во всех 10 ветках: чат-команды владельца (!give N, !reset, !event — ручной запуск лихорадки). ADMINS-таблица для доп. админов.
 - Core: warn() при фейле DataStore после 3 ретраев. CI: проверка src/Admin.lua в структуре.
+
+## D21 — CI fix + PM playbook
+- Root cause падений CI: secret-scan сам находил слово ROBLOSECURITY в docs/AUTOPUBLISH.md (док легитимно его упоминает). Фикс: скан только по коду (*.lua/*.py/*.yml). После фикса run на main = success (run 46325934625).
+- Добавлены tools/check.sh (2-минутный дашборд владельца) и docs/PM_PLAYBOOK.md. CI развёрнут на все игровые ветки.

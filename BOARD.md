@@ -60,3 +60,6 @@
 
 ## Sprint 10
 - Все ветки: src/Admin.lua (!give/!reset/!event), DataStore-fail warnings, CI учитывает Admin.lua. QA после каждого спринта: OK.
+
+## D21
+- CI починен (self-match сканера на доках; теперь main-run зелёный). Добавлены tools/check.sh и docs/PM_PLAYBOOK.md. Агент мониторит CI/ветки/PR на каждом пинге.
