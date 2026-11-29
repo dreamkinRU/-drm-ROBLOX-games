@@ -255,3 +255,14 @@ local function showTutorial()
 	end)
 end
 task.delay(1, showTutorial)
+
+local function updVip()
+	local ls = player:FindFirstChild("leaderstats")
+	local c = ls and ls:FindFirstChild("Coins") and ls.Coins.Value or 0
+	local vip = ls and ls:FindFirstChild("X2") and ls.X2.Value
+	counter.Text = (vip and "👑 " or "") .. "Монеты: " .. c
+end
+player:WaitForChild("leaderstats").Coins.Changed:Connect(updVip)
+local x2v = player:WaitForChild("leaderstats"):WaitForChild("X2", 10)
+if x2v then x2v.Changed:Connect(updVip) end
+updVip()
