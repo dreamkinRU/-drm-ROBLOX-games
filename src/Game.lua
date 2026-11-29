@@ -36,7 +36,7 @@ task.spawn(function()
 				e.Anchored = true
 				e.Color = Color3.fromRGB(220, 50, 50)
 				e.Position = path[1].Position + Vector3.new(0, 1, 0)
-				local hp = wave * 15
+				local hp = (wave % 5 == 0) and wave * 150 or wave * 15
 				local wi = 1
 				while hp > 0 and e.Parent do
 					if wi < #path then
@@ -53,7 +53,7 @@ task.spawn(function()
 				if hp <= 0 then
 					for _, p in Players:GetPlayers() do
 						local d = Core.Data[p.UserId]
-						d.Coins += 10 + wave
+						d.Coins += (wave % 5 == 0) and wave * 50 or 10 + wave
 						Core.Sync(p)
 					end
 				end
