@@ -1,0 +1,45 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.SetActionLabel("ИЩИ КЛЮЧ!")
+Core.SetShop("1|Отмычка — 100")
+Core.PassId = 0
+task.spawn(function()
+	while true do
+		task.wait(8)
+		if not workspace:FindFirstChild("Key") then
+			local k = Instance.new("Part", workspace)
+			k.Name = "Key"
+			k.Size = Vector3.new(1, 1, 1)
+			k.Anchored = true
+			k.Color = Color3.fromRGB(255, 215, 0)
+			k.Position = Vector3.new(math.random(-30, 30), 2, math.random(-30, 30))
+			k.Touched:Connect(function(hit)
+				local p = Players:GetPlayerFromCharacter(hit.Parent)
+				if p then
+					Core.Data[p.UserId].Keys += 1
+					Core.Notify(p, "Ключ найден!")
+					k:Destroy()
+				end
+			end)
+		end
+	end
+end)
+workspace:WaitForChild("ExitDoor").Touched:Connect(function(hit)
+	local p = Players:GetPlayerFromCharacter(hit.Parent)
+	if not p then return end
+	local d = Core.Data[p.UserId]
+	if d.Keys > 0 then
+		d.Keys -= 1
+		d.Coins += 500 * (d.Extra.X2 and 2 or 1)
+		Core.Notify(p, "ПОБЕГ! +500 монет")
+		Core.Sync(p)
+	else
+		Core.Notify(p, "Нужен ключ!")
+	end
+end)
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if id == 1 and d.Coins >= 100 then d.Coins -= 100; d.Keys += 1; return true end
+	return false
+end
