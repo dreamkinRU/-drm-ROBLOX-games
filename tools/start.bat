@@ -53,9 +53,11 @@ if errorlevel 1 (
   exit /b 1
 )
 
+for /f "skip=3 delims=" %%f in ('dir /b /o:-d studio-v*.html 2^>nul') do del "%%f" 2>nul
 if exist studio.html (
-  echo Открываю studio.html в браузере...
-  start "" "studio.html?v=%VER%.%RANDOM%"
+  copy /y studio.html "studio-v%VER%.html" >nul
+  echo Открываю studio-v%VER%.html в браузере... build %VER%
+  start "" "studio-v%VER%.html"
 ) else (
   echo studio.html не создался - смотри вывод выше.
   exit /b 1

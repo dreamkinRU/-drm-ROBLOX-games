@@ -8,7 +8,16 @@ GH_OK=0; [ "$GH_SRC" != "none" ] && GH_OK=1
 DRM_CACHE=${DRM_CACHE:-${TMPDIR:-/tmp}/drm-api-cache}
 api() {
   if [ "$GH_SRC" = "gh" ]; then gh api "repos/$REPO/$1" 2>/dev/null; return; fi
-  [ "$GH_SRC" = "curl" ] && curl -s --connect-timeout 5 --max-time 15 -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1" 2>/dev/null
+  [ "$GH_SRC" != "curl" ] && return 0
+  case "$1" in
+    root/*) url="https://api.github.com/${1#root/}" ;;
+    *) url="https://api.github.com/repos/$REPO/$1" ;;
+  esac
+  if [ -n "${DRM_GH_TOKEN:-}" ]; then
+    curl -s --connect-timeout 5 --max-time 15 -H "Authorization: Bearer $DRM_GH_TOKEN" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+  else
+    curl -s --connect-timeout 5 --max-time 15 -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+  fi
 }
 apic() {
   if [ "$GH_SRC" != "curl" ]; then api "$1"; return; fi

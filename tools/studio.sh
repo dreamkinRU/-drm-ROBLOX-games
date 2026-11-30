@@ -55,6 +55,16 @@ if [ -z "$branches" ]; then
 fi
 BANNER=""
 if [ -n "$GH_NOTE" ]; then BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"; fi
+if [ "$GH_SRC" = "curl" ]; then
+  rl=$(apic 'root/rate_limit' | py 'import sys,json
+try: r=json.load(sys.stdin)["resources"]["core"]; print(str(r["remaining"]) + "/" + str(r["limit"]))
+except Exception: print("?")')
+  echo "rate limit (core): $rl · токен DRM_GH_TOKEN: ${DRM_GH_TOKEN:+задан}"
+  if [ -z "$runs" ] || [ -z "$prs" ]; then
+    GH_NOTE="${GH_NOTE:+$GH_NOTE · }curl: PR/CI пустые — rate limit $rl (без токена 60/ч); задай PAT: tools\setenv-token.bat, или gh auth"
+    BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"
+  fi
+fi
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 date_of() { apic "branches/vibe/$1-adb8c0" | py 'import sys,json

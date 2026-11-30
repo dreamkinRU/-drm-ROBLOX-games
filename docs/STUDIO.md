@@ -14,7 +14,7 @@
 - Планировщик снимков статуса: `tools\schedule-update.bat status [HH:MM]` — ежедневно `tools\status-log.bat` дописывает PR + GO/NO-GO в `logs\status.log`.
 - Per-game публикация апдейтов и снятие с публикации (Open Cloud): `tools\publish.bat g01` / `tools\publish.bat g01 unpublish` или `sh tools/opencloud.sh publish|unpublish g01`; расписание — `tools\schedule-update.bat publish g01 [HH:MM]`. Первая публикация — вручную в Studio (см. `docs/PUBLISH.md` на ветке игры).
 - Версия панели: `build <sha>` + время сборки — в шапке/подвале `studio.html` и в шапке `game-<slug>.html`; `start.bat` открывает с cache-bust (`studio.html?v=<sha>.<rand>`).
-- Troubleshooting: «Генерация панели…» и тишина — раньше curl без таймаута мог виснуть; теперь --max-time 15 (ghapi.sh), в консоли видно «API: gh|curl · веток: N». Счётчики PR/CI пустые при api=curl — проверь, что api.github.com доступен с машины (curl -s https://api.github.com).
+- Troubleshooting: браузер пишет «не удалось найти studio.html?v=…» — так не должно быть после волны 19: start.bat открывает `studio-v<sha>.html`. «Генерация панели…» и тишина — фикс в волне 18 (таймаут curl 15с), в консоли видно «API: gh|curl · веток: N» и «rate limit (core): N/60». PR/CI пустые при api=curl и rate limit исчерпан — выполни `tools\setenv-token.bat` (PAT read-only в env DRM_GH_TOKEN) или установи gh.
 - `sh tools/check.sh` — быстрый статус этого репо: ветки, PR, последние CI, локальный lua QA.
 
 ## Что показывает панель

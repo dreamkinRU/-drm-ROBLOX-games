@@ -162,3 +162,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Symptom: start.bat → «Генерация панели…» и тишина — curl в ghapi.sh без таймаута ждал сеть (firewall/прокси) бесконечно.
 - Fix: `curl -s --connect-timeout 5 --max-time 15 -H User-Agent -H Accept` в ghapi.sh; TTL кэша 300→600с; studio.sh печатает «API: $GH_SRC · веток: N · кэш: $DRM_CACHE» после сбора данных.
 - gh по-прежнему опционален; без него панель работает на curl (публичный репо).
+
+## D38 — Волна 19 (start.bat versioned file + лимит API в curl-режиме)
+- Bug: `start "" "studio.html?v=<sha>.<rand>"` — cmd передаёт `?v=…` как часть имени файла, браузер не находит его. Fix: start.bat копирует `studio.html` → `studio-v%VER%.html` и открывает её; старые копии чистятся (оставляем 3); .gitignore += studio-v*.html.
+- curl-режим без токена = 60 запросов/ч к api.github.com; при исчерпании PR/CI пустые. Fix: `ghapi.sh` поддерживает `root/*` пути и PAT в env `DRM_GH_TOKEN` (заголовок Authorization: Bearer → 5000/ч); `tools\setenv-token.bat` сохраняет PAT в user env (токен только в env, не в репо). studio.sh в curl-режиме печатает «rate limit (core): N/60» и красный баннер с подсказкой, если runs/PR пустые.
+- gh по-прежнему не обязателен.

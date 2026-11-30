@@ -4,3 +4,4 @@ game-*.html
 qa-report.txt
 logs/
 .drm-cache/
+studio-v*.html
