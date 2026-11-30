@@ -138,3 +138,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D33 — Волна 14 (версионность панели)
 - `studio.sh`: `build <short sha>` + `STAMP` (время генерации) — в шапке и подвале `studio.html`, в шапке `game-<slug>.html`. Сравниваешь с `git rev-parse --short HEAD` после `update.bat`.
 - `start.bat`: открывает `studio.html?v=<sha>.%RANDOM%` (cache-bust на каждый запуск), build вычисляет из git. Если build не сменился — страница старая, Ctrl+F5.
+
+## D34 — Волна 15 (диагностика нулевых счётчиков)
+- Причина «нули при свежем build»: данные PR/CI идут из GitHub API через gh; build — из локального git. Без авторизации в gh, gh api молча пустой.
+- studio.sh: проверка gh auth → при фейле красный баннер в шапке панели; список веток фолбэк из локального git (`for-each-ref origin/vibe/g*`); консоль печатает `gh_ok=0` и ВНИМАНИЕ при 0 игр.
+- start.bat: проверка gh auth → печатает «ОШИБКА: gh не авторизован …» до открытия панели. Лечение: авторизуй gh в Git Bash и проверь `gh auth status`.

@@ -40,6 +40,16 @@ $slug|$slug|игра"
 done
 prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --jq '.[] | [.headRefName, .number, .title] | @tsv' 2>/dev/null)
 runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion, .html_url] | @tsv' 2>/dev/null)
+GH_OK=0; command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 && GH_OK=1
+GH_NOTE=""
+if [ "$GH_OK" = "0" ]; then GH_NOTE="gh не найден в PATH или не авторизован — PR/CI пустые. Fix: gh auth login (и gh в PATH)"; fi
+if [ -z "$branches" ]; then
+  branches=$(git -C "$ROOT" for-each-ref --format='%(refname:short)' 'refs/remotes/origin/vibe/g*' 2>/dev/null | sed 's|^origin/||' | sort)
+  [ -n "$branches" ] || branches=$(git -C "$ROOT" for-each-ref --format='%(refname:short)' 'refs/heads/vibe/g*' 2>/dev/null | sort)
+  if [ -n "$branches" ]; then GH_NOTE="${GH_NOTE:+$GH_NOTE · }ветки взяты из локального git"; fi
+fi
+BANNER=""
+if [ -n "$GH_NOTE" ]; then BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE</div>"; fi
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 date_of() { gh api "repos/$REPO/branches/vibe/$1-adb8c0" --jq '.commit.commit.committer.date // ""' 2>/dev/null | cut -c1-10; }
@@ -159,6 +169,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
   <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
   <button id="themeBtn">🌙 тёмная</button>
 </header>
+$BANNER
 <div class="kpis">
   <div class="kpi"><b>$n_games</b><span>игр в репозитории</span></div>
   <div class="kpi"><b>$n_pr</b><span>открытых PR</span></div>
@@ -397,7 +408,8 @@ done <<EOF
 $GAMES
 EOF
 
-echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok"
+[ $n_games -eq 0 ] && echo "ВНИМАНИЕ: 0 игровых веток — проверь gh auth status и git fetch"
+echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok · build $VER · gh_ok=$GH_OK"
 if [ "$WATCH" -gt 0 ]; then
   echo "watch: перегенерация каждые ${WATCH}s (Ctrl+C — стоп)"
   while :; do sleep "$WATCH"; sh "$0" "$OUT"; done

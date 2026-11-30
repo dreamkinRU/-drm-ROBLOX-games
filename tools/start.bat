@@ -31,6 +31,7 @@ where gh >nul 2>&1 || echo Внимание: gh не найден в PATH - па
 
 set "VER=local"
 for /f "delims=" %%v in ('git rev-parse --short HEAD 2^>nul') do set "VER=%%v"
+gh auth status >nul 2>&1 || echo ОШИБКА: gh не авторизован — в панели PR/CI и счётчики будут нулями. Выполни: gh auth login
 
 if /i "%~1"=="watch" (
   set "W=%~2"
