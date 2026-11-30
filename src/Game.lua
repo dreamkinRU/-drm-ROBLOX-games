@@ -94,3 +94,22 @@ task.spawn(function()
 		end
 	end
 end)
+
+-- Cloud events: Open Cloud MessagingService, topic "drm/events" (ключ владельца в env ROBLOX_CLOUD_KEY, см. tools/opencloud.sh на ветке vibe/studio-panel-2fbc9b)
+pcall(function()
+	local MS = game:GetService("MessagingService")
+	local HS = game:GetService("HttpService")
+	MS:SubscribeAsync("drm/events", function(msg)
+		local ok, data = pcall(function() return HS:JSONDecode(msg.Data) end)
+		if not (ok and data and data.type) then return end
+		if data.type == "frenzy" then
+			local dur = tonumber(data.dur) or 60
+			for _, pl in ipairs(game:GetService("Players"):GetPlayers()) do
+				local d = Core.Data[pl.UserId]
+				if d then d.Extra = d.Extra or {}; d.Extra.ServerFrenzy = os.time() + dur end
+				Core.Notify(pl, "Server Frenzy (cloud)! x10 на " .. dur .. " сек")
+				Core.Sync(pl)
+			end
+		end
+	end)
+end)
