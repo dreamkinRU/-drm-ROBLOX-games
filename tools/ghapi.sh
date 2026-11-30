@@ -14,9 +14,9 @@ api() {
     *) url="https://api.github.com/repos/$REPO/$1" ;;
   esac
   if [ -n "${DRM_GH_TOKEN:-}" ]; then
-    curl -s --connect-timeout 5 --max-time 15 -H "Authorization: Bearer $DRM_GH_TOKEN" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+    curl -s --connect-timeout 3 --max-time 10 -H "Authorization: Bearer $DRM_GH_TOKEN" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
   else
-    curl -s --connect-timeout 5 --max-time 15 -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+    curl -s --connect-timeout 3 --max-time 10 -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
   fi
 }
 apic() {
@@ -27,6 +27,7 @@ apic() {
     now=$(date +%s); mt=$(stat -c %Y "$cf" 2>/dev/null || echo 0)
     if [ $((now - mt)) -lt 600 ]; then cat "$cf"; return; fi
   fi
+  echo "→ api $1" >&2
   out=$(api "$1")
   if [ -n "$out" ]; then mkdir -p "$DRM_CACHE" 2>/dev/null; printf '%s' "$out" > "$cf" 2>/dev/null; fi
   printf '%s' "$out"

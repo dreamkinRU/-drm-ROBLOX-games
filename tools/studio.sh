@@ -19,6 +19,7 @@ VER=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER="local"
 STAMP=$(date '+%Y-%m-%d %H:%M:%S')
 . "$(dirname "$0")/ghapi.sh"
+T0=$(date +%s)
 
 # имя|жанр по ветке vibe/gXX-...-adb8c0
 GAMES="g01-star-forge|Звёздная кузня|кликер
@@ -32,7 +33,7 @@ g08-arena-pvp|Арена|PvP
 g09-race|Неоновый гран-при|гонки
 g10-lucky-chests|Сундуки удачи|казуал"
 
-lsremote=$(git -C "$ROOT" ls-remote --heads origin 'vibe/g*' 2>/dev/null)
+lsremote=$(git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 ls-remote --heads origin 'vibe/g*' 2>/dev/null)
 branches=$(printf '%s\n' "$lsremote" | awk '{print $2}' | sed 's|refs/heads/||' | sort)
 [ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
 for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
@@ -46,7 +47,7 @@ prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
 for p in json.load(sys.stdin): print(p["head"]["ref"] + "\t" + str(p["number"]) + "\t" + p["title"])')
 runs=$(apic 'actions/runs?per_page=100' | py 'import sys,json
 for w in json.load(sys.stdin).get("workflow_runs", []): print(w["head_branch"] + "\t" + str(w["conclusion"]) + "\t" + w["html_url"])')
-echo "API: $GH_SRC · веток: $(printf '%s\n' "$branches" | grep -c .) · кэш: $DRM_CACHE"
+echo "API: $GH_SRC · кэш: $DRM_CACHE"
 GH_NOTE=""
 if [ "$GH_OK" = "0" ]; then GH_NOTE="нет доступа к GitHub API (ни gh, ни curl) — PR/CI пустые"; fi
 if [ -z "$branches" ]; then
@@ -458,7 +459,7 @@ $GAMES
 EOF
 
 [ $n_games -eq 0 ] && echo "ВНИМАНИЕ: 0 игровых веток — проверь gh auth status и git fetch"
-echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok · build $VER · api=$GH_SRC"
+echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok · build $VER · api=$GH_SRC · $(( $(date +%s) - T0 ))с"
 if [ "$WATCH" -gt 0 ]; then
   echo "watch: перегенерация каждые ${WATCH}s (Ctrl+C — стоп)"
   while :; do sleep "$WATCH"; sh "$0" "$OUT"; done

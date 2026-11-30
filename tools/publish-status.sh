@@ -7,7 +7,7 @@ SELF=$(cd "$(dirname "$0")/.." && pwd)
 . "$SELF/tools/ghapi.sh"
 FAST=0
 [ "${1:-}" = "--fast" ] && FAST=1
-lsremote=$(git -C "$SELF" ls-remote --heads origin 'vibe/g*' 2>/dev/null)
+lsremote=$(git -C "$SELF" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 ls-remote --heads origin 'vibe/g*' 2>/dev/null)
 [ -n "$lsremote" ] || lsremote=$(git -C "$SELF" for-each-ref --format='%(objectname) %(refname)' 'refs/remotes/origin/vibe/g*' 2>/dev/null | awk '{gsub("refs/remotes/origin/","refs/heads/",$2); print}')
 branches=$(printf '%s\n' "$lsremote" | awk '{print $2}' | sed 's|refs/heads/||' | sort)
 [ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json

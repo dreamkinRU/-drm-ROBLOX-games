@@ -6,13 +6,13 @@ REM Только ПОЛУЧЕНИЕ. Push - никогда автоматиче�
 cd /d "%~dp0.."
 
 echo [1/2] git fetch origin...
-git fetch origin
+git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 fetch origin
 if errorlevel 1 goto :err
 
 echo [2/2] pull --ff-only (текущая ветка)...
 for /f "delims=" %%b in ('git branch --show-current') do set "BR=%%b"
 if not "%BR%"=="" (
-  git pull --ff-only origin %BR%
+  git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 pull --ff-only origin %BR%
   if errorlevel 1 goto :err
 ) else (
   echo   detached HEAD - pull пропущен
