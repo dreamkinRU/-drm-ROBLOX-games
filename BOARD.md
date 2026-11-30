@@ -70,6 +70,8 @@
 - Следующий шаг: draft PR ветки в main, review, merge.
 - Автоматизация (tools): qa-all.sh + ci-watch.sh, lint-lua.sh (в CI игр), new-game.sh (g11+), all.bat, opencloud stats/backup; CI: auto-ready/nightly/ci-alert (после merge панели в main); игры пишут meta-статы в DataStore для панели. (QA всех веток), publish-check.sh (GO/NO-GO), prs.sh (PR-конвейер), opencloud.sh (frenzy/lb через Open Cloud, ключ в env), studio.sh --watch, schedule-update.bat (ежедневный pull-only).
 - Волна 4: портфельный ROI в панели, backup-all + расписание, changelog по тегам gXX-vN (tag.yml), webhook ci-alert, валидация HTML в nightly.
+- g11 «Лунная мастерская» создана через new-game.sh: ветка vibe/g11-lunnaya-masterskaya-adb8c0, PR #13 draft; панель подхватывает новые vibe/g* сама + тренд-спарклайны из бэкапов на game-страницах.
+- P0 g01/g10/g03: publish-check = GO (CI green, секреты чисты); публикация — руками в Studio по docs/PUBLISH.md.
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.

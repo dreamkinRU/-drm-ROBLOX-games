@@ -28,6 +28,12 @@ g09-race|Неоновый гран-при|гонки
 g10-lucky-chests|Сундуки удачи|казуал"
 
 branches=$(gh api "repos/$REPO/branches?per_page=100" --jq '.[].name' 2>/dev/null | grep '^vibe/g' | sort)
+for b in $branches; do
+  slug=${b#vibe/}; slug=${slug%-adb8c0}
+  case "$GAMES" in *"$slug|"*) continue ;; esac
+  GAMES="$GAMES
+$slug|$slug|игра"
+done
 prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --jq '.[] | [.headRefName, .number, .title] | @tsv' 2>/dev/null)
 runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion] | @tsv' 2>/dev/null | sort -u)
 
@@ -132,7 +138,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
   <button id="themeBtn">🌙 тёмная</button>
 </header>
 <div class="kpis">
-  <div class="kpi"><b>$n_games/10</b><span>игр в репозитории</span></div>
+  <div class="kpi"><b>$n_games</b><span>игр в репозитории</span></div>
   <div class="kpi"><b>$n_pr</b><span>открытых PR</span></div>
   <div class="kpi"><b>$n_ci_ok/$n_games</b><span>CI зелёный</span></div>
   <div class="kpi"><b>—</b><span>Earned Robux (Open Cloud)</span></div>
@@ -255,6 +261,27 @@ while IFS='|' read -r gslug gname ggenre; do
     gmeta=$(sh tools/opencloud.sh stats "$gslug" 2>/dev/null | head -1)
     [ -n "$gmeta" ] || gmeta="пока нет данных (игра пишет meta раз в 60с)"
   fi
+  ghist="[]"
+  bdir=${DRM_BACKUP_DIR:-$(dirname "$ROOT")/backups}
+  if [ -d "$bdir" ]; then
+    ghist=$(python3 -c '
+import sys, os, json, glob
+bdir, slug = sys.argv[1], sys.argv[2]
+pts = []
+files = glob.glob(os.path.join(bdir, "*", slug + "-*.json")) + glob.glob(os.path.join(bdir, slug + "-*.json"))
+for f in sorted(files)[-30:]:
+    try:
+        d = json.load(open(f, encoding="utf-8"))
+        m = d.get("meta", {})
+        v = m.get("value", m) if isinstance(m, dict) else {}
+        if isinstance(v, dict) and "ts" in v:
+            pts.append([v["ts"], v.get("joins", 0), v.get("coins_online", 0), v.get("flags", 0)])
+    except Exception:
+        pass
+print(json.dumps(pts))
+' "$bdir" "$gslug" 2>/dev/null)
+    [ -n "$ghist" ] || ghist="[]"
+  fi
   gpage="game-$gslug.html"
   cat > "$gpage" <<HTML2
 <!DOCTYPE html>
@@ -283,6 +310,7 @@ li{font-size:13px;margin:3px 0}
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>
+<div class="card"><h2>Тренды из бэкапов ('backups')</h2><div id="hist"></div></div>
 <div class="card"><h2>Деньги / ROI</h2>
 <div class="row">Реклама R$: <input id="sp" type="number" min="0"> · Earned Robux: <input id="ea" type="number" min="0"> <button class="btn" id="sv">Сохранить</button></div>
 <div class="row" id="roi" style="margin-top:8px"></div>
@@ -301,12 +329,19 @@ li{font-size:13px;margin:3px 0}
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
 b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
 try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
+var HIST=$ghist;
 (function(){var k='drm-money-$gslug',sp=document.getElementById('sp'),ea=document.getElementById('ea'),roi=document.getElementById('roi');
 function calc(){var s=+sp.value||0,e=+ea.value||0,ad=s*0.0035,ed=e*0.0038;
 roi.textContent='Ad$='+ad.toFixed(2)+' · Earned$='+ed.toFixed(2)+' · ROI='+(ad>0?(ed/ad).toFixed(2)+'x':'—');}
 function load(){try{var m=JSON.parse(localStorage.getItem(k)||'{}');sp.value=m.sp||0;ea.value=m.ea||0}catch(e){}calc()}
 document.getElementById('sv').onclick=function(){try{localStorage.setItem(k,JSON.stringify({sp:sp.value,ea:ea.value}))}catch(e){}calc()};
 sp.oninput=calc;ea.oninput=calc;load()})();
+(function(){var H=window.HIST||[],el=document.getElementById('hist');if(!el)return;
+if(H.length<2){el.textContent='история появится после первых бэкапов (tools\\backup-all.bat)';return}
+function spark(vals){var w=280,h=56,mx=Math.max.apply(null,vals)||1;
+var p=vals.map(function(v,i){return (i/(vals.length-1)*w).toFixed(1)+','+(h-2-(v/mx*(h-4))).toFixed(1)}).join(' ');
+return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+p+'" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'}
+el.innerHTML='<div class="muted">joins</div>'+spark(H.map(function(p){return p[1]}))+'<div class="muted">coins_online</div>'+spark(H.map(function(p){return p[2]}))+'<div class="muted">flags (анти-cheat)</div>'+spark(H.map(function(p){return p[3]}))})();
 </script>
 </body></html>
 HTML2
