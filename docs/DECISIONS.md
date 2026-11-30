@@ -173,3 +173,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - studio.sh/publish-status.sh: ветки — `git ls-remote` (фолбэк for-each-ref), sha ветки — ls-remote или `rev-parse refs/remotes/origin/...`, дата коммита — `git log -1 --format=%ci <sha>` локально, наличие docs/PUBLISH.md — `git cat-file -e`, src/Game.lua — `git show` локально; API (apic) — только фолбэк и для PR/runs/issues. Итого ~4 запроса на генерацию.
 - pub badge: ci неизвестен + PUBLISH.md есть локально → «GO?» (янтарный); ci=success + PUBLISH.md → GO; failure/нет файла → NO-GO.
 - prs.sh: CI берётся из одного запроса actions/runs (по всем веткам), а не per-PR check-runs.
+
+## D40 — Волна 21 (быстрый запуск даже при плохой сети)
+- Symptom: start.bat долго «висит» после «Генерация панели…» — git ls-remote и curl без жёстких лимитов ждали сеть бесконечно.
+- Fix: `git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8` для ls-remote (и 10с для fetch/pull в update.bat); curl `--connect-timeout 3 --max-time 10`; в apic (curl-режим, cache miss) печатается `→ api <path>` в stderr; в конце studio.sh — elapsed секунд.
+- Порядок вывода: ранний echo «веток: N» убран (фолбэк локальных веток идёт до карточек) — не пугаться нулю до генерации карточек.
