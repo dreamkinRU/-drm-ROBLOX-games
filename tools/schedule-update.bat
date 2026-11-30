@@ -5,6 +5,18 @@ REM schedule-update.bat — регистрирует задание планир
 REM Использование: schedule-update.bat          — создать/обновить задание (ежедневно 09:00)
 REM                 schedule-update.bat remove   — удалить задание
 REM                 schedule-update.bat HH:MM    — создать/обновить с другим временем, напр. 08:30
+if /i "%~1"=="panel" (
+  set "TASK=drmAIcu-panel"
+  set "N=%~2"
+  if not defined N set "N=60"
+  set "BAT=%~dp0start.bat"
+  schtasks /Query /TN "%TASK%" >nul 2>&1
+  if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\" watch %N%" /SC ONLOGON /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\" watch %N%" /F >nul)
+  if errorlevel 1 (echo ОШИБКА schtasks — от администратора. Вручную: schtasks /Create /TN drmAIcu-panel /TR "\"%BAT%\" watch %N%" /SC ONLOGON /F & exit /b 1)
+  echo Готово: drmAIcu-panel — при логине панель в watch-режиме каждые %N% сек.
+  schtasks /Query /TN "%TASK%" /FO LIST /V | findstr /I "TaskName NextRun Status"
+  exit /b 0
+)
 set "TASK=drmAIcu-update"
 set "BAT=%~dp0update.bat"
 if /i "%~1"=="remove" (

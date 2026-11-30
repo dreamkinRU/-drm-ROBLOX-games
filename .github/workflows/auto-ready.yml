@@ -1,0 +1,38 @@
+name: auto-ready
+# A: при зелёном CI на PR в main — снять draft и включить auto-merge (squash).
+# Требуется в настройках репо: Allow auto-merge (Settings → General → Pull Requests).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  pull-requests: write
+  contents: write
+  checks: read
+jobs:
+  auto:
+    if: github.event.pull_request.draft == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ждём CI головы PR; green → ready + auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for i in $(seq 1 30); do
+            st=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=20" \
+              --jq '[.check_runs[].conclusion] | if length == 0 then "pending" elif any(.[]; . != "success" and . != "skipped") then "failure" else "success" end')
+            [ "$st" = "pending" ] && { sleep 20; continue; }
+            if [ "$st" = "success" ]; then
+              gh pr ready "$PR" --repo "$GITHUB_REPOSITORY"
+              gh pr merge "$PR" --auto --squash --repo "$GITHUB_REPOSITORY" \
+                && echo "green: draft снят, auto-merge включён" \
+                || echo "green: draft снят; auto-merge не включился (проверь Allow auto-merge в настройках репо) — merge вручную"
+            else
+              echo "CI: $st — оставляем draft"
+            fi
+            exit 0
+          done
+          echo "CI не завершился за ~10 минут — оставляем draft"

@@ -1,0 +1,27 @@
+name: ci-alert
+# B: при падении workflow ci — открыть issue "CI red: <ветка>" (или прокомментировать существующий).
+# Триггер workflow_run срабатывает из default-ветки (main) — включается после merge ветки панели в main.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+permissions:
+  issues: write
+jobs:
+  alert:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: issue на красный CI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          b="${{ github.event.workflow_run.head_branch }}"
+          title="CI red: $b"
+          body="Workflow \`${{ github.event.workflow_run.name }}\` упал на ветке \`$b\`. Run: ${{ github.event.workflow_run.html_url }}"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" -b "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" --label "ci"
+          fi

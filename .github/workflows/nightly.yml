@@ -1,0 +1,45 @@
+name: nightly
+# B: ночной прогон — QA всех игровых веток + статическая панель в gh-pages (статус-страница) + артефакт.
+# ВАЖНО: schedule/workflow_run срабатывают из default-ветки (main) — после merge ветки панели в main
+# эти триггеры включатся автоматически. До merge доступен ручной запуск (workflow_dispatch) с ветки панели.
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vibe/studio-panel-2fbc9b
+          fetch-depth: 0
+      - name: QA всех игровых веток (qa-all)
+        run: sh tools/qa-all.sh | tee qa-report.txt
+      - name: генерация статической панели
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: sh tools/studio.sh status.html
+      - name: публикация статуса в gh-pages (для Pages: Settings → Pages → Branch gh-pages)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.email "drmAIcu-bot@users.noreply.github.com"
+          git config user.name "drmAIcu bot"
+          if git ls-remote --exit-code origin gh-pages >/dev/null 2>&1; then
+            git fetch -q origin gh-pages && git checkout -q gh-pages
+          else
+            git checkout -q --orphan gh-pages && git rm -rf . >/dev/null 2>&1
+          fi
+          cp status.html index.html
+          git add index.html qa-report.txt
+          git commit -q -m "nightly status $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "изменений нет"
+          git push -q origin gh-pages && echo "gh-pages обновлён" || echo "push gh-pages не удался — смотри артефакт"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panel-status
+          path: |
+            status.html
+            qa-report.txt

@@ -71,6 +71,13 @@ git push origin vibe/g01-star-forge-adb8c0
   - `set ROBLOX_UNIVERSE_MAP=g01=<universeId>;g02=<universeId>;...` (ID — после публикации: Creator Dashboard → Game Settings)
   - `sh tools/opencloud.sh frenzy g01 60` — ServerFrenzy x10 на 60 сек на ВСЕХ серверах игры g01 (topic `drm/events`, подписка в конце `src/Game.lua` каждой игры)
   - `sh tools/opencloud.sh lb g01 10` — топ-10 лидерборда `LB_g01`; при наличии ключа топ-1 попадает в карточку игры в панели.
+  - `sh tools/opencloud.sh stats g01` — мета-статы игры (joins/peak/coins_online) из DataStore; `sh tools/opencloud.sh backup g01` — бэкап лидерборда + мета в JSON (`~/drm-backups`). При наличии ключа мета и топ LB попадают прямо в карточки панели.
+- `sh tools/ci-watch.sh 60` — локальный мониторинг CI: при новом падении — вывод + toast-уведомление на Windows.
+- `sh tools/lint-lua.sh src/*.lua` — анти-эксплойт линтер (запрет getfenv/setfenv/loadstring, WARN на OnServerEvent/OnServerInvoke без валидации); тот же линтер добавлен в CI всех игровых веток.
+- `sh tools/new-game.sh g11 "Название" "жанр"` — новая игра из шаблона g01: ветка `vibe/g11-<slug>-adb8c0` + draft PR одной командой (`--dry` — без push). Панель подхватит новую ветку сама.
+- `tools\all.bat` — один клик на Windows: update (pull-only) → qa-all → prs → publish-check → панель watch.
+- `tools\schedule-update.bat panel 60` — панель в watch-режиме при логине (ONLOGON); `remove` удаляет задание update.
+- CI-автоматизация (`.github/workflows/`): `auto-ready.yml` — зелёный draft PR → ready + auto-merge (нужна галка Allow auto-merge в настройках репо); `nightly.yml` — ночной QA всех веток + статическая панель в ветку `gh-pages` (Pages включается в Settings → Pages); `ci-alert.yml` — issue при красном CI. Schedule/workflow_run триггеры включаются после merge ветки панели в main; до этого — ручной запуск (workflow_dispatch).
 
 ## 6. Правила и запреты (обязательно)
 - Секреты (`.ROBLOSECURITY`, API-ключи, пароли) — только в env / OS secret store, **никогда в репо** (CI сканирует `*.lua/*.py/*.yml`).

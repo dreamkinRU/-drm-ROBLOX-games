@@ -70,8 +70,11 @@ while IFS='|' read -r slug name genre; do
     elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then hint="PR #$pr green → review/merge"
     fi
   fi
-  lb=""
-  if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then lb=$(sh tools/opencloud.sh lb "$slug" 3 2>/dev/null | head -1 | awk '{print "топ: "$3" ("$2")"}'); fi
+  lb=""; st=""
+  if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
+    lb=$(sh tools/opencloud.sh lb "$slug" 3 2>/dev/null | head -1 | awk '{print "топ: "$3" ("$2")"}')
+    st=$(sh tools/opencloud.sh stats "$slug" 2>/dev/null | head -1)
+  fi
   [ "$inrepo" = "да" ] && n_games=$((n_games + 1))
   cicolor="#9ca3af"; [ "$ci" = "success" ] && cicolor="#16a34a"; [ "$ci" = "failure" ] && cicolor="#dc2626"
   ROWS="$ROWS
@@ -79,7 +82,7 @@ while IFS='|' read -r slug name genre; do
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo</div>
       <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span></div>
-      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}</div>
+      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st}</div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a></div>
     </div>"
@@ -196,7 +199,13 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
       <li><code>sh tools/opencloud.sh frenzy g01 60</code> — ServerFrenzy через Open Cloud MessagingService (ключ в env ROBLOX_CLOUD_KEY, universe в ROBLOX_UNIVERSE_MAP, не в репо)</li>
       <li><code>sh tools/opencloud.sh lb g01</code> — топ лидерборда LB_g01 (при наличии ключа попадает в карточку)</li>
       <li><code>start.bat watch 60</code> — панель сама перегенерируется каждые 60 сек</li>
-      <li><code>tools\schedule-update.bat</code> — планировщик Windows: update.bat ежедневно в 09:00 (pull-only); <code>schedule-update.bat remove</code> — удалить</li>
+      <li><code>tools\schedule-update.bat</code> — планировщик: update.bat ежедневно в 09:00 (pull-only); <code>remove</code> — удалить; <code>panel 60</code> — панель watch при логине</li>
+      <li><code>sh tools/ci-watch.sh 60</code> — мониторинг CI с toast-уведомлениями о падениях</li>
+      <li><code>sh tools/lint-lua.sh src/*.lua</code> — анти-эксплойт линтер (то же в CI на игровых ветках)</li>
+      <li><code>sh tools/new-game.sh g11 "Название" "жанр"</code> — новая игра из шаблона: ветка + draft PR одной командой</li>
+      <li><code>sh tools/opencloud.sh stats g01</code> / <code>backup g01</code> — мета-статы игры и бэкап LB+meta в JSON</li>
+      <li><code>tools\all.bat</code> — один клик: update + qa-all + prs + publish-check + панель watch</li>
+      <li>CI: auto-ready (зелёный PR → ready + auto-merge), nightly (QA + статус-страница gh-pages), ci-alert (issue при красном CI) — вкл. после merge ветки панели в main</li>
     </ul>
   </details>
 </section>
