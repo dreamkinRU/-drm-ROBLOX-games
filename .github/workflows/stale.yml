@@ -1,0 +1,33 @@
+name: stale
+# Еженедельно (понедельник 06:00): issue на игровые ветки vibe/g* без коммитов более 14 дней.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: поиск протухших веток
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          limit=$(( $(date +%s) - 14*86400 ))
+          git ls-remote --heads origin 'refs/heads/vibe/g*' | while read -r sha ref; do
+            b="${ref#refs/heads/}"
+            ts=$(git log -1 --format=%ct "$sha" 2>/dev/null)
+            [ -n "$ts" ] || continue
+            if [ "$ts" -lt "$limit" ]; then
+              title="stale — $b без коммитов более 14 дней"
+              existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+              if [ -z "$existing" ]; then
+                gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label "stale" \
+                  --body "Ветка \`$b\` не обновлялась с $(date -u -d @$ts +%Y-%m-%d). Если игра отложена — закрой issue."
+              fi
+            fi
+          done

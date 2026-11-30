@@ -35,7 +35,7 @@ for b in $branches; do
 $slug|$slug|игра"
 done
 prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --jq '.[] | [.headRefName, .number, .title] | @tsv' 2>/dev/null)
-runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion] | @tsv' 2>/dev/null | sort -u)
+runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion, .html_url] | @tsv' 2>/dev/null | sort -u)
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
@@ -103,6 +103,10 @@ done <<EOF
 $GAMES
 EOF
 
+runs_html=$(printf '%s\n' "$runs" | awk -F'\t' 'NR<=12 && NF>=3 {c="#9ca3af"; if($2=="success")c="#16a34a"; if($2=="failure")c="#dc2626"; printf "<tr><td><a href=\"%s\">%s</a></td><td style=\"color:%s\">%s</td></tr>\n", $3, $1, c, $2}')
+issues_html=$(gh api "repos/$REPO/issues?state=open&per_page=20" --jq '.[] | select(.pull_request == null) | [.number, .title, .html_url] | @tsv' 2>/dev/null | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
+[ -n "$issues_html" ] || issues_html="<li>нет открытых issues</li>"
+
 cat > "$OUT" <<HTML
 <!DOCTYPE html>
 <html lang="ru" data-theme="light">
@@ -129,7 +133,7 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px;margin-top:8px;margin-right:6px}
 section.manual{margin:0 24px 24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
 section.manual h2{font-size:15px;margin:0 0 8px} section.manual li{font-size:13px;margin:4px 0} details{border:1px solid var(--border);border-radius:8px;margin:8px 0;padding:6px 12px;background:var(--bg)} summary{cursor:pointer;font-weight:600;font-size:13px} details ul{margin:6px 0;padding-left:18px} details li{font-size:13px;margin:4px 0} details code{background:var(--card);padding:1px 5px;border-radius:4px;font-size:12px}
-footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
+footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-collapse:collapse;font-size:12px;margin-top:6px} td{padding:2px 10px 2px 0;border-bottom:1px solid var(--border)} a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -144,6 +148,10 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
   <div class="kpi"><b>—</b><span>Earned Robux (Open Cloud)</span></div>
   <div class="kpi"><b id="kpi-roi">—</b><span>ROI портфеля</span></div>
 </div>
+<section class="manual"><h2>CI и алерты</h2><div class="row">
+<div style="flex:1;min-width:340px"><b>Последние запуски CI</b><table>$runs_html</table></div>
+<div style="flex:1;min-width:340px"><b>Открытые issues (ci-alert / stale)</b><ul>$issues_html</ul></div>
+</div></section>
 <div class="grid">$ROWS
 </div>
 <section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI»</div></section>
