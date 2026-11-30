@@ -36,11 +36,17 @@ pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $
 sync_of() {
   [ -d "$ROOT" ] || { echo "нет папки"; return; }
   d=""
-  for cand in "$ROOT/$1" "$ROOT"/$1-*; do
+  for cand in "$ROOT/$1" "$ROOT"/$1-* "$ROOT/-drm-ROBLOX-games"; do
     if [ -d "$cand/.git" ]; then d=$cand; break; fi
   done
   [ -n "$d" ] || { echo "не склонировано"; return; }
-  b=$(git -C "$d" branch --show-current 2>/dev/null)
+  br="vibe/$1-adb8c0"
+  if git -C "$d" show-ref --verify --quiet "refs/heads/$br" 2>/dev/null; then
+    b=$br
+  else
+    b=$(git -C "$d" branch --show-current 2>/dev/null)
+  fi
+  if [ -z "$b" ]; then echo "detached"; return; fi
   if git -C "$d" show-ref --verify --quiet "refs/remotes/origin/$b" 2>/dev/null; then
     c=$(git -C "$d" rev-list --left-right --count "HEAD...origin/$b" 2>/dev/null | tr '\t' ' ')
     a=${c%% *}; bb=${c#* }
@@ -48,6 +54,7 @@ sync_of() {
     elif [ "$a" -gt 0 ]; then echo "впереди на $a"
     elif [ "$bb" -gt 0 ]; then echo "отстаёт на $bb"
     else echo "ок"; fi
+  elif [ "$b" = "$br" ]; then echo "ветка только на remote";
   else echo "ветки нет на remote"; fi
 }
 
