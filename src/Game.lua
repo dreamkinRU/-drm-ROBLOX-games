@@ -107,3 +107,24 @@ pcall(function()
 		end
 	end)
 end)
+
+-- Meta-stats для панели: раз в 60с пишем ключ "meta" (читается через tools/opencloud.sh stats <slug>, ветка vibe/studio-panel-2fbc9b)
+local metaJoins = 0
+game:GetService("Players").PlayerAdded:Connect(function() metaJoins += 1 end)
+task.spawn(function()
+	while task.wait(60) do
+		local pls = game:GetService("Players"):GetPlayers()
+		local sum = 0
+		for _, pl in ipairs(pls) do local d = Core.Data[pl.UserId]; if d then sum += d.Coins or 0 end end
+		pcall(function()
+			game:GetService("DataStoreService"):GetDataStore(Core.StoreName):UpdateAsync("meta", function(old)
+				old = type(old) == "table" and old or {}
+				old.joins = (old.joins or 0) + metaJoins; metaJoins = 0
+				old.coins_online = sum
+				old.peak = math.max(old.peak or 0, #pls)
+				old.ts = os.time()
+				return old
+			end)
+		end)
+	end
+end)
