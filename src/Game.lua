@@ -49,7 +49,7 @@ dmgEv.OnServerEvent:Connect(function(p, targetHum)
 end)
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
-	if id == 1 and d.Coins >= 150 then d.Coins -= 150; d.Extra.Sword2 = true; return true end
+	if id == 1 and d.Coins >= _G.drmPrice(150) then d.Coins -= _G.drmPrice(150); d.Extra.Sword2 = true; return true end
 	return false
 end
 
@@ -97,6 +97,7 @@ end)
 
 -- Cloud events: Open Cloud MessagingService, topic "drm/events" (ключ владельца в env ROBLOX_CLOUD_KEY, см. tools/opencloud.sh, ветка vibe/studio-panel-2fbc9b)
 _G.DRMCFG = _G.DRMCFG or {}
+_G.drmPrice = function(c) return math.floor(c * ((_G.DRMCFG and _G.DRMCFG.shopMult) or 1)) end
 pcall(function()
 	local MS = game:GetService("MessagingService")
 	local HS = game:GetService("HttpService")
