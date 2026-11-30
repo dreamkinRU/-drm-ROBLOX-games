@@ -91,7 +91,7 @@ while IFS='|' read -r slug name genre; do
       <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st}</div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
-      <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a></div>
+      <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div>
     </div>"
 done <<EOF
 $GAMES
@@ -226,6 +226,82 @@ try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
 </body>
 </html>
 HTML
+
+# per-game страницы: game-<slug>.html (LB, meta, чек-лист, деньги/ROI)
+MAINPAGE=$(basename "$OUT")
+while IFS='|' read -r gslug gname ggenre; do
+  [ -n "$gslug" ] || continue
+  gbr="vibe/$gslug-adb8c0"
+  gci=$(ci_of "$gslug"); [ -n "$gci" ] || gci="—"
+  gpr=$(pr_of "$gslug"); [ -n "$gpr" ] || gpr="—"
+  gsy=$(sync_of "$gslug")
+  glb="— (нужен ROBLOX_CLOUD_KEY + ROBLOX_UNIVERSE_MAP в env)"
+  gmeta="— (нужен ROBLOX_CLOUD_KEY + ROBLOX_UNIVERSE_MAP в env)"
+  if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
+    glb=$(sh tools/opencloud.sh lb "$gslug" 10 2>/dev/null | awk '{printf "%s. userId %s — %s<br>", $1, $2, $3}')
+    [ -n "$glb" ] || glb="пусто"
+    gmeta=$(sh tools/opencloud.sh stats "$gslug" 2>/dev/null | head -1)
+    [ -n "$gmeta" ] || gmeta="пока нет данных (игра пишет meta раз в 60с)"
+  fi
+  gpage="game-$gslug.html"
+  cat > "$gpage" <<HTML2
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$gslug — $gname</title>
+<style>
+:root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#fff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
+[data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
+h1{font-size:18px;margin:0} .muted{color:var(--muted);font-size:13px}
+main{padding:18px 22px;max-width:860px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px}
+input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:130px}
+#themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+li{font-size:13px;margin:3px 0}
+</style></head>
+<body>
+<header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
+<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy</div></div>
+<button id="themeBtn">🌙 тёмная</button></header>
+<main>
+<div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
+<div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>
+<div class="card"><h2>Деньги / ROI</h2>
+<div class="row">Реклама R$: <input id="sp" type="number" min="0"> · Earned Robux: <input id="ea" type="number" min="0"> <button class="btn" id="sv">Сохранить</button></div>
+<div class="row" id="roi" style="margin-top:8px"></div>
+<div class="muted">Ad$: 1000 R$ ≈ 3.5$ · DevEx: 1 Earned Robux ≈ 0.0038$ · ROI = Earned$ / Ad$</div></div>
+<div class="card"><h2>Чек-лист публикации (docs/PUBLISH.md на ветке)</h2>
+<ul><li>ID Game Pass → Core.PassId; Dev Products → PROD_*; значки → BADGES</li>
+<li>Studio: Core.lua→ReplicatedStorage, ClientUI.lua→StarterPlayerScripts, Game.lua→ServerScriptService</li>
+<li>Play Solo: без ошибок, pcall вокруг покупок, save/load</li>
+<li>Publish to Roblox: Playable, 0 R$, uncopylocked; Icon + 3 превью</li>
+<li>Реклама 100–500 R$; метрики D1≥30–40%, D7≥20%, конверсия 2–5%</li>
+<li>DevEx при 30 000+ Earned Robux (18+, W-9/W-8)</li></ul>
+<p><a class="btn" href="https://github.com/$REPO/blob/$gbr/docs/PUBLISH.md">PUBLISH.md на GitHub</a> <a class="btn" href="$MAINPAGE">← все игры</a></p></div>
+</main>
+<script>
+(function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
+function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
+b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
+try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
+(function(){var k='drm-money-$gslug',sp=document.getElementById('sp'),ea=document.getElementById('ea'),roi=document.getElementById('roi');
+function calc(){var s=+sp.value||0,e=+ea.value||0,ad=s*0.0035,ed=e*0.0038;
+roi.textContent='Ad$='+ad.toFixed(2)+' · Earned$='+ed.toFixed(2)+' · ROI='+(ad>0?(ed/ad).toFixed(2)+'x':'—');}
+function load(){try{var m=JSON.parse(localStorage.getItem(k)||'{}');sp.value=m.sp||0;ea.value=m.ea||0}catch(e){}calc()}
+document.getElementById('sv').onclick=function(){try{localStorage.setItem(k,JSON.stringify({sp:sp.value,ea:ea.value}))}catch(e){}calc()};
+sp.oninput=calc;ea.oninput=calc;load()})();
+</script>
+</body></html>
+HTML2
+done <<EOF
+$GAMES
+EOF
+
 echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok"
 if [ "$WATCH" -gt 0 ]; then
   echo "watch: перегенерация каждые ${WATCH}s (Ctrl+C — стоп)"

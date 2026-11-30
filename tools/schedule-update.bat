@@ -17,6 +17,22 @@ if /i "%~1"=="panel" (
   schtasks /Query /TN "%TASK%" /FO LIST /V | findstr /I "TaskName NextRun Status"
   exit /b 0
 )
+if /i "%~1"=="frenzy" (
+  set "SLUG=%~2"
+  set "HHMM=%~3"
+  set "DUR=%~4"
+  if not defined DUR set "DUR=60"
+  if not defined HHMM set "HHMM=20:00"
+  if not defined SLUG (echo Использование: schedule-update.bat frenzy g01 [HH:MM] [dur] & exit /b 2)
+  set "TASK=drmAIcu-frenzy-%SLUG%"
+  set "BAT=%~dp0frenzy.bat"
+  schtasks /Query /TN "%TASK%" >nul 2>&1
+  if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\" %SLUG% %DUR%" /SC DAILY /ST %HHMM% /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\" %SLUG% %DUR%" /ST %HHMM% /F >nul)
+  if errorlevel 1 (echo ОШИБКА schtasks — от администратора & exit /b 1)
+  echo Готово: %TASK% — ежедневно в %HHMM% запускает frenzy %SLUG% на %DUR% сек.
+  echo Нужны в env: ROBLOX_CLOUD_KEY и ROBLOX_UNIVERSE_MAP.
+  exit /b 0
+)
 set "TASK=drmAIcu-update"
 set "BAT=%~dp0update.bat"
 if /i "%~1"=="remove" (

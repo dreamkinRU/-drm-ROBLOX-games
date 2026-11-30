@@ -77,6 +77,9 @@ git push origin vibe/g01-star-forge-adb8c0
 - `sh tools/new-game.sh g11 "Название" "жанр"` — новая игра из шаблона g01: ветка `vibe/g11-<slug>-adb8c0` + draft PR одной командой (`--dry` — без push). Панель подхватит новую ветку сама.
 - `tools\all.bat` — один клик на Windows: update (pull-only) → qa-all → prs → publish-check → панель watch.
 - `tools\schedule-update.bat panel 60` — панель в watch-режиме при логине (ONLOGON); `remove` удаляет задание update.
+- Live-ops через Open Cloud (H): `sh tools/opencloud.sh notice g01 "Текст объявления"` — всем игрокам; `sh tools/opencloud.sh config g01 '{"frenzyMult":15}'` — конфиг в рантайм (множитель frenzy); расписание: `tools\schedule-update.bat frenzy g01 20:00 60` (ежедневно в 20:00 ServerFrenzy на 60с), разово: `tools\frenzy.bat g01 60`.
+- A/B и телеметрия (I/K): игра сама считает покупки по продуктам (`ab_buys_*`), промокод дня (`day_code`), анти-cheat флаги (`flags`) и пишет в `meta` — панель и `opencloud.sh stats g01` показывают всё это.
+- Панель v2 (J): карточка игры → кнопка «Игра →» ведёт на `game-<slug>.html` (топ-10 лидерборда, мета-статы, чек-лист публикации, ввод денег и автоматический ROI в localStorage).
 - CI-автоматизация (`.github/workflows/`): `auto-ready.yml` — зелёный draft PR → ready + auto-merge (нужна галка Allow auto-merge в настройках репо); `nightly.yml` — ночной QA всех веток + статическая панель в ветку `gh-pages` (Pages включается в Settings → Pages); `ci-alert.yml` — issue при красном CI. Schedule/workflow_run триггеры включаются после merge ветки панели в main; до этого — ручной запуск (workflow_dispatch).
 
 ## 6. Правила и запреты (обязательно)
