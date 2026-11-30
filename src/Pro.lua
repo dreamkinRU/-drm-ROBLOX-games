@@ -225,7 +225,10 @@ end)
 
 task.spawn(function()
 	while true do
-		task.wait(math.random(480, 900))
+		local delay = math.random(480, 900)
+		Core.NextEventAt = os.time() + delay
+		Core.NextEventName = "Лихорадка сервера"
+		task.wait(delay)
 		local dur = 60
 		for _, p in Players:GetPlayers() do
 			local d = Core.Data[p.UserId]
