@@ -39,8 +39,8 @@ function Core.OnAction(p)
 end
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
-	if id == 1 and d.Coins >= 200 then d.Coins -= 200; d.Extra.Oven = (d.Extra.Oven or 0) + 1; return true end
-	if id == 2 and d.Coins >= 800 then d.Coins -= 800; d.Extra.Courier = (d.Extra.Courier or 0) + 1; return true end
+	if id == 1 and d.Coins >= _G.drmPrice(200) then d.Coins -= _G.drmPrice(200); d.Extra.Oven = (d.Extra.Oven or 0) + 1; return true end
+	if id == 2 and d.Coins >= _G.drmPrice(800) then d.Coins -= _G.drmPrice(800); d.Extra.Courier = (d.Extra.Courier or 0) + 1; return true end
 	return false
 end
 
@@ -88,6 +88,7 @@ end)
 
 -- Cloud events: Open Cloud MessagingService, topic "drm/events" (ключ владельца в env ROBLOX_CLOUD_KEY, см. tools/opencloud.sh, ветка vibe/studio-panel-2fbc9b)
 _G.DRMCFG = _G.DRMCFG or {}
+_G.drmPrice = function(c) return math.floor(c * ((_G.DRMCFG and _G.DRMCFG.shopMult) or 1)) end
 pcall(function()
 	local MS = game:GetService("MessagingService")
 	local HS = game:GetService("HttpService")
