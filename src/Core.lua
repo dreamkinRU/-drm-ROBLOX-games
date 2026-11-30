@@ -60,6 +60,8 @@ function Core.Sync(p)
 	local x = ls:FindFirstChild("X2")
 	if not x then x = Instance.new("BoolValue", ls); x.Name = "X2" end
 	x.Value = d.Extra.X2 == true
+	local e = ls:FindFirstChild("Event")
+	if not e then e = Instance.new("StringValue", ls); e.Name = "Event" end
 end
 
 function Core.Save(p)
@@ -157,5 +159,34 @@ resetMe.OnServerEvent:Connect(function(p)
 	Core.Data[p.UserId] = Core.Defaults()
 	Core.Sync(p)
 	Core.Notify(p, "Прогресс сброшен")
+end)
+Core.NextEventAt = 0
+Core.NextEventName = ""
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local now = os.time()
+		for _, p in Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			local ls = p:FindFirstChild("leaderstats")
+			local e = ls and ls:FindFirstChild("Event")
+			if d and e then
+				local best, bestRem = nil, 0
+				for k, v in pairs(d.Extra or {}) do
+					if type(v) == "number" and v > 1000000000 and v > now then
+						local rem = v - now
+						if rem > bestRem then best, bestRem = k, rem end
+					end
+				end
+				if best then
+					e.Value = "A|" .. best .. "|" .. bestRem
+				elseif Core.NextEventAt > now then
+					e.Value = "N|" .. (Core.NextEventAt - now)
+				else
+					e.Value = ""
+				end
+			end
+		end
+	end
 end)
 return Core
