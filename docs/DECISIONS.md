@@ -89,3 +89,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D21 — CI fix + PM playbook
 - Root cause падений CI: secret-scan сам находил слово ROBLOSECURITY в docs/AUTOPUBLISH.md (док легитимно его упоминает). Фикс: скан только по коду (*.lua/*.py/*.yml). После фикса run на main = success (run 46325934625).
 - Добавлены tools/check.sh (2-минутный дашборд владельца) и docs/PM_PLAYBOOK.md. CI развёрнут на все игровые ветки.
+
+## D22 — мультипроектный мониторинг (tools/check.sh + tools/lib.sh)
+- Все проекты живут в одной общей папке (G:\Mega\git). Было: один захардкоженный REPO. Стало: tools/lib.sh находит все git-репозитории в папке (DRM_ROOT или --root, default G:\Mega\git, до 2 уровней вложенности), owner/repo берётся из remote origin; check.sh мониторит каждый проект: ветки, open PR, последние CI runs, failed, локальный lua QA по src/. Аргументы owner/repo — только выбранные проекты; если папка пуста/недоступна — fallback на текущий репозиторий.
+
+## D23 — общий синк всех репозиториев папки (tools/sync.sh)
+- Как Sync в GitHub Desktop, но сразу для всех репо из G:\Mega\git: обход всех репозиториев (tools/lib.sh), fetch + pull --ff-only по текущей ветке. Безопасность: грязный working tree, detached HEAD, расходящиеся ветки — только отчёт (SKIP/DIVER), без изменений; push — только с явным --push и без --force. В конце summary со счётчиками; exit 1 при ошибках fetch/push.

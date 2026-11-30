@@ -63,3 +63,6 @@
 
 ## D21
 - CI починен (self-match сканера на доках; теперь main-run зелёный). Добавлены tools/check.sh и docs/PM_PLAYBOOK.md. Агент мониторит CI/ветки/PR на каждом пинге.
+
+## D22/D23
+- tools/check.sh мониторит все проекты из общей папки (G:\Mega\git; DRM_ROOT/--root), а не один репозиторий. tools/sync.sh — общий синк всех репо папки (fetch + pull --ff-only; --push опционально, без force). Общая логика поиска репозиториев — tools/lib.sh.

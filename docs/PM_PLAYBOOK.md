@@ -2,7 +2,7 @@
 Цель: владельцу не нужно следить за агентом вручную — контроль = 2 минуты по tools/check.sh или зелёная галочка CI.
 
 ## 1. Структура репозитория
-- `main` — документация, CI, QA-инструменты: README, BOARD.md, QA.md, MONETIZATION.md, BUDGET.md, LIMITS.md, docs/DECISIONS.md (ADR D1–D21), docs/AUTOPUBLISH.md, docs/PM_PLAYBOOK.md, tools/{check.sh,lua_check.py}, .github/workflows/ci.yml
+- `main` — документация, CI, QA-инструменты: README, BOARD.md, QA.md, MONETIZATION.md, BUDGET.md, LIMITS.md, docs/DECISIONS.md (ADR D1–D21), docs/AUTOPUBLISH.md, docs/PM_PLAYBOOK.md, tools/{lib.sh,check.sh,sync.sh,lua_check.py}, .github/workflows/ci.yml
 - 10 веток `vibe/gXX-...-adb8c0` — по одной игре (код в src/, docs/ROADMAP.md, docs/COMPLIANCE.md)
 - 10 draft PR #1–#10 — витрина/ревью каждой игры в main
 
@@ -20,7 +20,11 @@ CI (.github/workflows/ci.yml) на каждый push/PR:
 
 ## 4. Быстрый контроль владельца (2 минуты)
 ```
-sh tools/check.sh          # ветки, PR, последние CI, локальный QA
+sh tools/check.sh          # мониторинг ВСЕХ проектов из общей папки (DRM_ROOT, default G:\Mega\git): ветки, PR, CI, локальный QA по каждому
+DRM_ROOT=G:\Mega\git\drmAIcu sh tools/check.sh   # другая общая папка проектов
+sh tools/check.sh owner/repo ...                 # только перечисленные проекты
+sh tools/sync.sh             # общий синк всех репо папки: fetch + pull --ff-only (грязные/расходящиеся — только отчёт)
+sh tools/sync.sh --push      # то же + push вперёд ушедших веток (обычный push, без --force)
 ```
 или вручную: Actions tab (CI) + `gh pr list --repo dreamkinRU/-drm-ROBLOX-games`.
 
