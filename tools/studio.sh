@@ -14,6 +14,10 @@ done
 OUT=${OUT:-studio.html}
 REPO="dreamkinRU/-drm-ROBLOX-games"
 ROOT=$(printf '%s' "${DRM_ROOT:-G:\\Mega\\git}" | tr '\\' '/')
+VER=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
+[ -n "$VER" ] || VER=$(git rev-parse --short HEAD 2>/dev/null)
+[ -n "$VER" ] || VER="local"
+STAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
 # имя|жанр по ветке vibe/gXX-...-adb8c0
 GAMES="g01-star-forge|Звёздная кузня|кликер
@@ -152,7 +156,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
 </head>
 <body>
 <header>
-  <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT</div></div>
+  <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
   <button id="themeBtn">🌙 тёмная</button>
 </header>
 <div class="kpis">
@@ -253,7 +257,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
     </ul>
   </details>
 </section>
-<footer>Сгенерировано: sh tools/studio.sh · $(date '+%Y-%m-%d %H:%M') · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT</footer>
+<footer>Версия панели: <b>$VER</b> · сборка: $STAMP · sh tools/studio.sh · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT · если build не сменился после update.bat — Ctrl+F5</footer>
 <script>
 (function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
@@ -346,7 +350,7 @@ li{font-size:13px;margin:3px 0}
 </style></head>
 <body>
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
-<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver</div></div>
+<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver · build: $VER ($STAMP)</div></div>
 <button id="themeBtn">🌙 тёмная</button></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>

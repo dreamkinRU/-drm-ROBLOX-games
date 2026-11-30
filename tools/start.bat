@@ -29,6 +29,9 @@ if not defined SH (
 
 where gh >nul 2>&1 || echo Внимание: gh не найден в PATH - панель соберется, но данные PR/CI будут пустыми.
 
+set "VER=local"
+for /f "delims=" %%v in ('git rev-parse --short HEAD 2^>nul') do set "VER=%%v"
+
 if /i "%~1"=="watch" (
   set "W=%~2"
   if not defined W set "W=60"
@@ -45,7 +48,7 @@ if errorlevel 1 (
 
 if exist studio.html (
   echo Открываю studio.html в браузере...
-  start "" studio.html
+  start "" "studio.html?v=%VER%.%RANDOM%"
 ) else (
   echo studio.html не создался - смотри вывод выше.
   exit /b 1

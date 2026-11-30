@@ -134,3 +134,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - `opencloud.sh publish <slug>` — per-game апдейт place (было); добавлен `unpublish <slug>`: находит Published-версию плейса и PATCH → `versionType: Saved` (игра уходит в приват). Ключ со scope place publish, place id из `ROBLOX_PLACE_MAP`, файл `place-<slug>.rbxl` в корне ветки для publish.
 - Windows: `tools\publish.bat <slug> [unpublish]`; расписание: `schedule-update.bat publish g01 [HH:MM]` → ежедневный publish.bat.
 - Первая публикация — всегда ручная в Studio (ToS); unpublish — легален через Open Cloud. Подсказки добавлены на `game-<slug>.html`.
+
+## D33 — Волна 14 (версионность панели)
+- `studio.sh`: `build <short sha>` + `STAMP` (время генерации) — в шапке и подвале `studio.html`, в шапке `game-<slug>.html`. Сравниваешь с `git rev-parse --short HEAD` после `update.bat`.
+- `start.bat`: открывает `studio.html?v=<sha>.%RANDOM%` (cache-bust на каждый запуск), build вычисляет из git. Если build не сменился — страница старая, Ctrl+F5.

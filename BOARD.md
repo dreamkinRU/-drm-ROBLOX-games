@@ -80,6 +80,7 @@
 - Волна 11: live-ops на game-<slug>.html — блок «A/B покупки» (ab_buys_* из meta с процентами) и версия плейса в шапке; opencloud.sh ver <slug> (последние версии place); report.sh (еженедельный issue) дополняется таблицей GO/NO-GO.
 - Волна 12: карточки панели — единый чип «статус» (ок / CI красный / NO-GO / нет PR) + дата последнего коммита; publish-status --fast — колонка COMMIT; schedule-update.bat status [HH:MM] → status-log.bat → logs\status.log; nightly дописывает GO/NO-GO в qa-report.txt (артефакт + gh-pages).
 - Волна 13: per-game publish/unpublish через Open Cloud — opencloud.sh unpublish <slug> (Published-версия → Saved), tools\publish.bat <slug> [unpublish], расписание schedule-update.bat publish g01 [HH:MM]; подсказки на game-<slug>.html. Первая публикация — всегда вручную в Studio.
+- Волна 14: версионность панели — build = short git sha + время сборки в шапке/подвале studio.html и в шапке game-<slug>.html; start.bat открывает с cache-bust studio.html?v=<sha>.<rand>, чтобы браузер не показывал старую версию.
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.
