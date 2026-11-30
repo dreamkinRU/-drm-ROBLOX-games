@@ -9,6 +9,7 @@ usage() {
   echo "  DRM_ROOT=/other/folder sh tools/check.sh       # другая общая папка проектов"
   echo "  sh tools/check.sh --root /other/folder         # папка аргументом"
   echo "  sh tools/check.sh owner/repo [owner/repo2 ...] # только перечисленные репозитории"
+  echo "  sh tools/projects.sh                           # вкладка «Другие проекты»: сводка по всем репо"
   echo "  sh tools/sync.sh                               # общий синк всех репозиториев папки (fetch + pull)"
 }
 

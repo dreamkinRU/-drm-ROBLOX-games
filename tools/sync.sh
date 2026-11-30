@@ -11,6 +11,7 @@ usage() {
   echo "  sh tools/sync.sh --push           # то же + push веток, ушедших вперёд (обычный push, без force)"
   echo "  DRM_ROOT=/other/folder sh tools/sync.sh   # другая папка"
   echo "  sh tools/sync.sh --root /other/folder     # папка аргументом"
+  echo "  sh tools/projects.sh                      # вкладка «Другие проекты»: сводка по всем репо"
 }
 
 PUSH=0

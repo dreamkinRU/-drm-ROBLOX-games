@@ -66,3 +66,6 @@
 
 ## D22/D23
 - tools/check.sh мониторит все проекты из общей папки (G:\Mega\git; DRM_ROOT/--root), а не один репозиторий. tools/sync.sh — общий синк всех репо папки (fetch + pull --ff-only; --push опционально, без force). Общая логика поиска репозиториев — tools/lib.sh.
+
+## D24
+- tools/projects.sh — вкладка «Другие проекты» (замена GitHub Desktop): сводная таблица по всем репо папки — ветка, локальный статус, open PR, последний CI; read-only, --no-remote для офлайн-просмотра.

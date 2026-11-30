@@ -95,3 +95,6 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 
 ## D23 — общий синк всех репозиториев папки (tools/sync.sh)
 - Как Sync в GitHub Desktop, но сразу для всех репо из G:\Mega\git: обход всех репозиториев (tools/lib.sh), fetch + pull --ff-only по текущей ветке. Безопасность: грязный working tree, detached HEAD, расходящиеся ветки — только отчёт (SKIP/DIVER), без изменений; push — только с явным --push и без --force. В конце summary со счётчиками; exit 1 при ошибках fetch/push.
+
+## D24 — вкладка «Другие проекты» (tools/projects.sh)
+- Замена GitHub Desktop: одна сводная таблица по всем репо из общей папки (имя, ветка, локальный статус — впереди/отстаёт/расходится/грязный, open PR, последний CI). По умолчанию тихий fetch per repo для актуальных ahead/behind; --offline — совсем без сети (read-only), --no-remote отключает только gh-колонки (PR/CI = '-').
