@@ -35,7 +35,7 @@ for b in $branches; do
 $slug|$slug|игра"
 done
 prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --jq '.[] | [.headRefName, .number, .title] | @tsv' 2>/dev/null)
-runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion, .html_url] | @tsv' 2>/dev/null | sort -u)
+runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion, .html_url] | @tsv' 2>/dev/null)
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
@@ -85,6 +85,10 @@ while IFS='|' read -r slug name genre; do
       if [ "$mg" = "true" ]; then hint="PR #$pr green+mergeable → merge (или auto-merge)"; else hint="PR #$pr green → review/merge"; fi
     fi
   fi
+  pubmd=$(gh api "repos/$REPO/contents/docs/PUBLISH.md?ref=$br" -q '.sha' 2>/dev/null)
+  if [ "$ci" = "—" ]; then pub="—"; pubc="#9ca3af"
+  elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
+  else pub="GO"; pubc="#16a34a"; fi
   lb=""; st=""
   if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
     lb=$(sh tools/opencloud.sh lb "$slug" 3 2>/dev/null | head -1 | awk '{print "топ: "$3" ("$2")"}')
@@ -96,7 +100,7 @@ while IFS='|' read -r slug name genre; do
     <div class=\"card\">
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo</div>
-      <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span></div>
+      <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st}</div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div>
@@ -157,7 +161,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
 <div style="padding:0 24px 12px"><input id="filter" placeholder="поиск по играм..." style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:280px"></div>
 <div class="grid">$ROWS
 </div>
-<section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI»</div></section>
+<section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI» · эксперименты и журнал: <a href="https://github.com/$REPO/blob/main/docs/MONETIZATION.md">docs/MONETIZATION.md</a></div></section>
 <section class="manual">
   <h2>Пошаговые инструкции (подробный гайд — docs/STEPS.md в репо)</h2>
   <details open>
@@ -221,6 +225,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
     <ul>
       <li><code>sh tools/qa-all.sh</code> — QA всех 10 веток игр (lua + secret-scan) одной командой</li>
       <li><code>sh tools/publish-check.sh</code> — на ветке игры: GO/NO-GO перед публикацией</li>
+      <li><code>sh tools/publish-status.sh [--fast]</code> — GO/NO-GO сразу по всем играм; в карточках панели бейдж «публикация»</li>
       <li><code>sh tools/prs.sh [--ready-green]</code> — таблица PR #1–#10 + CI; --ready-green снимает draft у зелёных mergeable</li>
       <li><code>sh tools/opencloud.sh frenzy g01 60</code> — ServerFrenzy через Open Cloud MessagingService (ключ в env ROBLOX_CLOUD_KEY, universe в ROBLOX_UNIVERSE_MAP, не в репо)</li>
       <li><code>sh tools/opencloud.sh lb g01</code> — топ лидерборда LB_g01 (при наличии ключа попадает в карточку)</li>
@@ -266,6 +271,10 @@ while IFS='|' read -r gslug gname ggenre; do
   gci=$(ci_of "$gslug"); [ -n "$gci" ] || gci="—"
   gpr=$(pr_of "$gslug"); [ -n "$gpr" ] || gpr="—"
   gsy=$(sync_of "$gslug")
+  gpubmd=$(gh api "repos/$REPO/contents/docs/PUBLISH.md?ref=$gbr" -q '.sha' 2>/dev/null)
+  if [ "$gci" = "—" ]; then gpub="—"
+  elif [ "$gci" = "failure" ] || [ -z "$gpubmd" ]; then gpub="NO-GO"
+  else gpub="GO"; fi
   glb="— (нужен ROBLOX_CLOUD_KEY + ROBLOX_UNIVERSE_MAP в env)"
   gmeta="— (нужен ROBLOX_CLOUD_KEY + ROBLOX_UNIVERSE_MAP в env)"
   if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
@@ -318,7 +327,7 @@ li{font-size:13px;margin:3px 0}
 </style></head>
 <body>
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
-<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy</div></div>
+<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b></div></div>
 <button id="themeBtn">🌙 тёмная</button></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
@@ -327,7 +336,7 @@ li{font-size:13px;margin:3px 0}
 <div class="card"><h2>Деньги / ROI</h2>
 <div class="row">Реклама R$: <input id="sp" type="number" min="0"> · Earned Robux: <input id="ea" type="number" min="0"> <button class="btn" id="sv">Сохранить</button></div>
 <div class="row" id="roi" style="margin-top:8px"></div>
-<div class="muted">Ad$: 1000 R$ ≈ 3.5$ · DevEx: 1 Earned Robux ≈ 0.0038$ · ROI = Earned$ / Ad$</div></div>
+<div class="muted">Ad$: 1000 R$ ≈ 3.5$ · DevEx: 1 Earned Robux ≈ 0.0038$ · ROI = Earned$ / Ad$ · <a href="https://github.com/$REPO/blob/main/docs/MONETIZATION.md">MONETIZATION.md</a></div></div>
 <div class="card"><h2>Чек-лист публикации (docs/PUBLISH.md на ветке)</h2>
 <ul><li>ID Game Pass → Core.PassId; Dev Products → PROD_*; значки → BADGES</li>
 <li>Studio: Core.lua→ReplicatedStorage, ClientUI.lua→StarterPlayerScripts, Game.lua→ServerScriptService</li>

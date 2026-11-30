@@ -6,7 +6,7 @@
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh frenzy <slug> [dur_sec]   — ServerFrenzy на всех серверах игры (topic drm/events)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh lb <slug> [n]              — топ-n лидерборда OrderedDataStore LB_<slug>
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh stats <slug>               — ключ meta из DataStore Game_<slug> (joins/peak/coins_online/ts/ab_buys/flags), пишет игра сама
-#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh backup <slug> [dir]        — бэкап LB_<slug> + meta в JSON (dir по умолчанию ~/drm-backups)
+#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh backup <slug> [dir]        — бэкап LB_<slug> + meta в JSON (dir по умолчанию ~/drm-backups; ротация: последние ${DRM_BACKUP_KEEP:-30} файлов на игру)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh notice <slug> "текст"     — объявление всем игрокам на всех серверах (type=notice)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh config <slug> '{"frenzyMult":10,"shopMult":1.2}' — конфиг в рантайм (type=config)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh publish <slug>             — публикация апдейта place: нужен place-<slug>.rbxl в корне ветки игры + ROBLOX_PLACE_MAP + у ключа скоуп на place publish
@@ -63,6 +63,8 @@ else: print("meta:", v)' 2>/dev/null
       echo '}'
     } > "$f"
     echo "backup: $f"
+    keep=${DRM_BACKUP_KEEP:-30}
+    ls -1t "$dir/${slug}-"*.json 2>/dev/null | tail -n +"$((keep + 1))" | while IFS= read -r old; do rm -f "$old"; done
     ;;
   lb)
     n=${3:-10}

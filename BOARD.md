@@ -75,6 +75,7 @@
 - Волна 5: панель — таблица CI + открытые issues; tools/install.bat (установка на новой машине), health.sh (здоровье всех игр), stale.yml (issue на ветки >14 дней); A/B цена магазина через cloud shopMult во всех 11 играх.
 - Волна 7: opencloud.sh publish (апдейты place через Open Cloud после первого ручного publish + place-<slug>.rbxl), setenv-universe.bat / universe.sh (ID в env), панель: поиск по играм + green+mergeable у PR.
 - Волна 8: default.project.json (Rojo) на всех 10 ветках игр — импорт в Studio кнопкой Sync; CI валидирует; PUBLISH.md §0.
+- Волна 9: tools/publish-status.sh [--fast] (сводка GO/NO-GO по всем веткам) + бейдж «публикация GO/NO-GO» в карточках панели и на game-<slug>.html; docs/MONETIZATION.md (журнал экспериментов, только Game Pass/Dev Products/Premium Payouts); opencloud.sh backup — ротация (последние DRM_BACKUP_KEEP=30 файлов на игру).
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.
