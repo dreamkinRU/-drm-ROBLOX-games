@@ -27,7 +27,8 @@ jobs:
         run: sh tools/lint-lua.sh src/*.lua
       - name: rojo project valid (game branches)
         if: startsWith(github.ref, 'refs/heads/vibe/g')
-        run: python3 -c "import json; json.load(open('default.project.json', encoding='utf-8')); print('rojo: ok')"
+        run: |
+          python3 -c "import json; json.load(open('default.project.json', encoding='utf-8')); print('rojo ok')"
       - name: structure check (main)
         if: github.ref == 'refs/heads/main'
         run: |
