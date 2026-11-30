@@ -45,6 +45,7 @@ prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
 for p in json.load(sys.stdin): print(p["head"]["ref"] + "\t" + str(p["number"]) + "\t" + p["title"])')
 runs=$(apic 'actions/runs?per_page=100' | py 'import sys,json
 for w in json.load(sys.stdin).get("workflow_runs", []): print(w["head_branch"] + "\t" + str(w["conclusion"]) + "\t" + w["html_url"])')
+echo "API: $GH_SRC · веток: $(printf '%s\n' "$branches" | grep -c .) · кэш: $DRM_CACHE"
 GH_NOTE=""
 if [ "$GH_OK" = "0" ]; then GH_NOTE="нет доступа к GitHub API (ни gh, ни curl) — PR/CI пустые"; fi
 if [ -z "$branches" ]; then

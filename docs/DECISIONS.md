@@ -157,3 +157,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - start.bat: предупреждения учитывают curl (встроен в Windows 10); gh нужен только для мутаций (`prs.sh --ready-green`) и снятия лимита 60/ч.
 - `.gitignore`: studio.html, game-*.html, status.html, qa-report.txt, logs/, .drm-cache/.
 - GitHub CLI ставить НЕ обязательно: `C:\Program Files\Git` + встроенный curl Windows 10 достаточно для панели.
+
+## D37 — Волна 18 (curl не должен вешать панель)
+- Symptom: start.bat → «Генерация панели…» и тишина — curl в ghapi.sh без таймаута ждал сеть (firewall/прокси) бесконечно.
+- Fix: `curl -s --connect-timeout 5 --max-time 15 -H User-Agent -H Accept` в ghapi.sh; TTL кэша 300→600с; studio.sh печатает «API: $GH_SRC · веток: N · кэш: $DRM_CACHE» после сбора данных.
+- gh по-прежнему опционален; без него панель работает на curl (публичный репо).

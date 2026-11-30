@@ -8,7 +8,7 @@ GH_OK=0; [ "$GH_SRC" != "none" ] && GH_OK=1
 DRM_CACHE=${DRM_CACHE:-${TMPDIR:-/tmp}/drm-api-cache}
 api() {
   if [ "$GH_SRC" = "gh" ]; then gh api "repos/$REPO/$1" 2>/dev/null; return; fi
-  [ "$GH_SRC" = "curl" ] && curl -s "https://api.github.com/repos/$REPO/$1" 2>/dev/null
+  [ "$GH_SRC" = "curl" ] && curl -s --connect-timeout 5 --max-time 15 -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1" 2>/dev/null
 }
 apic() {
   if [ "$GH_SRC" != "curl" ]; then api "$1"; return; fi
@@ -16,7 +16,7 @@ apic() {
   cf="$DRM_CACHE/$key.json"
   if [ -f "$cf" ]; then
     now=$(date +%s); mt=$(stat -c %Y "$cf" 2>/dev/null || echo 0)
-    if [ $((now - mt)) -lt 300 ]; then cat "$cf"; return; fi
+    if [ $((now - mt)) -lt 600 ]; then cat "$cf"; return; fi
   fi
   out=$(api "$1")
   if [ -n "$out" ]; then mkdir -p "$DRM_CACHE" 2>/dev/null; printf '%s' "$out" > "$cf" 2>/dev/null; fi

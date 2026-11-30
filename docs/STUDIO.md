@@ -14,7 +14,7 @@
 - Планировщик снимков статуса: `tools\schedule-update.bat status [HH:MM]` — ежедневно `tools\status-log.bat` дописывает PR + GO/NO-GO в `logs\status.log`.
 - Per-game публикация апдейтов и снятие с публикации (Open Cloud): `tools\publish.bat g01` / `tools\publish.bat g01 unpublish` или `sh tools/opencloud.sh publish|unpublish g01`; расписание — `tools\schedule-update.bat publish g01 [HH:MM]`. Первая публикация — вручную в Studio (см. `docs/PUBLISH.md` на ветке игры).
 - Версия панели: `build <sha>` + время сборки — в шапке/подвале `studio.html` и в шапке `game-<slug>.html`; `start.bat` открывает с cache-bust (`studio.html?v=<sha>.<rand>`).
-- Troubleshooting: счётчики PR/CI пустые — смотри `api=` в подвале панели: `api=curl` — ок (работает без gh, публичный репо); `api=none` — нет ни gh, ни curl. Красный баннер = нет данных GitHub API, игры при этом берутся из локального git. gh (авторизованный) повышает лимит API и включает `prs.sh --ready-green`.
+- Troubleshooting: «Генерация панели…» и тишина — раньше curl без таймаута мог виснуть; теперь --max-time 15 (ghapi.sh), в консоли видно «API: gh|curl · веток: N». Счётчики PR/CI пустые при api=curl — проверь, что api.github.com доступен с машины (curl -s https://api.github.com).
 - `sh tools/check.sh` — быстрый статус этого репо: ветки, PR, последние CI, локальный lua QA.
 
 ## Что показывает панель

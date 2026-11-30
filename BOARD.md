@@ -84,6 +84,7 @@
 - Волна 15: диагностика нулей — если gh не в PATH/не авторизован, панель показывает красный баннер (вместо молчаливых нулей), список игр фолбでき из локального git (vibe/g*), start.bat печатает ОШИБКА gh auth, консоль studio.sh пишет gh_ok=0 и предупреждение при 0 игр.
 - Волна 16: gh на Windows 10 — start/status/publish/all.bat сами находят gh.exe в стандартных путях GitHub CLI и добавляют в PATH; install.bat ставит GitHub CLI через winget (запасной — msi с cli.github.com); start.bat печатает точную команду установки при отсутствии gh.
 - Волна 17: GitHub API без gh — tools/ghapi.sh (gh если авторизован, иначе curl к публичному репо, кэш 300с); studio/publish-status/publish-check/prs/report переведены на него; ветки из git ls-remote; в панели видно api=gh|curl. GitHub CLI ставить не обязательно.
+- Волна 18: анти-hang для curl-режима — в ghapi.sh таймауты (--connect-timeout 5 --max-time 15), User-Agent, кэш 600с; studio.sh печатает «API: gh|curl · веток: N · кэш: ...» сразу после сбора данных. Если после «Генерация панели» долго тишина — это был подвисший curl; теперь каждый запрос ограничен 15с.
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.
