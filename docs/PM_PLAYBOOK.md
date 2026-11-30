@@ -20,12 +20,11 @@ CI (.github/workflows/ci.yml) на каждый push/PR:
 
 ## 4. Быстрый контроль владельца (2 минуты)
 ```
-sh tools/projects.sh       # вкладка «Другие проекты» (замена GitHub Desktop): таблица по всем репо папки — ветка, статус, PR, CI
-sh tools/check.sh          # мониторинг ВСЕХ проектов из общей папки (DRM_ROOT, default G:\Mega\git): ветки, PR, CI, локальный QA по каждому
-DRM_ROOT=G:\Mega\git\drmAIcu sh tools/check.sh   # другая общая папка проектов
-sh tools/check.sh owner/repo ...                 # только перечисленные проекты
-sh tools/sync.sh             # общий синк всех репо папки: fetch + pull --ff-only (грязные/расходящиеся — только отчёт)
-sh tools/sync.sh --push      # то же + push вперёд ушедших веток (обычный push, без --force)
+sh tools/sync.sh             # синк всех проектов-папок (каждая папка в G:\Mega\git — свой GitHub-репо): fetch + pull --ff-only, ТОЛЬКО на получение (push не делаем)
+sh tools/projects.sh         # Обзор «Другие проекты»: ВСЕ папки исходной папки — и git-репо (ветка/статус/PR/CI), и просто папки; + сколько репо GitHub не склонировано
+sh tools/sync.sh --clone-missing   # доклонировать все недостающие репо GitHub в папку (существующие папки не затираются), затем обычный синк; --owner ORG — репо организации
+sh tools/check.sh            # deep-мониторинг каждого репо: ветки, PR, CI, failed, lua QA по src/
+DRM_ROOT=/other/folder sh tools/sync.sh   # другая исходная папка (сейчас: G:\Mega\git)
 ```
 или вручную: Actions tab (CI) + `gh pr list --repo dreamkinRU/-drm-ROBLOX-games`.
 

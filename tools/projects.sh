@@ -1,16 +1,17 @@
 #!/bin/sh
-# Вкладка «Другие проекты»: сводка по всем репозиториям из общей папки (замена GitHub Desktop).
-# Строка на проект: имя, ветка, локальный статус (впереди/отстаёт/расходится/грязный), open PR, последний CI.
-# По умолчанию — тихий fetch per repo (актуальные ahead/behind); --offline — совсем без сети (read-only).
+# Обзор «Другие проекты»: ВСЕ папки исходной папки (DRM_ROOT / --root / default G:\Mega\git) —
+# и git-репозитории (имя, ветка, статус, PR, CI), и просто папки с файлами. В конце — сколько
+# репо на GitHub ещё не склонировано (клонировать: sh tools/sync.sh --clone-missing).
+# --offline — совсем без сети, --no-remote — без gh (PR/CI и список GitHub = '-').
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lib.sh"
 
 usage() {
-  echo "Вкладка «Другие проекты» — сводка по всем репо из папки проектов"
-  echo "  sh tools/projects.sh                 # все репозитории в DRM_ROOT (default: G:\\Mega\\git)"
-  echo "  sh tools/projects.sh --no-remote     # без gh-колонок (PR/CI = '-')"
-  echo "  sh tools/projects.sh --offline       # совсем без сети: без fetch и без gh (read-only)"
-  echo "  DRM_ROOT=/other/folder sh tools/projects.sh   # другая папка"
+  echo "Обзор «Другие проекты» — все папки исходной папки проектов"
+  echo "  sh tools/projects.sh                 # папка DRM_ROOT (default: G:\\Mega\\git)"
+  echo "  sh tools/projects.sh --offline       # без сети: без fetch и gh"
+  echo "  sh tools/projects.sh --no-remote     # без gh (PR/CI = '-')"
+  echo "  DRM_ROOT=/other/folder sh tools/projects.sh   # другая исходная папка"
   echo "  sh tools/projects.sh --root /other/folder     # папка аргументом"
 }
 
@@ -21,29 +22,36 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --root) ROOT_ARG=$2; shift 2 ;;
     --root=*) ROOT_ARG=${1#--root=}; shift ;;
-    --no-remote) REMOTE=0; shift ;;
     --offline) OFFLINE=1; REMOTE=0; shift ;;
+    --no-remote) REMOTE=0; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "неизвестный аргумент: $1"; usage; exit 2 ;;
   esac
 done
 ROOT=$(lib_root "$ROOT_ARG")
 
-DIRS=$(lib_repo_dirs "$ROOT" yes)
+DIRS=$(lib_all_dirs "$ROOT")
 if [ -z "$DIRS" ]; then
-  echo "в папке '$ROOT' git-репозиториев не найдено"
+  echo "в папке '$ROOT' ничего нет"
   exit 1
 fi
 
-echo "=== Другие проекты ($ROOT) ==="
+echo "=== Обзор: Другие проекты ($ROOT) ==="
 printf '%-30s %-14s %-24s %-4s %s\n' "проект" "ветка" "локальный статус" "PR" "последний CI"
 TMP=$(mktemp)
 printf '%s\n' "$DIRS" > "$TMP"
-TOTAL=0
+TOTAL=0; REPOS=0; NONGIT=0
 while IFS= read -r dir; do
   TOTAL=$((TOTAL + 1))
+  base=${dir##*/}
+  if [ ! -d "$dir/.git" ]; then
+    NONGIT=$((NONGIT + 1))
+    printf '%-30s %-14s %-24s %-4s %s\n' "$base" "-" "папка без git" "-" "-"
+    continue
+  fi
+  REPOS=$((REPOS + 1))
   name=$(lib_repo_name "$dir")
-  [ -n "$name" ] || name=$(basename "$dir")
+  [ -n "$name" ] || name=$base
   if [ "$OFFLINE" -eq 0 ] && git -C "$dir" remote get-url origin >/dev/null 2>&1; then
     git -C "$dir" fetch origin --quiet 2>/dev/null
   fi
@@ -81,4 +89,22 @@ while IFS= read -r dir; do
   printf '%-30s %-14s %-24s %-4s %s\n' "$name" "$branch" "$st" "$pr" "$ci"
 done < "$TMP"
 rm -f "$TMP"
-echo "--- всего проектов: $TOTAL | deep-мониторинг: sh tools/check.sh | синк: sh tools/sync.sh ---"
+
+missing=""
+if [ "$REMOTE" -eq 1 ]; then
+  for r in $(gh repo list --limit 300 --json nameWithOwner --jq '.[].nameWithOwner' 2>/dev/null); do
+    n=${r##*/}
+    [ -e "$ROOT/$n" ] || missing="$missing $n"
+  done
+fi
+if [ "$REMOTE" -eq 0 ]; then
+  echo "--- всего папок: $TOTAL (git-репо $REPOS, папок без git $NONGIT) | офлайн: список GitHub не запрашивался ---"
+elif [ -n "$missing" ]; then
+  k=$(printf '%s\n' $missing | wc -w)
+  echo "--- всего папок: $TOTAL (git-репо $REPOS, папок без git $NONGIT) | на GitHub не склонировано: $k ---"
+  echo "не склонированы: $(printf '%s\n' $missing | head -n 10 | tr '\n' ' ')"
+  echo "клонировать все недостающие: sh tools/sync.sh --clone-missing"
+else
+  echo "--- всего папок: $TOTAL (git-репо $REPOS, папок без git $NONGIT) | все репо GitHub склонированы ---"
+fi
+echo "deep-мониторинг: sh tools/check.sh | синк (только получение): sh tools/sync.sh"

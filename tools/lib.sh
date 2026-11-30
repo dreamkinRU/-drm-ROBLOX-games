@@ -25,6 +25,23 @@ lib_repo_dirs() {
   fi
 }
 
+lib_all_dirs() {
+  root=$1
+  {
+    for d in "$root"/*/; do
+      [ -d "$d" ] || continue
+      b=${d%/}
+      b=${b##*/}
+      case "$b" in .*) continue ;; esac
+      printf '%s\n' "${d%/}"
+    done
+    for d in "$root"/*/*/; do
+      [ -d "$d/.git" ] || continue
+      printf '%s\n' "${d%/}"
+    done
+  } | sort -u
+}
+
 lib_repo_name() {
   url=$(git -C "$1" remote get-url origin 2>/dev/null) || return 0
   u=$(printf '%s' "$url" | sed 's/\.git$//')

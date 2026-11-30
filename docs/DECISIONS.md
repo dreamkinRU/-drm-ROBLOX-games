@@ -90,11 +90,13 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Root cause падений CI: secret-scan сам находил слово ROBLOSECURITY в docs/AUTOPUBLISH.md (док легитимно его упоминает). Фикс: скан только по коду (*.lua/*.py/*.yml). После фикса run на main = success (run 46325934625).
 - Добавлены tools/check.sh (2-минутный дашборд владельца) и docs/PM_PLAYBOOK.md. CI развёрнут на все игровые ветки.
 
-## D22 — мультипроектный мониторинг (tools/check.sh + tools/lib.sh)
-- Все проекты живут в одной общей папке (G:\Mega\git). Было: один захардкоженный REPO. Стало: tools/lib.sh находит все git-репозитории в папке (DRM_ROOT или --root, default G:\Mega\git, до 2 уровней вложенности), owner/repo берётся из remote origin; check.sh мониторит каждый проект: ветки, open PR, последние CI runs, failed, локальный lua QA по src/. Аргументы owner/repo — только выбранные проекты; если папка пуста/недоступна — fallback на текущий репозиторий.
+## D22 — мультирепо: каждая папка в G:\Mega\git — свой GitHub-проект; синк только на получение (tools/sync.sh, tools/lib.sh)
+- lib.sh находит все git-репозитории в папке проектов (DRM_ROOT / --root, default G:\Mega\git, до 2 уровней вложенности; сама папка тоже учитывается, если она репо), owner/repo берётся из remote origin. sync.sh обходит их все: fetch + pull --ff-only по текущей ветке — ТОЛЬКО НА ПОЛУЧЕНИЕ, push не выполняется никогда. Грязный working tree / detached HEAD / расходящиеся ветки — только отчёт (SKIP/DIVER); впереди на remote — AHEAD «push вручную». Если папка пуста/недоступна — fallback на текущий репозиторий.
 
-## D23 — общий синк всех репозиториев папки (tools/sync.sh)
-- Как Sync в GitHub Desktop, но сразу для всех репо из G:\Mega\git: обход всех репозиториев (tools/lib.sh), fetch + pull --ff-only по текущей ветке. Безопасность: грязный working tree, detached HEAD, расходящиеся ветки — только отчёт (SKIP/DIVER), без изменений; push — только с явным --push и без --force. В конце summary со счётчиками; exit 1 при ошибках fetch/push.
+## D23 — вкладка «Другие проекты» (tools/projects.sh) + deep-мониторинг (tools/check.sh)
+- projects.sh (Обзор «Другие проекты»): таблица по ВСЕМ папкам исходной папки (default G:\Mega\git) — git-репо со всеми колонками (имя по remote origin, ветка, статус, open PR, последний CI) и просто папки с файлами («папка без git»); в конце — список репо GitHub, которых ещё нет локально. check.sh: per-repo ветки на remote, open PR, последние CI runs, failed + локальный lua QA по src/.
 
-## D24 — вкладка «Другие проекты» (tools/projects.sh)
-- Замена GitHub Desktop: одна сводная таблица по всем репо из общей папки (имя, ветка, локальный статус — впереди/отстаёт/расходится/грязный, open PR, последний CI). По умолчанию тихий fetch per repo для актуальных ahead/behind; --offline — совсем без сети (read-only), --no-remote отключает только gh-колонки (PR/CI = '-').
+## D24 — автоклонирование недостающих репо (tools/sync.sh --clone-missing)
+- Исходная папка задаётся явно: DRM_ROOT / --root / default G:\Mega\git. --clone-missing клонирует в неё все репо текущего gh-юзера (или --owner ORG), которых локально ещё нет; существующая папка (даже без .git) никогда не затирается (SKIP). После клонирования — обычный pull-only синк. DRM_CLONE_URL_BASE переопределяет базу URL (по умолчанию https://github.com).
+
+

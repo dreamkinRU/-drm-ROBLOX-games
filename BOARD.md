@@ -65,7 +65,7 @@
 - CI починен (self-match сканера на доках; теперь main-run зелёный). Добавлены tools/check.sh и docs/PM_PLAYBOOK.md. Агент мониторит CI/ветки/PR на каждом пинге.
 
 ## D22/D23
-- tools/check.sh мониторит все проекты из общей папки (G:\Mega\git; DRM_ROOT/--root), а не один репозиторий. tools/sync.sh — общий синк всех репо папки (fetch + pull --ff-only; --push опционально, без force). Общая логика поиска репозиториев — tools/lib.sh.
+- Каждая папка в G:\Mega\git — свой GitHub-репозиторий (проект). tools/sync.sh: общий синк всех папок ТОЛЬКО на получение (fetch + pull --ff-only; push не делаем) + --clone-missing (доклонировать недостающие репо GitHub, папки не затираем). tools/projects.sh — Обзор «Другие проекты»: все папки (и репо, и просто папки) + что не склонировано. tools/check.sh — deep-мониторинг per-repo (ветки/PR/CI/lua QA). Общая логика — tools/lib.sh.
 
 ## D24
-- tools/projects.sh — вкладка «Другие проекты» (замена GitHub Desktop): сводная таблица по всем репо папки — ветка, локальный статус, open PR, последний CI; read-only, --no-remote для офлайн-просмотра.
+- Обзор видит все папки исходной папки (G:\Mega\git, DRM_ROOT/--root), не только текущий репо; sync.sh --clone-missing клонирует недостающие репо с GitHub сразу и массово (существующие папки не затираются).
