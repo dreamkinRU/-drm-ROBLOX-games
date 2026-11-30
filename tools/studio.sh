@@ -227,7 +227,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
 b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
 try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
-
+</script>
 <script>
 (function(){var S=["g01-star-forge","g02-lava-obby","g03-egg-hatch","g04-factory","g05-tower-defense","g06-pizza-sim","g07-prison-escape","g08-arena-pvp","g09-race","g10-lucky-chests"],sp=0,ea=0;
 S.forEach(function(s){try{var m=JSON.parse(localStorage.getItem('drm-money-'+s)||'{}');sp+=+m.sp||0;ea+=+m.ea||0}catch(e){}});

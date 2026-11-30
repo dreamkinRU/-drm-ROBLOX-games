@@ -22,9 +22,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: sh tools/studio.sh status.html
-      - name: валидация HTML панели
+      - name: валидация панели (HTML + JS всех script-блоков)
         run: |
           python3 -c "from html.parser import HTMLParser; HTMLParser().feed(open('status.html', encoding='utf-8').read()); print('html ok')"
+          python3 -c "
+          import re
+          s = open('status.html', encoding='utf-8').read()
+          for i, sc in enumerate(re.findall(r'<script>(.*?)</script>', s, re.S)):
+              open('/tmp/s%d.js' % i, 'w').write(sc)
+          "
+          for j in /tmp/s*.js; do node --check "$j" || exit 1; done
+          echo "js ok"
       - name: публикация статуса в gh-pages (Pages включается в Settings → Pages → Branch gh-pages)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
