@@ -1,0 +1,90 @@
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g01-star-forge"
+Core.SetActionLabel("КЛИКАТЬ!")
+Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500;4|Ребирт — 10000;5|Крит +15% — 5000")
+Core.PassId = 0
+local UP = {[1] = {cost = 100, mult = 2}, [2] = {cost = 500, auto = 5}, [3] = {cost = 2500, mult = 10}, [5] = {cost = 5000, crit = 1}}
+function Core.OnAction(p)
+	local d = Core.Data[p.UserId]
+	local rb = 1 + 0.5 * (d.Extra.Rebirths or 0)
+	if (d.Extra.Frenzy or 0) > os.time() or (d.Extra.ServerFrenzy or 0) > os.time() then rb *= 10 end
+	local crit = math.random(1, 100) <= 10 + (d.Extra.Crit or 0) * 15
+	if crit then rb *= 5 end
+	local gain = math.floor((d.Extra.Power or 1) * rb * (d.Extra.X2 and 2 or 1))
+	d.Coins += gain
+	if crit then Core.Notify(p, "КРИТ x5! +" .. gain) end
+end
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if id == 4 then
+		local rb = d.Extra.Rebirths or 0
+		local cost = 10000 * (rb + 1)
+		if d.Coins < cost then return false end
+		d.Coins = 0
+		d.Extra.Power = 1
+		d.Extra.Auto = 0
+		d.Extra.Rebirths = rb + 1
+		Core.Notify(p, "Ребирт " .. (rb + 1) .. "! +50% к доходу навсегда")
+		return true
+	end
+	local u = UP[id]
+	if not u or d.Coins < u.cost then return false end
+	d.Coins -= u.cost
+	if u.mult then d.Extra.Power = (d.Extra.Power or 1) * u.mult end
+	if u.auto then d.Extra.Auto = (d.Extra.Auto or 0) + u.auto end
+	if u.crit then d.Extra.Crit = (d.Extra.Crit or 0) + u.crit end
+	return true
+end
+Core.OnProduct = function(pid, d) if pid == 0 then d.Extra.Auto = (d.Extra.Auto or 0) + 10 end end
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.Auto or 0) > 0 then d.Coins += d.Extra.Auto * (1 + 0.5 * (d.Extra.Rebirths or 0)); Core.Sync(p) end
+		end
+	end
+end)
+
+local PROD_COINS = 0
+local PROD_PACK = 0
+Core.SetRobuxItems(PROD_COINS .. "|+1 000 монет — 99 R$;" .. PROD_PACK .. "|Стартовый пак +10 000 — 299 R$")
+Core.Products[PROD_COINS] = function(d) d.Coins += 1000 * (d.Extra.X2 and 2 or 1) end
+Core.Products[PROD_PACK] = function(d) d.Coins += 10000 * (d.Extra.X2 and 2 or 1) end
+
+-- AA fun: случайный ивент "МЕТЕОРИТ" (эксперимент; журнал: docs/IDEAS.md; монетизация: Game Pass/Dev Product, без лутбоксов)
+task.spawn(function()
+	while true do
+		local delay = math.random(240, 420)
+		Core.NextEventAt = os.time() + delay
+		Core.NextEventName = "КРИТ x5"
+		task.wait(delay)
+		local dur = 20
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d then
+				d.Extra = d.Extra or {}
+				d.Extra.Meteor = os.time() + dur
+			end
+			Core.Notify(p, "МЕТЕОРИТ! +200 монет каждые 5 сек на 20 сек!")
+		end
+		task.wait(dur)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and d.Extra then d.Extra.Meteor = nil end
+		end
+	end
+end)
+task.spawn(function()
+	while true do
+		task.wait(5)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.Meteor or 0) > os.time() then
+				d.Coins += 200 * (d.Extra.X2 and 2 or 1)
+				Core.Sync(p)
+			end
+		end
+	end
+end)
