@@ -325,3 +325,51 @@ resetBtn.MouseButton1Click:Connect(function()
 		resetBtn.Text = "Сбросить"
 	end
 end)
+
+local function fmtT(s) return string.format("%d:%02d", math.floor(s / 60), s % 60) end
+
+local evLbl = Instance.new("TextLabel", gui)
+evLbl.Size = UDim2.fromOffset(320, 26)
+evLbl.AnchorPoint = Vector2.new(0.5, 0)
+evLbl.Position = UDim2.new(0.5, 0, 0, 60)
+evLbl.BackgroundColor3 = Color3.fromRGB(30, 20, 50)
+evLbl.BackgroundTransparency = 0.35
+evLbl.TextColor3 = Color3.fromRGB(255, 230, 120)
+evLbl.TextSize = 15
+evLbl.Font = Enum.Font.GothamBold
+evLbl.Text = ""
+
+local function updEv()
+	local ls = player:FindFirstChild("leaderstats")
+	local e = ls and ls:FindFirstChild("Event")
+	local v = e and e.Value or ""
+	local parts = string.split(v, "|")
+	if parts[1] == "A" then
+		evLbl.Text = "⚡ " .. tostring(parts[2]) .. " — осталось " .. tostring(parts[3]) .. "с"
+		evLbl.TextColor3 = Color3.fromRGB(255, 220, 90)
+	elseif parts[1] == "N" then
+		evLbl.Text = "Следующий ивент через " .. fmtT(tonumber(parts[2]) or 0)
+		evLbl.TextColor3 = Color3.fromRGB(160, 200, 255)
+	else
+		evLbl.Text = ""
+	end
+end
+task.spawn(function()
+	while true do task.wait(1) updEv() end
+end)
+
+local sesLbl = Instance.new("TextLabel", gui)
+sesLbl.Size = UDim2.fromOffset(120, 22)
+sesLbl.AnchorPoint = Vector2.new(0, 1)
+sesLbl.Position = UDim2.new(0, 10, 1, -46)
+sesLbl.BackgroundTransparency = 1
+sesLbl.TextColor3 = Color3.fromRGB(200, 200, 210)
+sesLbl.TextSize = 12
+sesLbl.Text = ""
+local t0 = os.time()
+task.spawn(function()
+	while true do
+		task.wait(1)
+		sesLbl.Text = "Сессия " .. fmtT(os.time() - t0)
+	end
+end)
