@@ -1,0 +1,67 @@
+# Пошаговые инструкции — Roblox-студия (Windows)
+
+Все шаги — для машины владельца. Repo: `G:\Mega\git\-drm-ROBLOX-games`.
+Панель: ветка `vibe/studio-panel-2fbc9b`. Игры: ветки `vibe/g01…g10-…-adb8c0` + draft PR #1–#10 (PR #1 = g01 … PR #10 = g10).
+
+## 0. Что установить один раз
+- **Git for Windows** (дает `git` и Git Bash со `sh.exe`; `start.bat` найдет `sh.exe` сам).
+- **GitHub CLI `gh`** + авторизация: `gh auth login` (иначе в панели не будет данных PR/CI).
+- **Python 3** — для локального lua QA (`python3 tools/lua_check.py src/*.lua`).
+- **Roblox Studio** + аккаунт владельца (публикация идет только с него).
+- Браузер — для панели `studio.html` и Creator Dashboard.
+
+## 1. Ежедневный старт
+```bat
+cd G:\Mega\git\-drm-ROBLOX-games
+git checkout vibe/studio-panel-2fbc9b
+tools\update.bat        rem fetch + pull --ff-only, ТОЛЬКО этот репо, без push
+tools\start.bat         rem генерирует studio.html и открывает в браузере
+```
+- В панели: KPI, карточки игр g01–g10 (ветка, PR №, статус CI, локальный синк ahead/behind), чек-лист ручных шагов владельца. Тема светлая/тёмная — кнопкой в шапке.
+- Быстрый статус в консоли (Git Bash): `sh tools/check.sh` — ветки, открытые PR, последние CI, локальный lua QA.
+
+## 2. Работа над игрой (на примере g01 — Звёздная кузня)
+```bat
+cd G:\Mega\git\-drm-ROBLOX-games
+git fetch origin
+git checkout vibe/g01-star-forge-adb8c0
+tools\update.bat
+```
+- Что править: `src/Game.lua` (логика игры, магазин, `Core.PassId`, `PROD_COINS`/`PROD_PACK`), `src/Core.lua` (DataStore, ремоуты, leaderstats), `src/Pro.lua` (квесты, значки, лидерборд), `src/Admin.lua` (чат-команды `!give/!reset/!event/!save`), `src/ClientUI.lua` (HUD), `docs/ROADMAP.md`, `docs/IDEAS.md` (лог экспериментов/идей для монетизации).
+- Локальный QA перед пушем: `python3 tools/lua_check.py src/*.lua` (в Git Bash: `sh -c "python3 tools/lua_check.py src/*.lua"`).
+- Коммит и пуш:
+```bat
+git add -A
+git commit -m "feat(g01): что сделано"
+git push origin vibe/g01-star-forge-adb8c0
+```
+- CI: вкладка Actions на GitHub или `gh run list --repo dreamkinRU/-drm-ROBLOX-games`. Жди зелёный (secret-scan + lua QA + структура).
+- PR #1 (draft, ветка игры → main): review → merge, либо оставить draft.
+
+Таблица: g01 PR#1, g02 PR#2, … g10 PR#10; ветка игры `vibe/gXX-<slug>-adb8c0`.
+
+## 3. Публикация игры в Roblox — ТОЛЬКО руками владельца
+Полный чек-лист лежит на ветке каждой игры: `docs/PUBLISH.md`. Кратко:
+1. **ID монетизации** (Creator Dashboard → игра): создать Game Pass «x2 навсегда» (199 R$) → ID в `src/Game.lua` в `Core.PassId`; Developer Products (напр. «+1 000 монет» 99 R$, «Стартовый пак +10 000» 299 R$) → ID в `PROD_COINS` / `PROD_PACK`; значки → `BADGES.*` в `src/Pro.lua`. Пока ID = 0, игра работает, покупки — заглушки.
+2. **Roblox Studio**: вставить скрипты по местам — `src/Core.lua` → ReplicatedStorage (ModuleScript), `src/ClientUI.lua` → StarterPlayerScripts (LocalScript), `src/Game.lua` → ServerScriptService (Script); остальные — по README игры. Создать объекты мира (Checkpoints/Finish и т.п.).
+3. **Play Solo**: нет ошибок в консоли, покупки обёрнуты в pcall, save/load через DataStore `Game_<slug>` работает.
+4. **Публикация**: File → Publish to Roblox → Playable, цена 0, uncopylocked. Configure → Icon (icon.png) + 3 Thumbnails.
+5. **Реклама**: Sponsored Experience, 100–500 R$ (бюджет $100/игра — см. BUDGET.md).
+6. **Метрики** (Creator Hub → Analytics): цели D1 ≥ 30–40%, D7 ≥ 20%, конверсия покупок 2–5%, Earned Robux.
+7. **DevEx (вывод денег)**: при 30 000+ Earned Robux, возраст 18+, верификация, форма W-9/W-8, Creator Hub → Finances → Cash Out. Только владелец, раз в месяц.
+8. После публикации: отметь в панели/BOARD.md, PR игры (#1–#10) → review → merge в main.
+
+## 4. Панель управления (Studio Panel)
+- `tools\start.bat` — двойной клик: генерация `studio.html` + открытие в браузере.
+- `sh tools/studio.sh [out.html]` — ручная генерация из Git Bash.
+- Данные: ветки/PR/CI — через `gh` (нужен `gh auth login`), локальный синк — git в `DRM_ROOT` (по умолчанию `G:\Mega\git`). Без `gh` панель соберётся, но remote-данные будут пустыми.
+
+## 5. Обновление
+- `tools\update.bat` — обновляет **только** `-drm-ROBLOX-games`: `git fetch` + `git pull --ff-only` текущей ветки. Push — никогда автоматически. Соседние папки не трогает.
+
+## 6. Правила и запреты (обязательно)
+- Секреты (`.ROBLOSECURITY`, API-ключи, пароли) — только в env / OS secret store, **никогда в репо** (CI сканирует `*.lua/*.py/*.yml`).
+- Никакой cookie-автоматизации Roblox (логин/публикация через cookie) — бан аккаунта и потеря DevEx. Publish, настройка dashboard, DevEx — только руками владельца.
+- Без лутбоксов/рулетки/«ставок на реальные деньги» (436-ФЗ). Монетизация только: Game Pass + Developer Products + Premium Payouts.
+- Синк только на получение (fetch + pull --ff-only). Push — только вручную и только в `-drm-ROBLOX-games`.
+- Ветка `vibe/multi-project-sync-2fbc9b` (PR #11) **заморожена** — туда не пушить.

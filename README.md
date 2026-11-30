@@ -10,6 +10,7 @@
 - `tools\update.bat` — обновление **только этого репо**: `git fetch` + `pull --ff-only` текущей ветки, без push. Соседние папки не трогает.
 - Данные панели: ветки/PR/CI — через `gh` по этому репо; локальный статус синка — git в `DRM_ROOT`. Метрики D1/D7/конверсия — прочерки до ручного подключения в Creator Hub.
 - Чек-лист публикации каждой игры: `docs/PUBLISH.md` на ветке игры.
+- Пошаговый гайд по всем шагам (Windows): [docs/STEPS.md](docs/STEPS.md).
 
 ## Состав проекта
 - `src/Core.lua` → вставить в **ReplicatedStorage** (ModuleScript)
