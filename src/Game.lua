@@ -1,6 +1,6 @@
 local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
-Core.StoreName = "g01-star-forge"
+Core.StoreName = "g11-lunnaya-masterskaya"
 Core.SetActionLabel("КЛИКАТЬ!")
 Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500;4|Ребирт — 10000;5|Крит +15% — 5000")
 Core.PassId = 0
