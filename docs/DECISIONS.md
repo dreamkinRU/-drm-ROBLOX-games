@@ -118,3 +118,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Панель: KPI «публикация GO» (n_go/n_games) рядом с CI; в инструкциях — status.bat.
 - `tools\all.bat`: 6 шагов — update → qa-all → prs → publish-check (текущая ветка) → publish-status --fast (все игры) → панель watch.
 - `nightly.yml`: шаг «синтаксис всех shell-скриптов» (`sh -n tools/*.sh`) — регрессия panel-скриптов ловится ночью.
+
+## D30 — Волна 11 (live-ops на странице игры)
+- `opencloud.sh ver <slug>`: последние версии плейса (name/versionType/createTime) через cloud v2, place id из `ROBLOX_PLACE_MAP`.
+- `game-<slug>.html` (при `ROBLOX_CLOUD_KEY`): блок «A/B покупки» — `ab_buys_*` из meta с долями в %, и версия плейса в шапке страницы. A/B-эксперименты фиксируются в `docs/MONETIZATION.md`.
+- `tools/report.sh` (еженедельный issue через weekly.yml) дополняется таблицей GO/NO-GO (`publish-status.sh --fast`).

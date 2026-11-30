@@ -10,9 +10,10 @@
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh notice <slug> "текст"     — объявление всем игрокам на всех серверах (type=notice)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh config <slug> '{"frenzyMult":10,"shopMult":1.2}' — конфиг в рантайм (type=config)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh publish <slug>             — публикация апдейта place: нужен place-<slug>.rbxl в корне ветки игры + ROBLOX_PLACE_MAP + у ключа скоуп на place publish
+#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh ver <slug>                 — последние версии плейса (name/versionType) из ROBLOX_PLACE_MAP
 KEY=${ROBLOX_CLOUD_KEY:-}
 cmd=$1; slug=$2
-case "$cmd" in frenzy|lb|stats|backup|notice|config|publish) ;; *) echo "использование: opencloud.sh frenzy|notice|config|lb|stats|backup|publish <slug> [...]" >&2; exit 2;; esac
+case "$cmd" in frenzy|lb|stats|backup|notice|config|publish|ver) ;; *) echo "использование: opencloud.sh frenzy|notice|config|lb|stats|backup|publish|ver <slug> [...]" >&2; exit 2;; esac
 if [ -z "$KEY" ]; then echo "нет ROBLOX_CLOUD_KEY в env — положи ключ туда (не в репо)" >&2; exit 0; fi
 command -v curl >/dev/null 2>&1 || { echo "нет curl" >&2; exit 0; }
 uid=$(printf '%s' "${ROBLOX_UNIVERSE_MAP:-}" | tr ';' '\n' | grep "^$slug=" | cut -d= -f2)
@@ -65,6 +66,14 @@ else: print("meta:", v)' 2>/dev/null
     echo "backup: $f"
     keep=${DRM_BACKUP_KEEP:-30}
     ls -1t "$dir/${slug}-"*.json 2>/dev/null | tail -n +"$((keep + 1))" | while IFS= read -r old; do rm -f "$old"; done
+    ;;
+  ver)
+    pid=$(printf '%s' "${ROBLOX_PLACE_MAP:-}" | tr ';' '\n' | grep "^$slug=" | cut -d= -f2)
+    if [ -z "$pid" ]; then echo "no place id for slug in ROBLOX_PLACE_MAP (setenv-universe.bat)" >&2; exit 0; fi
+    curl -s "https://apis.roblox.com/cloud/v2/universes/$uid/places/$pid/versions?max_page_size=5" -H "x-api-key: $KEY" | python3 -c 'import sys,json
+try: d=json.load(sys.stdin)
+except Exception: exit(0)
+for v in d.get("placeVersions",[]): print(v.get("name","?"), v.get("versionType","?"), v.get("createTime",""))' 2>/dev/null
     ;;
   lb)
     n=${3:-10}

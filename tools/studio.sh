@@ -237,7 +237,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
       <li><code>sh tools/ci-watch.sh 60</code> — мониторинг CI с toast-уведомлениями о падениях</li>
       <li><code>sh tools/lint-lua.sh src/*.lua</code> — анти-эксплойт линтер (то же в CI на игровых ветках)</li>
       <li><code>sh tools/new-game.sh g11 "Название" "жанр"</code> — новая игра из шаблона: ветка + draft PR одной командой</li>
-      <li><code>sh tools/opencloud.sh stats g01</code> / <code>backup g01</code> — мета-статы игры и бэкап LB+meta в JSON</li>
+      <li><code>sh tools/opencloud.sh stats g01</code> / <code>backup g01</code> / <code>ver g01</code> — мета-статы, бэкап LB+meta в JSON, последняя версия плейса; A/B — на странице игры в блоке «A/B покупки»</li>
       <li><code>tools\all.bat</code> — один клик: update + qa-all + prs + publish-check + панель watch</li>
       <li>CI: auto-ready (зелёный PR → ready + auto-merge), nightly (QA + статус-страница gh-pages), ci-alert (issue при красном CI) — вкл. после merge ветки панели в main</li>
       <li><code>tools\backup-all.bat</code> — бэкап LB+meta всех игр (Open Cloud) в G:\Mega\backups; расписание: <code>schedule-update.bat backup 04:00</code></li>
@@ -286,6 +286,15 @@ while IFS='|' read -r gslug gname ggenre; do
     gmeta=$(sh tools/opencloud.sh stats "$gslug" 2>/dev/null | head -1)
     [ -n "$gmeta" ] || gmeta="пока нет данных (игра пишет meta раз в 60с)"
   fi
+  gab="— (нужен ROBLOX_CLOUD_KEY + ROBLOX_UNIVERSE_MAP; ab_buys_* пишет сама игра)"
+  gver="—"
+  if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
+    raw=$(sh tools/opencloud.sh stats "$gslug" 2>/dev/null | head -1)
+    gab=$(printf '%s\n' "$raw" | tr ' ' '\n' | awk -F= '/^ab_buys_/ {v[$1]=$2+0; s+=$2} END {if (s>0) {for (k in v) printf "%s — %d (%.0f%%)<br>", substr(k,9), v[k], 100*v[k]/s}} else print "пока нет покупок"}')
+    [ -n "$gab" ] || gab="пока нет покупок"
+    gver=$(sh tools/opencloud.sh ver "$gslug" 2>/dev/null | head -1)
+    [ -n "$gver" ] || gver="— (нет place id в ROBLOX_PLACE_MAP)"
+  fi
   ghist="[]"
   bdir=${DRM_BACKUP_DIR:-$(dirname "$ROOT")/backups}
   if [ -d "$bdir" ]; then
@@ -330,11 +339,12 @@ li{font-size:13px;margin:3px 0}
 </style></head>
 <body>
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
-<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b></div></div>
+<div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver</div></div>
 <button id="themeBtn">🌙 тёмная</button></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>
+<div class="card"><h2>A/B покупки (ab_buys_* из meta — журнал в docs/MONETIZATION.md)</h2><div class="row">$gab</div></div>
 <div class="card"><h2>Тренды из бэкапов ('backups')</h2><div id="hist"></div></div>
 <div class="card"><h2>Деньги / ROI</h2>
 <div class="row">Реклама R$: <input id="sp" type="number" min="0"> · Earned Robux: <input id="ea" type="number" min="0"> <button class="btn" id="sv">Сохранить</button></div>

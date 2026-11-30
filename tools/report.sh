@@ -19,3 +19,6 @@ git ls-remote --heads origin 'vibe/g*' 2>/dev/null | awk '{print $2}' | sed 's|r
   ci=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=3" --jq '.check_runs[0].conclusion // "—"' 2>/dev/null)
   echo "- $b — CI: $ci"
 done
+echo
+echo "### GO/NO-GO к публикации (publish-status --fast)"
+sh "$(dirname "$0")/publish-status.sh" --fast 2>/dev/null || echo "— (нет gh auth)"
