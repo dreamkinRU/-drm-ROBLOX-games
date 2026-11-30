@@ -1,16 +1,18 @@
 #!/bin/sh
 # opencloud.sh — Roblox Open Cloud API. Ключ ТОЛЬКО в env ROBLOX_CLOUD_KEY (никогда в репо, CI сканирует *.lua/*.py/*.yml).
 # Universe ID игры после публикации: env ROBLOX_UNIVERSE_MAP="g01=123456789;g02=987654321" (Creator Dashboard → Game Settings).
+# Place ID: env ROBLOX_PLACE_MAP="g01=111222333" (URL place / Creator Dashboard). Помощники: tools/setenv-universe.bat, tools/universe.sh.
 # Использование:
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh frenzy <slug> [dur_sec]   — ServerFrenzy на всех серверах игры (topic drm/events)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh lb <slug> [n]              — топ-n лидерборда OrderedDataStore LB_<slug>
-#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh stats <slug>               — ключ meta из DataStore Game_<slug> (joins/peak/coins_online/ts), пишет игра сама
+#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh stats <slug>               — ключ meta из DataStore Game_<slug> (joins/peak/coins_online/ts/ab_buys/flags), пишет игра сама
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh backup <slug> [dir]        — бэкап LB_<slug> + meta в JSON (dir по умолчанию ~/drm-backups)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh notice <slug> "текст"     — объявление всем игрокам на всех серверах (type=notice)
-#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh config <slug> '{"frenzyMult":10}' — пуш конфига в рантайм (type=config, ключ frenzyMult)
+#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh config <slug> '{"frenzyMult":10,"shopMult":1.2}' — конфиг в рантайм (type=config)
+#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh publish <slug>             — публикация апдейта place: нужен place-<slug>.rbxl в корне ветки игры + ROBLOX_PLACE_MAP + у ключа скоуп на place publish
 KEY=${ROBLOX_CLOUD_KEY:-}
 cmd=$1; slug=$2
-case "$cmd" in frenzy|lb|stats|backup|notice|config) ;; *) echo "использование: opencloud.sh frenzy|notice|config|lb|stats|backup <slug> [...]" >&2; exit 2;; esac
+case "$cmd" in frenzy|lb|stats|backup|notice|config|publish) ;; *) echo "использование: opencloud.sh frenzy|notice|config|lb|stats|backup|publish <slug> [...]" >&2; exit 2;; esac
 if [ -z "$KEY" ]; then echo "нет ROBLOX_CLOUD_KEY в env — положи ключ туда (не в репо)" >&2; exit 0; fi
 command -v curl >/dev/null 2>&1 || { echo "нет curl" >&2; exit 0; }
 uid=$(printf '%s' "${ROBLOX_UNIVERSE_MAP:-}" | tr ';' '\n' | grep "^$slug=" | cut -d= -f2)
@@ -18,7 +20,7 @@ if [ -z "$uid" ]; then echo "нет universe id для '$slug' в ROBLOX_UNIVERS
 case "$cmd" in
   frenzy|notice|config)
     if [ "$cmd" = "frenzy" ]; then
-      body="{"type":"frenzy","dur":${3:-60}}"
+      body="{\"type\":\"frenzy\",\"dur\":${3:-60}}"
     elif [ "$cmd" = "notice" ]; then
       body=$(printf '%s' "$3" | python3 -c 'import sys,json; print(json.dumps({"type":"notice","text":sys.stdin.read().strip()}))')
     else
@@ -29,8 +31,20 @@ case "$cmd" in
       -d "$body" >/dev/null \
       && echo "$cmd отправлен: $slug (universe $uid)"
     ;;
+  publish)
+    pid=$(printf '%s' "${ROBLOX_PLACE_MAP:-}" | tr ';' '\n' | grep "^$slug=" | cut -d= -f2)
+    if [ -z "$pid" ]; then echo "нет place id для '$slug' в ROBLOX_PLACE_MAP (tools\\setenv-universe.bat $slug <universeId> <placeId>)" >&2; exit 0; fi
+    f="place-$slug.rbxl"
+    if [ ! -f "$f" ]; then echo "нет $f — сохрани place из Studio (File → Save As → .rbxl) в корень ветки игры" >&2; exit 0; fi
+    v=$(curl -s -X POST "https://apis.roblox.com/cloud/v2/universes/$uid/places/$pid/versions" -H "x-api-key: $KEY" -F "file=@$f" | python3 -c 'import sys,json
+try: print(json.load(sys.stdin).get("name",""))
+except Exception: print("")' 2>/dev/null)
+    if [ -z "$v" ]; then echo "upload FAIL — проверь скоуп ключа (place publish) и ROBLOX_PLACE_MAP" >&2; exit 1; fi
+    curl -s -X PATCH "https://apis.roblox.com/cloud/v2/$v" -H "x-api-key: $KEY" -H "Content-Type: application/json" -d '{"versionType":"Published"}' >/dev/null
+    echo "опубликовано: $slug → $v (Published)"
+    ;;
   stats)
-    curl -s "https://apis.roblox.com/datastores/v1/universes/$uid/standard-datastores/datastore/entries/entry?datastoreName=Game_$slug&entryKey=meta"       -H "x-api-key: $KEY" | python3 -c 'import sys,json
+    curl -s "https://apis.roblox.com/datastores/v1/universes/$uid/standard-datastores/datastore/entries/entry?datastoreName=Game_$slug&entryKey=meta" -H "x-api-key: $KEY" | python3 -c 'import sys,json
 try: d=json.load(sys.stdin)
 except Exception: exit(0)
 v=d.get("value") if isinstance(d,dict) else d

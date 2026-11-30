@@ -80,7 +80,9 @@ while IFS='|' read -r slug name genre; do
   else
     ids0=$(gh api "repos/$REPO/contents/src/Game.lua?ref=$br" -q '.content' 2>/dev/null | base64 -d 2>/dev/null | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
     if [ "${ids0:-0}" -gt 0 ]; then hint="ID монетизации = 0 → заведи в Creator Dashboard"
-    elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then hint="PR #$pr green → review/merge"
+    elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then
+      mg=$(gh api "repos/$REPO/pulls/$pr" --jq '.mergeable' 2>/dev/null)
+      if [ "$mg" = "true" ]; then hint="PR #$pr green+mergeable → merge (или auto-merge)"; else hint="PR #$pr green → review/merge"; fi
     fi
   fi
   lb=""; st=""
@@ -152,6 +154,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
 <div style="flex:1;min-width:340px"><b>Последние запуски CI</b><table>$runs_html</table></div>
 <div style="flex:1;min-width:340px"><b>Открытые issues (ci-alert / stale)</b><ul>$issues_html</ul></div>
 </div></section>
+<div style="padding:0 24px 12px"><input id="filter" placeholder="поиск по играм..." style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:280px"></div>
 <div class="grid">$ROWS
 </div>
 <section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI»</div></section>
@@ -248,6 +251,8 @@ S.forEach(function(s){try{var m=JSON.parse(localStorage.getItem('drm-money-'+s)|
 var ad=sp*0.0035,ed=ea*0.0038;
 document.getElementById('portfolio-money').textContent='Реклама: '+sp+' R$ ('+ad.toFixed(2)+'$) · Earned: '+ea+' Robux ('+ed.toFixed(2)+'$) · ROI: '+(ad>0?(ed/ad).toFixed(2)+'x':'—');
 var k=document.getElementById('kpi-roi'); if(k) k.textContent=(ad>0?(ed/ad).toFixed(2)+'x':'—');})();
+(function(){var f=document.getElementById('filter');if(!f)return;
+f.oninput=function(){var q=f.value.toLowerCase();document.querySelectorAll('.card').forEach(function(c){c.style.display=c.textContent.toLowerCase().indexOf(q)>=0?'':'none'})}})();
 </script>
 </body>
 </html>
