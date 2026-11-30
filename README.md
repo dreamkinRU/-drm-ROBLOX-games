@@ -1,5 +1,7 @@
 # Roblox Game Portfolio — 10 игр
 
+📖 **Полное руководство «с нуля до вывода денег» (установка Roblox/Studio, публикация из GitHub, мониторинг, DevEx): [docs/FULL_GUIDE.md](docs/FULL_GUIDE.md)**
+
 Каждая игра — в `games/gXX-...`: самодостаточный проект.
 
 ## Состав проекта
