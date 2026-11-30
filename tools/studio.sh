@@ -13,7 +13,8 @@ while [ $# -gt 0 ]; do
 done
 OUT=${OUT:-studio.html}
 REPO="dreamkinRU/-drm-ROBLOX-games"
-ROOT=$(printf '%s' "${DRM_ROOT:-G:\\Mega\\git}" | tr '\\' '/')
+ROOT=${DRM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
+ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 VER=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER=$(git rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER="local"
@@ -37,6 +38,9 @@ lsremote=$(git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 ls-remo
 branches=$(printf '%s\n' "$lsremote" | awk '{print $2}' | sed 's|refs/heads/||' | sort)
 [ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
 for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
+NET_OK=0
+[ -n "$lsremote" ] && NET_OK=1
+[ -z "$lsremote" ] && [ -n "$branches" ] && NET_OK=1
 for b in $branches; do
   slug=${b#vibe/}; slug=${slug%-adb8c0}
   case "$GAMES" in *"$slug|"*) continue ;; esac
@@ -78,7 +82,7 @@ sha_of() {
 date_of() {
   sha=$(sha_of "$1")
   if [ -n "$sha" ]; then d=$(git -C "$ROOT" log -1 --format=%ci "$sha" 2>/dev/null | cut -c1-10); [ -n "$d" ] && { echo "$d"; return; }; fi
-  apic "branches/vibe/$1-adb8c0" | py 'import sys,json
+  [ "$NET_OK" = "1" ] && apic "branches/vibe/$1-adb8c0" | py 'import sys,json
 try: print(json.load(sys.stdin)["commit"]["commit"]["committer"]["date"][:10])
 except Exception: print("")'
 }
@@ -86,7 +90,7 @@ pub_of() {
   if git -C "$ROOT" cat-file -e "refs/remotes/origin/vibe/$1-adb8c0:docs/PUBLISH.md" 2>/dev/null; then echo 1; return; fi
   sha=$(sha_of "$1")
   if [ -n "$sha" ] && git -C "$ROOT" cat-file -e "$sha:docs/PUBLISH.md" 2>/dev/null; then echo 1; return; fi
-  apic "contents/docs/PUBLISH.md?ref=vibe/$1-adb8c0" | py 'import sys,json
+  [ "$NET_OK" = "1" ] && apic "contents/docs/PUBLISH.md?ref=vibe/$1-adb8c0" | py 'import sys,json
 try: print("1" if json.load(sys.stdin).get("sha") else "")
 except Exception: print("")'
 }
@@ -133,10 +137,12 @@ while IFS='|' read -r slug name genre; do
     gl=$(git -C "$ROOT" show "refs/remotes/origin/$br:src/Game.lua" 2>/dev/null)
     if [ -n "$gl" ]; then
       ids0=$(printf '%s\n' "$gl" | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
-    else
+    elif [ "$NET_OK" = "1" ]; then
       ids0=$(apic "contents/src/Game.lua?ref=$br" | py 'import sys,json,base64
 try: sys.stdout.write(base64.b64decode(json.load(sys.stdin)["content"]).decode("utf-8","replace"))
 except Exception: pass' | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
+    else
+      ids0=""
     fi
     if [ "${ids0:-0}" -gt 0 ]; then hint="ID монетизации = 0 → заведи в Creator Dashboard"
     elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then

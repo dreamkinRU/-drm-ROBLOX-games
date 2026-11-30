@@ -9,7 +9,7 @@ if not exist "tools\studio.sh" (
   echo tools\studio.sh не найден. Сначала: git checkout vibe/studio-panel-2fbc9b ^&^& tools\update.bat
   exit /b 1
 )
-if "%DRM_ROOT%"=="" set "DRM_ROOT=G:\Mega\git"
+if "%DRM_ROOT%"=="" set "DRM_ROOT=%CD%"
 
 REM --- ищем sh.exe: сначала PATH, потом стандартные пути Git for Windows ---
 set "SH="

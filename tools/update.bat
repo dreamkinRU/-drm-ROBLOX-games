@@ -5,8 +5,8 @@ REM update.bat - обновление ТОЛЬКО этого репозитор
 REM Только ПОЛУЧЕНИЕ. Push - никогда автоматически. Другие папки рядом не трогаем.
 cd /d "%~dp0.."
 
-echo [1/2] git fetch origin...
-git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 fetch origin
+echo [1/2] git fetch ВСЕХ веток refs/heads/* → refs/remotes/origin/* ...
+git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=30 fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
 if errorlevel 1 goto :err
 
 echo [2/2] pull --ff-only (текущая ветка)...

@@ -178,3 +178,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Symptom: start.bat долго «висит» после «Генерация панели…» — git ls-remote и curl без жёстких лимитов ждали сеть бесконечно.
 - Fix: `git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8` для ls-remote (и 10с для fetch/pull в update.bat); curl `--connect-timeout 3 --max-time 10`; в apic (curl-режим, cache miss) печатается `→ api <path>` в stderr; в конце studio.sh — elapsed секунд.
 - Порядок вывода: ранний echo «веток: N» убран (фолбэк локальных веток идёт до карточек) — не пугаться нулю до генерации карточек.
+
+## D41 — Волна 22 (правильный корень репо + fetch всех веток + нет лишних API-вызовов)
+- Bug: DRM_ROOT по умолчанию был родитель (G:\Mega\git), из-за чего build в панели (git -C родителя) не совпадал с studio-v<sha>.html и локальные refs веток не находились → per-game запросы уходили в API (30 вызовов, лимит 60/ч съедался, 42с).
+- Fix: start.bat — DRM_ROOT=%CD% (сам репо); studio.sh — ROOT по умолчанию = папка репо (tools/..). update.bat — `git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'` (все ветки даже в single-branch клоне), lowSpeedTime=30.
+- studio.sh: NET_OK=1 только если список веток получен из сети (ls-remote или API); per-game фолбэки (date_of/pub_of/ids0) ходят в API только при NET_OK=1, иначе — локальный git. Без сети: 4 API-запроса максимум, карточки из локальных refs.
