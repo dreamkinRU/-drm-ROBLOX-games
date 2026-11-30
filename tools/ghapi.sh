@@ -1,0 +1,25 @@
+# ghapi.sh — доступ к GitHub API без обязательного GitHub CLI.
+# Приоритет: gh (если авторизован). Иначе curl — публичный репо, без токена (лимит 60 запросов/ч, кэш 300с).
+# Подключать после REPO="owner/repo":  . "$(dirname "$0")/ghapi.sh"   (или . "$SELF/tools/ghapi.sh")
+GH_SRC="none"
+command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 && GH_SRC="gh"
+if [ "$GH_SRC" != "gh" ] && command -v curl >/dev/null 2>&1; then GH_SRC="curl"; fi
+GH_OK=0; [ "$GH_SRC" != "none" ] && GH_OK=1
+DRM_CACHE=${DRM_CACHE:-${TMPDIR:-/tmp}/drm-api-cache}
+api() {
+  if [ "$GH_SRC" = "gh" ]; then gh api "repos/$REPO/$1" 2>/dev/null; return; fi
+  [ "$GH_SRC" = "curl" ] && curl -s "https://api.github.com/repos/$REPO/$1" 2>/dev/null
+}
+apic() {
+  if [ "$GH_SRC" != "curl" ]; then api "$1"; return; fi
+  key=$(printf '%s' "$1" | md5sum | cut -d' ' -f1)
+  cf="$DRM_CACHE/$key.json"
+  if [ -f "$cf" ]; then
+    now=$(date +%s); mt=$(stat -c %Y "$cf" 2>/dev/null || echo 0)
+    if [ $((now - mt)) -lt 300 ]; then cat "$cf"; return; fi
+  fi
+  out=$(api "$1")
+  if [ -n "$out" ]; then mkdir -p "$DRM_CACHE" 2>/dev/null; printf '%s' "$out" > "$cf" 2>/dev/null; fi
+  printf '%s' "$out"
+}
+py() { c=$1; shift; python3 -c "$c" "$@" 2>/dev/null; }

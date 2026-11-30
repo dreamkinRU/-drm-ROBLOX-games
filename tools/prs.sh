@@ -3,14 +3,21 @@
 #   sh tools/prs.sh                — отчёт
 #   sh tools/prs.sh --ready-green  — дополнительно: у зелёных (CI success) и mergeable draft-PR снять draft (gh pr ready)
 REPO="dreamkinRU/-drm-ROBLOX-games"
+. "$(dirname "$0")/ghapi.sh"
 READY=${1:-}
-gh pr list --repo "$REPO" --state open --json number,headRefName,title,isDraft,mergeable --jq '.[] | [.number,.headRefName,.isDraft,.mergeable,.title] | @tsv' 2>/dev/null | sort -n | while IFS="$(printf '\t')" read -r n br draft merge title; do
+apic 'pulls?state=open&per_page=100' | py 'import sys,json
+for p in json.load(sys.stdin): print("\t".join([str(p["number"]), p["head"]["ref"], str(p.get("draft")), str(p.get("mergeable")), p["title"]]))' | sort -n | while IFS="$(printf '\t')" read -r n br draft merge title; do
   [ -n "$n" ] || continue
-  sha=$(gh api "repos/$REPO/pulls/$n" --jq '.head.sha' 2>/dev/null)
-  ci=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=5" --jq '.check_runs[0].conclusion' 2>/dev/null)
+  sha=$(apic "pulls/$n" | py 'import sys,json
+try: print(json.load(sys.stdin)["head"]["sha"])
+except Exception: print("")')
+  ci=$(apic "commits/$sha/check-runs?per_page=5" | py 'import sys,json
+try: print(json.load(sys.stdin)["check_runs"][0]["conclusion"])
+except Exception: print("")')
   ci=${ci:-—}
   printf "#%-3s %-34s CI:%-10s draft:%-5s mergeable:%-5s %s\n" "$n" "$br" "$ci" "$draft" "$merge" "$title"
   if [ "$READY" = "--ready-green" ] && [ "$ci" = "success" ] && [ "$draft" = "true" ] && [ "$merge" = "true" ]; then
-    if gh pr ready "$n" --repo "$REPO" 2>/dev/null; then echo "     → draft снят (CI green + mergeable), дальше merge вручную после review"; fi
+    if [ "$GH_SRC" != "gh" ]; then echo "     → --ready-green требует gh (мутация API), пропуск в режиме $GH_SRC"
+    elif gh pr ready "$n" --repo "$REPO" 2>/dev/null; then echo "     → draft снят (CI green + mergeable), дальше merge вручную после review"; fi
   fi
 done

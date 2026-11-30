@@ -149,3 +149,11 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - install.bat: если gh нет — `winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements`; запасной вариант — msi с cli.github.com. После установки: НОВОЕ окно терминала → авторизация gh → `gh auth status`.
 - start.bat при отсутствии gh печатает точную команду установки.
 - На Windows 10 без winget: App Installer из Microsoft Store, либо msi напрямую.
+
+## D36 — Волна 17 (GitHub API без обязательного gh)
+- Новый `tools/ghapi.sh`: `GH_SRC=gh` (если gh авторизован) иначе `GH_SRC=curl` — публичный репо через api.github.com без токена (лимит 60 запросов/ч, кэш ответов 300с в `${DRM_CACHE:-$TMPDIR/drm-api-cache}`). Подключается в studio.sh, publish-status.sh, publish-check.sh, prs.sh, report.sh.
+- studio.sh: ветки — `git ls-remote` (без API), далее фолбэк API, далее локальный git; все jq-вызовы переведены на apic+py (python3). В консоли и подвале: `api=gh|curl`.
+- Без gh и curl — красный баннер; только локальный git — ветки из `for-each-ref`, PR/CI пустые.
+- start.bat: предупреждения учитывают curl (встроен в Windows 10); gh нужен только для мутаций (`prs.sh --ready-green`) и снятия лимита 60/ч.
+- `.gitignore`: studio.html, game-*.html, status.html, qa-report.txt, logs/, .drm-cache/.
+- GitHub CLI ставить НЕ обязательно: `C:\Program Files\Git` + встроенный curl Windows 10 достаточно для панели.

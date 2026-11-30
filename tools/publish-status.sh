@@ -4,23 +4,37 @@
 #   --fast  : только GitHub API (CI head + наличие docs/PUBLISH.md + открытый PR) — быстро
 REPO="dreamkinRU/-drm-ROBLOX-games"
 SELF=$(cd "$(dirname "$0")/.." && pwd)
+. "$SELF/tools/ghapi.sh"
 FAST=0
 [ "${1:-}" = "--fast" ] && FAST=1
-branches=$(gh api "repos/$REPO/branches?per_page=100" --jq '.[].name' 2>/dev/null | grep '^vibe/g' | sort)
+branches=$(git ls-remote --heads origin 'vibe/g*' 2>/dev/null | awk '{print $2}' | sed 's|refs/heads/||' | sort)
+[ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
+for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
 [ -n "$branches" ] || { echo "нет веток vibe/g* — проверь gh auth login" >&2; exit 2; }
-prs=$(gh pr list --repo "$REPO" --state open --json number,headRefName --jq '.[] | [.headRefName, .number] | @tsv' 2>/dev/null)
+prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
+for p in json.load(sys.stdin): print(p["head"]["ref"] + "\t" + str(p["number"]))')
 if [ "$FAST" = "1" ]; then
   printf '%-8s %-34s %-7s %-10s %-10s %s\n' GAME BRANCH PUB CI COMMIT PR
   for b in $branches; do
     slug=${b#vibe/}; slug=${slug%-adb8c0}
-    sha=$(gh api "repos/$REPO/branches/$b" --jq '.commit.sha' 2>/dev/null)
-    ci=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=5" --jq '.check_runs[0].conclusion' 2>/dev/null)
-    [ -n "$ci" ] || ci=$(gh api "repos/$REPO/actions/runs?per_page=20&branch=$b" --jq '.workflow_runs[0].conclusion' 2>/dev/null)
-    pubmd=$(gh api "repos/$REPO/contents/docs/PUBLISH.md?ref=$b" -q '.sha' 2>/dev/null)
+    sha=$(apic "branches/$b" | py 'import sys,json
+try: print(json.load(sys.stdin)["commit"]["sha"])
+except Exception: print("")')
+    ci=$(apic "commits/$sha/check-runs?per_page=5" | py 'import sys,json
+try: print(json.load(sys.stdin)["check_runs"][0]["conclusion"])
+except Exception: print("")')
+    [ -n "$ci" ] || ci=$(apic "actions/runs?per_page=20&branch=$b" | py 'import sys,json
+try: print(json.load(sys.stdin)["workflow_runs"][0]["conclusion"])
+except Exception: print("")')
+    pubmd=$(apic "contents/docs/PUBLISH.md?ref=$b" | py 'import sys,json
+try: print(json.load(sys.stdin).get("sha") or "")
+except Exception: print("")')
     pr=$(printf '%s\n' "$prs" | awk -F'\t' -v b="$b" '$1==b{print $2; exit}')
     [ -n "$ci" ] || ci="—"
     [ -n "$pr" ] || pr="—"
-    ld=$(gh api "repos/$REPO/branches/$b" --jq '.commit.commit.committer.date // ""' 2>/dev/null | cut -c1-10)
+    ld=$(apic "branches/$b" | py 'import sys,json
+try: print(json.load(sys.stdin)["commit"]["commit"]["committer"]["date"][:10])
+except Exception: print("")')
     [ -n "$ld" ] || ld="—"
     if [ "$ci" = "—" ]; then pub="—"
     elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"

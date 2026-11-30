@@ -4,6 +4,7 @@
 # Проверяет: secret-scan, lua QA, CI ветки, ID монетизации (warning), docs/PUBLISH.md.
 REPO="dreamkinRU/-drm-ROBLOX-games"
 SELF=$(cd "$(dirname "$0")/.." && pwd)
+. "$SELF/tools/ghapi.sh"
 BR=${1:-$(git -C "$SELF" branch --show-current 2>/dev/null)}
 [ -n "$BR" ] || { echo "не удалось определить ветку — передай аргументом: sh tools/publish-check.sh vibe/gXX-..." >&2; exit 2; }
 CLEANUP=""
@@ -23,9 +24,15 @@ if grep -rniE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|BEGIN [A-Z ]*PR
 if [ -d src ]; then
   if python3 tools/lua_check.py src/*.lua >/dev/null 2>&1; then echo "LUA QA: ok"; else echo "LUA QA: FAIL"; fail=1; fi
 fi
-sha=$(gh api "repos/$REPO/branches/$BR" --jq '.commit.sha' 2>/dev/null)
-ci=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=5" --jq '.check_runs[0].conclusion' 2>/dev/null)
-[ -n "$ci" ] || ci=$(gh api "repos/$REPO/actions/runs?per_page=100&branch=$BR" --jq '.workflow_runs[0].conclusion' 2>/dev/null)
+sha=$(apic "branches/$BR" | py 'import sys,json
+try: print(json.load(sys.stdin)["commit"]["sha"])
+except Exception: print("")')
+ci=$(apic "commits/$sha/check-runs?per_page=5" | py 'import sys,json
+try: print(json.load(sys.stdin)["check_runs"][0]["conclusion"])
+except Exception: print("")')
+[ -n "$ci" ] || ci=$(apic "actions/runs?per_page=100&branch=$BR" | py 'import sys,json
+try: print(json.load(sys.stdin)["workflow_runs"][0]["conclusion"])
+except Exception: print("")')
 echo "CI (head ветки): ${ci:-нет данных}"
 [ "$ci" = "failure" ] && { echo "CI: FAIL — чини перед публикацией"; fail=1; }
 if [ -f src/Game.lua ]; then

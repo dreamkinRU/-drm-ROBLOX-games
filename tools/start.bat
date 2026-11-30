@@ -33,11 +33,11 @@ if not defined SH (
   exit /b 1
 )
 
-where gh >nul 2>&1 || echo ОШИБКА: GitHub CLI не найден — установи: winget install --id GitHub.cli -e   (или msi с cli.github.com), потом в новом окне: gh auth login
+where gh >nul 2>&1 || where curl >nul 2>&1 || echo ПРЕДУПРЕЖДЕНИЕ: нет ни gh, ни curl — данные PR/CI в панели будут пустыми
 
 set "VER=local"
 for /f "delims=" %%v in ('git rev-parse --short HEAD 2^>nul') do set "VER=%%v"
-gh auth status >nul 2>&1 || echo ОШИБКА: gh не авторизован — в панели PR/CI и счётчики будут нулями. Выполни: gh auth login
+gh auth status >nul 2>&1 || echo INFO: gh не авторизован — панель использует curl к публичному репо; для полного доступа пройди авторизацию gh
 
 if /i "%~1"=="watch" (
   set "W=%~2"

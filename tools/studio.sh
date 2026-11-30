@@ -18,6 +18,7 @@ VER=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER=$(git rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER="local"
 STAMP=$(date '+%Y-%m-%d %H:%M:%S')
+. "$(dirname "$0")/ghapi.sh"
 
 # имя|жанр по ветке vibe/gXX-...-adb8c0
 GAMES="g01-star-forge|Звёздная кузня|кликер
@@ -31,28 +32,33 @@ g08-arena-pvp|Арена|PvP
 g09-race|Неоновый гран-при|гонки
 g10-lucky-chests|Сундуки удачи|казуал"
 
-branches=$(gh api "repos/$REPO/branches?per_page=100" --jq '.[].name' 2>/dev/null | grep '^vibe/g' | sort)
+branches=$(git ls-remote --heads origin 'vibe/g*' 2>/dev/null | awk '{print $2}' | sed 's|refs/heads/||' | sort)
+[ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
+for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
 for b in $branches; do
   slug=${b#vibe/}; slug=${slug%-adb8c0}
   case "$GAMES" in *"$slug|"*) continue ;; esac
   GAMES="$GAMES
 $slug|$slug|игра"
 done
-prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --jq '.[] | [.headRefName, .number, .title] | @tsv' 2>/dev/null)
-runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion, .html_url] | @tsv' 2>/dev/null)
-GH_OK=0; command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 && GH_OK=1
+prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
+for p in json.load(sys.stdin): print(p["head"]["ref"] + "\t" + str(p["number"]) + "\t" + p["title"])')
+runs=$(apic 'actions/runs?per_page=100' | py 'import sys,json
+for w in json.load(sys.stdin).get("workflow_runs", []): print(w["head_branch"] + "\t" + str(w["conclusion"]) + "\t" + w["html_url"])')
 GH_NOTE=""
-if [ "$GH_OK" = "0" ]; then GH_NOTE="gh не найден в PATH или не авторизован — PR/CI пустые. Fix: gh auth login (и gh в PATH)"; fi
+if [ "$GH_OK" = "0" ]; then GH_NOTE="нет доступа к GitHub API (ни gh, ни curl) — PR/CI пустые"; fi
 if [ -z "$branches" ]; then
   branches=$(git -C "$ROOT" for-each-ref --format='%(refname:short)' 'refs/remotes/origin/vibe/g*' 2>/dev/null | sed 's|^origin/||' | sort)
   [ -n "$branches" ] || branches=$(git -C "$ROOT" for-each-ref --format='%(refname:short)' 'refs/heads/vibe/g*' 2>/dev/null | sort)
   if [ -n "$branches" ]; then GH_NOTE="${GH_NOTE:+$GH_NOTE · }ветки взяты из локального git"; fi
 fi
 BANNER=""
-if [ -n "$GH_NOTE" ]; then BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE</div>"; fi
+if [ -n "$GH_NOTE" ]; then BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"; fi
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
-date_of() { gh api "repos/$REPO/branches/vibe/$1-adb8c0" --jq '.commit.commit.committer.date // ""' 2>/dev/null | cut -c1-10; }
+date_of() { apic "branches/vibe/$1-adb8c0" | py 'import sys,json
+try: print(json.load(sys.stdin)["commit"]["commit"]["committer"]["date"][:10])
+except Exception: print("")'; }
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 sync_of() {
   [ -d "$ROOT" ] || { echo "нет папки"; return; }
@@ -93,14 +99,20 @@ while IFS='|' read -r slug name genre; do
   hint="готово к чек-листу публикации"
   if [ "$ci" = "failure" ]; then hint="CI красный — чини перед пушем"
   else
-    ids0=$(gh api "repos/$REPO/contents/src/Game.lua?ref=$br" -q '.content' 2>/dev/null | base64 -d 2>/dev/null | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
+    ids0=$(apic "contents/src/Game.lua?ref=$br" | py 'import sys,json,base64
+try: sys.stdout.write(base64.b64decode(json.load(sys.stdin)["content"]).decode("utf-8","replace"))
+except Exception: pass' | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
     if [ "${ids0:-0}" -gt 0 ]; then hint="ID монетизации = 0 → заведи в Creator Dashboard"
     elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then
-      mg=$(gh api "repos/$REPO/pulls/$pr" --jq '.mergeable' 2>/dev/null)
+      mg=$(apic "pulls/$pr" | py 'import sys,json
+try: print(json.load(sys.stdin).get("mergeable"))
+except Exception: print("")')
       if [ "$mg" = "true" ]; then hint="PR #$pr green+mergeable → merge (или auto-merge)"; else hint="PR #$pr green → review/merge"; fi
     fi
   fi
-  pubmd=$(gh api "repos/$REPO/contents/docs/PUBLISH.md?ref=$br" -q '.sha' 2>/dev/null)
+  pubmd=$(apic "contents/docs/PUBLISH.md?ref=$br" | py 'import sys,json
+try: print(json.load(sys.stdin).get("sha") or "")
+except Exception: print("")')
   if [ "$ci" = "—" ]; then pub="—"; pubc="#9ca3af"
   elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
   else pub="GO"; pubc="#16a34a"; fi
@@ -132,7 +144,9 @@ $GAMES
 EOF
 
 runs_html=$(printf '%s\n' "$runs" | awk -F'\t' 'NR<=12 && NF>=3 {c="#9ca3af"; if($2=="success")c="#16a34a"; if($2=="failure")c="#dc2626"; printf "<tr><td><a href=\"%s\">%s</a></td><td style=\"color:%s\">%s</td></tr>\n", $3, $1, c, $2}')
-issues_html=$(gh api "repos/$REPO/issues?state=open&per_page=20" --jq '.[] | select(.pull_request == null) | [.number, .title, .html_url] | @tsv' 2>/dev/null | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
+issues_html=$(apic 'issues?state=open&per_page=20' | py 'import sys,json
+for i in json.load(sys.stdin):
+    if "pull_request" not in i: print(str(i["number"]) + "\t" + i["title"] + "\t" + i["html_url"])' | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
 [ -n "$issues_html" ] || issues_html="<li>нет открытых issues</li>"
 
 cat > "$OUT" <<HTML
@@ -296,7 +310,9 @@ while IFS='|' read -r gslug gname ggenre; do
   gci=$(ci_of "$gslug"); [ -n "$gci" ] || gci="—"
   gpr=$(pr_of "$gslug"); [ -n "$gpr" ] || gpr="—"
   gsy=$(sync_of "$gslug")
-  gpubmd=$(gh api "repos/$REPO/contents/docs/PUBLISH.md?ref=$gbr" -q '.sha' 2>/dev/null)
+  gpubmd=$(apic "contents/docs/PUBLISH.md?ref=$gbr" | py 'import sys,json
+try: print(json.load(sys.stdin).get("sha") or "")
+except Exception: print("")')
   if [ "$gci" = "—" ]; then gpub="—"
   elif [ "$gci" = "failure" ] || [ -z "$gpubmd" ]; then gpub="NO-GO"
   else gpub="GO"; fi
@@ -409,7 +425,7 @@ $GAMES
 EOF
 
 [ $n_games -eq 0 ] && echo "ВНИМАНИЕ: 0 игровых веток — проверь gh auth status и git fetch"
-echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok · build $VER · gh_ok=$GH_OK"
+echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok · build $VER · api=$GH_SRC"
 if [ "$WATCH" -gt 0 ]; then
   echo "watch: перегенерация каждые ${WATCH}s (Ctrl+C — стоп)"
   while :; do sleep "$WATCH"; sh "$0" "$OUT"; done
