@@ -26,10 +26,10 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" --label "ci"
           fi
       - name: webhook-алерт (secret DRM_ALERT_WEBHOOK, опционально)
-        if: ${{ secrets.DRM_ALERT_WEBHOOK != '' }}
         env:
           DRM_ALERT_WEBHOOK: ${{ secrets.DRM_ALERT_WEBHOOK }}
         run: |
           b="${{ github.event.workflow_run.head_branch }}"
+          if [ -z "$DRM_ALERT_WEBHOOK" ]; then echo "webhook не задан (secret DRM_ALERT_WEBHOOK) — пропуск"; exit 0; fi
           curl -s -X POST "$DRM_ALERT_WEBHOOK" -H "Content-Type: application/json" \
             -d "{\"text\":\"CI red: $b — ${{ github.event.workflow_run.html_url }}\"}" >/dev/null || true
