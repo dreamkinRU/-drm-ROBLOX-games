@@ -4,7 +4,10 @@ local Core = require(RS:WaitForChild("Core"))
 
 task.spawn(function()
 	while true do
-		task.wait(math.random(60, 120))
+		local delay = math.random(60, 120)
+		Core.NextEventAt = os.time() + delay
+		Core.NextEventName = "Золотой ливень"
+		task.wait(delay)
 		local dur = 15
 		for _, p in Players:GetPlayers() do
 			local d = Core.Data[p.UserId]

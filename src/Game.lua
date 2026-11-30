@@ -56,7 +56,10 @@ Core.Products[PROD_PACK] = function(d) d.Coins += 10000 * (d.Extra.X2 and 2 or 1
 -- AA fun: случайный ивент "МЕТЕОРИТ" (эксперимент; журнал: docs/IDEAS.md; монетизация: Game Pass/Dev Product, без лутбоксов)
 task.spawn(function()
 	while true do
-		task.wait(math.random(240, 420))
+		local delay = math.random(240, 420)
+		Core.NextEventAt = os.time() + delay
+		Core.NextEventName = "КРИТ x5"
+		task.wait(delay)
 		local dur = 20
 		for _, p in game.Players:GetPlayers() do
 			local d = Core.Data[p.UserId]
