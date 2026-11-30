@@ -1,6 +1,15 @@
-# Roblox Game Portfolio — 10 игр
+# Roblox-студия — 10 игр (g01–g10) + панель управления
 
-Каждая игра — в `games/gXX-...`: самодостаточный проект.
+Продукт: портфель из 10 Roblox-игр — каждая на своей ветке `vibe/gXX-...-adb8c0` (draft PR #1–#10) — и **панель управления играми** `tools/studio.sh` → `studio.html` (светлая/тёмная тема, карточка по каждой игре: ветка, PR, CI, синк, чек-лист публикации). На Windows: `tools\update.bat` (обновление, только pull) и `tools\start.bat` (открыть панель). Запуск и правила — в [docs/STUDIO.md](docs/STUDIO.md).
+
+Это **не** менеджер GitHub-репозиториев: панель считает «проектами» ветки этого репо (игры g01–g10). Эксперимент с мониторингом/синком внешних репо живёт в замороженном PR #11 и в продукт не входит.
+
+## Панель управления играми (Studio Panel)
+- `sh tools/studio.sh [out.html]` — генерирует `studio.html`: KPI (игры, PR, зелёные CI), карточки g01–g10 (ветка, PR №, статус CI, локальный синк, ссылки на ветку и `docs/PUBLISH.md`), чек-лист ручных шагов владельца (ID монетизации, Play Solo, Publish, реклама, DevEx). Тема светлая/тёмная — кнопкой в шапке, запоминается в localStorage.
+- `tools\start.bat` — генерация + открытие панели на Windows (нужен Git Bash в PATH).
+- `tools\update.bat` — обновление: `git fetch` + `pull --ff-only` этого репо; соседние репо в `DRM_ROOT` (по умолчанию `G:\Mega\git`) — опционально, тоже только pull, без push.
+- Данные панели: ветки/PR/CI — через `gh` по этому репо; локальный статус синка — git в `DRM_ROOT`. Метрики D1/D7/конверсия — прочерки до ручного подключения в Creator Hub.
+- Чек-лист публикации каждой игры: `docs/PUBLISH.md` на ветке игры.
 
 ## Состав проекта
 - `src/Core.lua` → вставить в **ReplicatedStorage** (ModuleScript)
@@ -20,8 +29,9 @@
 Game Pass (постоянный перк) + Developer Products (расходники) + Premium Payouts (автоматически за время Premium-игроков).
 Вывод: минимум 30 000 Earned Robux, возраст 13+ (до 18 — согласие родителя), верифицированная почта, DevEx Portal, налоговая форма W-9/W-8. Курс $0.0038 за 1 Robux (для US-игроков 18+ — $0.0054), выплата раз в календарный месяц через Creator Hub → Finances → Cash Out.
 
-## Ветки (по одной на игру)
-`vibe/g01-star-forge-adb8c0` … `vibe/g10-lucky-chests-adb8c0`
+## Ветки
+- игры (по одной на игру): `vibe/g01-star-forge-adb8c0` … `vibe/g10-lucky-chests-adb8c0`
+- панель управления: `vibe/studio-panel-2fbc9b` (tools/studio.sh, update.bat, start.bat, docs/STUDIO.md)
 
 ## Портфель
 | # | Игра | Жанр | Цикл | Монетизация | Объекты мира |

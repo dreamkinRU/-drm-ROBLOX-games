@@ -89,3 +89,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D21 — CI fix + PM playbook
 - Root cause падений CI: secret-scan сам находил слово ROBLOSECURITY в docs/AUTOPUBLISH.md (док легитимно его упоминает). Фикс: скан только по коду (*.lua/*.py/*.yml). После фикса run на main = success (run 46325934625).
 - Добавлены tools/check.sh (2-минутный дашборд владельца) и docs/PM_PLAYBOOK.md. CI развёрнут на все игровые ветки.
+
+## D22 — Скоуп продукта: Roblox-панель, а не GitHub-менеджер
+- Продукт = 10 Roblox-игр (ветки `vibe/gXX-...-adb8c0`, PR #1–#10) + панель управления играми на ветке `vibe/studio-panel-2fbc9b`: tools/studio.sh → studio.html (карточки по играм: ветка/PR/CI/синк, светлая/тёмная тема), Windows-лаунчеры tools/update.bat (pull-only) и tools/start.bat, runbook docs/STUDIO.md.
+- Панель игровая, не репозиторная: «проекты» в ней — это игры g01–g10 (ветки этого репо). Метрики D1/D7/конверсия — прочерки до ручного ввода в Creator Hub.
+- Эксперимент «мониторинг/синк множества внешних репо в DRM_ROOT» живёт только в PR #11 (ветка `vibe/multi-project-sync-2fbc9b`) — заморожен, в продукт и документацию не входит. update.bat обновляет прежде всего этот репо; обход соседних папок в `DRM_ROOT` — опциональный, только pull.
+- Документация приведена к продукту: README (студия + панель), docs/STUDIO.md, docs/PM_PLAYBOOK.md, BOARD.md.

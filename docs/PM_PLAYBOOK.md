@@ -1,10 +1,11 @@
-# PM Playbook — управление проектом (GitHub + AI-агент)
+# PM Playbook — Roblox-студия: 10 игр (g01–g10) + панель управления играми (AI-агент)
 Цель: владельцу не нужно следить за агентом вручную — контроль = 2 минуты по tools/check.sh или зелёная галочка CI.
 
 ## 1. Структура репозитория
 - `main` — документация, CI, QA-инструменты: README, BOARD.md, QA.md, MONETIZATION.md, BUDGET.md, LIMITS.md, docs/DECISIONS.md (ADR D1–D21), docs/AUTOPUBLISH.md, docs/PM_PLAYBOOK.md, tools/{check.sh,lua_check.py}, .github/workflows/ci.yml
 - 10 веток `vibe/gXX-...-adb8c0` — по одной игре (код в src/, docs/ROADMAP.md, docs/COMPLIANCE.md)
 - 10 draft PR #1–#10 — витрина/ревью каждой игры в main
+- ветка `vibe/studio-panel-2fbc9b` — панель управления играми: tools/studio.sh (studio.html, светлая/тёмная тема, карточки g01–g10: ветка/PR/CI/синк), tools/update.bat, tools/start.bat, docs/STUDIO.md. Панель игровая, не репозиторная; multi-repo синк — только в замороженном PR #11.
 
 ## 2. Роли
 **AI-агент (автономно, без подтверждений):** спринты кода по веткам; QA (lua_check) перед каждым push; мониторинг и починка CI; обновление BOARD/DECISIONS; коммиты от имени менеджера разработки.
@@ -20,6 +21,7 @@ CI (.github/workflows/ci.yml) на каждый push/PR:
 
 ## 4. Быстрый контроль владельца (2 минуты)
 ```
+sh tools/studio.sh studio.html   # панель управления играми (на Windows: tools\start.bat)
 sh tools/check.sh          # ветки, PR, последние CI, локальный QA
 ```
 или вручную: Actions tab (CI) + `gh pr list --repo dreamkinRU/-drm-ROBLOX-games`.

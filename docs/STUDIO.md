@@ -1,10 +1,25 @@
-# Запуск на Windows (двойной клик)
+# Студийная панель — запуск и обновление (Windows)
 
-В корне репозитория `G:\Mega\git\-drm-ROBLOX-games` (ветка `vibe/studio-panel-2fbc9b`):
+Продукт: **панель управления Roblox-играми этого репо** (g01–g10, ветки `vibe/gXX-...-adb8c0`). Панель игровая — карточки по играм, а не по репозиториям. Она живёт на ветке `vibe/studio-panel-2fbc9b`.
 
-- **`tools\update.bat`** — обновление: `git fetch` + `pull --ff-only` текущего репо и всех проектов в `G:\Mega\git` (только получение, push никогда). Папка задаётся переменной `DRM_ROOT` (по умолчанию `G:\Mega\git`).
-- **`tools\start.bat`** — панель: генерирует `studio.html` (`sh tools/studio.sh`) и открывает в браузере. Нужен Git Bash в PATH. Тема светлая/тёмная — кнопкой в панели.
+## Двойной клик (в корне репо `G:\Mega\git\-drm-ROBLOX-games`)
+- **`tools\start.bat`** — генерирует `studio.html` (`sh tools/studio.sh`) и открывает в браузере. Нужен Git Bash в PATH. Тема светлая/тёмная — кнопкой в шапке панели (запоминается).
+- **`tools\update.bat`** — обновление: `git fetch` + `pull --ff-only` текущего репо. Далее, если задан `DRM_ROOT` (по умолчанию `G:\Mega\git`), проходит соседние папки с `.git` и делает им `pull --ff-only` — **только получение, push никогда**. Это вспомогательная функция обновления; сама панель чужими репо не пользуется и о них ничего не знает.
 
-Консольные варианты (из Git Bash): `sh tools/projects.sh` (обзор), `sh tools/sync.sh` (синк, `--clone-missing` — доклонировать), `sh tools/check.sh` (PR/CI/QA), `sh tools/studio.sh` (панель).
+## Консольные варианты (Git Bash)
+- `sh tools/studio.sh [out.html]` — ручная генерация панели (по умолчанию `studio.html` в текущей папке).
+- `sh tools/check.sh` — быстрый статус этого репо: ветки, PR, последние CI, локальный lua QA.
 
-Важно: синк только на получение; секреты — только в env/secret store, не в репо; ветка `vibe/multi-project-sync-2fbc9b` (PR #11) заморожена — не пушим.
+## Что показывает панель
+- KPI: игр 10, открытые PR, зелёные CI, Earned Robux (прочерк до подключения метрик).
+- Карточка каждой игры g01–g10: название/жанр, ветка, PR №, последний CI (цветом), локальный синк (ahead/behind относительно origin через `DRM_ROOT`), ссылки на ветку и `docs/PUBLISH.md`.
+- Чек-лист ручных шагов владельца: ID Game Pass/Dev Products в Creator Dashboard, Play Solo, Publish to Roblox, иконка/превью, реклама, DevEx.
+- D1/D7/конверсия — прочерки, пока метрики не заведены вручную в Creator Hub → Analytics.
+
+## Границы автоматизации (и это нормально)
+Автоматизировано: мониторинг веток/PR/CI, QA (lua), secret-scan, обновление репо (pull-only), генерация панели. Всегда руками владельца: публикация в Roblox из Studio, настройка монетизации в Creator Dashboard, реклама, DevEx, модерация.
+
+## Правила
+- Синк только на получение (fetch + pull --ff-only), push — только вручную и только в `-drm-ROBLOX-games`.
+- Секреты (.ROBLOSECURITY, API-ключи) — только в env/secret store, никогда в репо; CI это сканирует.
+- Ветка `vibe/multi-project-sync-2fbc9b` (PR #11 — эксперимент с multi-repo синком) **заморожена, не пушим**. Она не часть продукта.
