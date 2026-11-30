@@ -1,7 +1,7 @@
 #!/bin/sh
 # studio.sh — панель управления играми (SaaS-стиль, светлая/тёмная тема).
 # Генерирует один самодостаточный HTML-файл: карточки игр g01–g10 (ветка, PR, CI, синк),
-# KPI, чек-лист ручных шагов владельца. Данные: gh (ветки/PR/CI) + локальные репо из DRM_ROOT.
+# KPI, чек-лист ручных шагов + пошаговые инструкции (подробнее — docs/STEPS.md). Данные: gh (ветки/PR/CI) + локальный git в DRM_ROOT.
 # Использование: sh tools/studio.sh [out.html]   (по умолчанию studio.html в текущей папке)
 OUT=${1:-studio.html}
 REPO="dreamkinRU/-drm-ROBLOX-games"
@@ -93,7 +93,7 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 .row{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;margin-top:6px}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px;margin-top:8px;margin-right:6px}
 section.manual{margin:0 24px 24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
-section.manual h2{font-size:15px;margin:0 0 8px} section.manual li{font-size:13px;margin:4px 0}
+section.manual h2{font-size:15px;margin:0 0 8px} section.manual li{font-size:13px;margin:4px 0} details{border:1px solid var(--border);border-radius:8px;margin:8px 0;padding:6px 12px;background:var(--bg)} summary{cursor:pointer;font-weight:600;font-size:13px} details ul{margin:6px 0;padding-left:18px} details li{font-size:13px;margin:4px 0} details code{background:var(--card);padding:1px 5px;border-radius:4px;font-size:12px}
 footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
 </style>
 </head>
@@ -111,14 +111,63 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
 <div class="grid">$ROWS
 </div>
 <section class="manual">
-  <h2>Ручные шаги владельца (по ToS Roblox не автоматизируются)</h2>
-  <ul>
-    <li>Publish to Roblox из Studio (Playable, 0 R$, uncopylocked) + иконка и 3 превью</li>
-    <li>Создание Game Pass / Developer Products в Creator Dashboard → ID в src/Game.lua (сейчас 0)</li>
-    <li>Play Solo QA; реклама Sponsored Experience 100–500 R$ (бюджет $100/игра)</li>
-    <li>DevEx Cash Out при 30 000+ Earned Robux (18+, W-9/W-8); метрики — Creator Hub → Analytics</li>
-    <li>Синк репо — только получение: <code>sh tools/sync.sh</code>; автоклон: <code>sh tools/sync.sh --clone-missing</code></li>
-  </ul>
+  <h2>Пошаговые инструкции (подробный гайд — docs/STEPS.md в репо)</h2>
+  <details open>
+    <summary>0. Установка (один раз)</summary>
+    <ul>
+      <li>Git for Windows (дает git и Git Bash sh.exe — start.bat найдет сам)</li>
+      <li>GitHub CLI gh + авторизация: <code>gh auth login</code></li>
+      <li>Python 3 — локальный lua QA</li>
+      <li>Roblox Studio + аккаунт владельца; браузер для панели и Creator Dashboard</li>
+    </ul>
+  </details>
+  <details open>
+    <summary>1. Ежедневный старт</summary>
+    <ul>
+      <li><code>cd G:\Mega\git\-drm-ROBLOX-games</code></li>
+      <li><code>git checkout vibe/studio-panel-2fbc9b</code></li>
+      <li><code>tools\update.bat</code> — fetch + pull --ff-only, ТОЛЬКО этот репо, без push</li>
+      <li><code>tools\start.bat</code> — генерирует studio.html и открывает в браузере</li>
+      <li>Быстрый статус в Git Bash: <code>sh tools/check.sh</code></li>
+    </ul>
+  </details>
+  <details>
+    <summary>2. Работа над игрой (пример: g01 — ветка vibe/g01-star-forge-adb8c0, PR #1)</summary>
+    <ul>
+      <li><code>git fetch origin</code> → <code>git checkout vibe/gXX-...-adb8c0</code> → <code>tools\update.bat</code></li>
+      <li>Правки: src/Game.lua (логика, магазин, ID), src/Core.lua, src/Pro.lua, src/Admin.lua, src/ClientUI.lua; docs/ROADMAP.md, docs/IDEAS.md</li>
+      <li>QA перед пушем: <code>python3 tools/lua_check.py src/*.lua</code></li>
+      <li><code>git add -A</code> → <code>git commit -m "feat(gXX): ..."</code> → <code>git push origin vibe/gXX-...-adb8c0</code></li>
+      <li>CI зелёный (вкладка Actions / <code>gh run list</code>) → PR #N (draft) → review → merge в main</li>
+    </ul>
+  </details>
+  <details>
+    <summary>3. Публикация игры в Roblox — руками владельца (чек-лист: docs/PUBLISH.md на ветке игры)</summary>
+    <ul>
+      <li>Creator Dashboard: Game Pass x2 (199 R$) → <code>Core.PassId</code>; Developer Products → <code>PROD_COINS</code>/<code>PROD_PACK</code>; значки → <code>BADGES</code> в Pro.lua</li>
+      <li>Studio: Core.lua → ReplicatedStorage, ClientUI.lua → StarterPlayerScripts, Game.lua → ServerScriptService; объекты мира по README игры</li>
+      <li>Play Solo: без ошибок, покупки в pcall, save/load (DataStore Game_&lt;slug&gt;) работает</li>
+      <li>File → Publish to Roblox: Playable, цена 0, uncopylocked; Configure → Icon + 3 превью</li>
+      <li>Реклама: Sponsored Experience 100–500 R$ (бюджет \$100/игра)</li>
+      <li>Метрики (Creator Hub → Analytics): D1 ≥ 30–40%, D7 ≥ 20%, конверсия 2–5%, Earned Robux</li>
+      <li>DevEx при 30 000+ Earned Robux, 18+, W-9/W-8 → Finances → Cash Out</li>
+    </ul>
+  </details>
+  <details>
+    <summary>4. Обновление</summary>
+    <ul>
+      <li><code>tools\update.bat</code> — обновляет только этот репо (fetch + pull --ff-only); push никогда; соседние папки не трогает</li>
+    </ul>
+  </details>
+  <details>
+    <summary>5. Правила и запреты</summary>
+    <ul>
+      <li>Секреты — только в env / secret store, никогда в репо (CI сканирует)</li>
+      <li>Без cookie-автоматизации Roblox — бан аккаунта; publish/dashboard/DevEx только руками</li>
+      <li>Без лутбоксов (436-ФЗ); только Game Pass + Developer Products + Premium Payouts</li>
+      <li>Push только в -drm-ROBLOX-games; ветка PR #11 (vibe/multi-project-sync-2fbc9b) заморожена — не пушить</li>
+    </ul>
+  </details>
 </section>
 <footer>Сгенерировано: sh tools/studio.sh · $(date '+%Y-%m-%d %H:%M') · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT</footer>
 <script>
