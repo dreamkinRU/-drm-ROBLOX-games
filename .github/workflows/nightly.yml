@@ -43,6 +43,10 @@ jobs:
           "
           for j in /tmp/s*.js; do node --check "$j" || exit 1; done
           echo "js ok"
+      - name: panel-data.json (дамп данных панели для фолбэка через git)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: sh tools/export-data.sh > panel-data.json
       - name: публикация статуса в gh-pages (Pages включается в Settings → Pages → Branch gh-pages)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,7 +59,7 @@ jobs:
             git checkout -q --orphan gh-pages && git rm -rf . >/dev/null 2>&1
           fi
           cp status.html index.html
-          git add index.html qa-report.txt
+          git add index.html qa-report.txt panel-data.json
           git commit -q -m "nightly status $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "изменений нет"
           git push -q origin gh-pages && echo "gh-pages обновлён" || echo "push gh-pages не удался — смотри артефакт"
       - uses: actions/upload-artifact@v4

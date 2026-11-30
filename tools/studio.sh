@@ -38,9 +38,18 @@ lsremote=$(git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 ls-remo
 branches=$(printf '%s\n' "$lsremote" | awk '{print $2}' | sed 's|refs/heads/||' | sort)
 [ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
 for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
+gdates=""
+gd=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.json" 2>/dev/null)
+if [ -n "$gd" ]; then
+  gdates=$(printf '%s' "$gd" | py 'import sys,json
+try:
+    for b in json.load(sys.stdin).get("branches", []): print(b["name"] + "\t" + (b.get("date") or "")[:10])
+except Exception: pass')
+fi
 NET_OK=0
 [ -n "$lsremote" ] && NET_OK=1
 [ -z "$lsremote" ] && [ -n "$branches" ] && NET_OK=1
+[ -n "$gd" ] && NET_OK=1
 for b in $branches; do
   slug=${b#vibe/}; slug=${slug%-adb8c0}
   case "$GAMES" in *"$slug|"*) continue ;; esac
@@ -51,6 +60,21 @@ prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
 for p in json.load(sys.stdin): print(p["head"]["ref"] + "\t" + str(p["number"]) + "\t" + p["title"])')
 runs=$(apic 'actions/runs?per_page=100' | py 'import sys,json
 for w in json.load(sys.stdin).get("workflow_runs", []): print(w["head_branch"] + "\t" + str(w["conclusion"]) + "\t" + w["html_url"])')
+if [ -n "$gd" ]; then
+  [ -z "$branches" ] && branches=$(printf '%s' "$gd" | py 'import sys,json
+try:
+    for b in json.load(sys.stdin).get("branches", []): print(b["name"])
+except Exception: pass' | grep '^vibe/g' | sort)
+  [ -z "$prs" ] && prs=$(printf '%s' "$gd" | py 'import sys,json
+try:
+    for p in json.load(sys.stdin).get("prs", []): print(p["head"] + "\t" + str(p["number"]) + "\t" + p["title"])
+except Exception: pass')
+  [ -z "$runs" ] && runs=$(printf '%s' "$gd" | py 'import sys,json
+try:
+    for w in json.load(sys.stdin).get("runs", []): print(w["branch"] + "\t" + str(w.get("conclusion")) + "\t" + w.get("url", ""))
+except Exception: pass')
+fi
+
 echo "API: $GH_SRC · кэш: $DRM_CACHE"
 GH_NOTE=""
 if [ "$GH_OK" = "0" ]; then GH_NOTE="нет доступа к GitHub API (ни gh, ни curl) — PR/CI пустые"; fi
@@ -82,6 +106,8 @@ sha_of() {
 date_of() {
   sha=$(sha_of "$1")
   if [ -n "$sha" ]; then d=$(git -C "$ROOT" log -1 --format=%ci "$sha" 2>/dev/null | cut -c1-10); [ -n "$d" ] && { echo "$d"; return; }; fi
+  d=$(printf '%s\n' "$gdates" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}')
+  [ -n "$d" ] && { echo "$d"; return; }
   [ "$NET_OK" = "1" ] && apic "branches/vibe/$1-adb8c0" | py 'import sys,json
 try: print(json.load(sys.stdin)["commit"]["commit"]["committer"]["date"][:10])
 except Exception: print("")'
@@ -188,6 +214,12 @@ runs_html=$(printf '%s\n' "$runs" | awk -F'\t' 'NR<=12 && NF>=3 {c="#9ca3af"; if
 issues_html=$(apic 'issues?state=open&per_page=20' | py 'import sys,json
 for i in json.load(sys.stdin):
     if "pull_request" not in i: print(str(i["number"]) + "\t" + i["title"] + "\t" + i["html_url"])' | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
+if [ -n "$gd" ] && [ -z "$issues_html" ]; then
+  issues_html=$(printf '%s' "$gd" | py 'import sys,json
+try:
+    for i in json.load(sys.stdin).get("issues", []): print(str(i["number"]) + "\t" + i["title"] + "\t" + i["url"])
+except Exception: pass' | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
+fi
 [ -n "$issues_html" ] || issues_html="<li>нет открытых issues</li>"
 
 cat > "$OUT" <<HTML

@@ -188,3 +188,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - ghapi.sh api() в curl-режиме пишет тело во временный файл и берёт `-w '%{http_code}'`; не-200 → в stderr «api <path> → HTTP <code>» (200 — данные есть). 403 = rate limit без токена (60/ч), 000 = сеть до api.github.com не ходит.
 - Баннер панели ссылается на эти коды и на setenv-token.bat / gh.
 - Локальные данные (ветки/даты/PUBLISH.md/Game.lua) от сети не зависят — после update.bat всегда есть.
+
+## D43 — Волна 24 (данные панели через git, когда API недоступен)
+- Идея: nightly.yml (на main, с GITHUB_TOKEN) запускает `tools/export-data.sh` → `panel-data.json` (generated_at, branches+sha+date, prs, runs, issues) и кладёт в ветку gh-pages рядом со status-страницей.
+- Панель: если API-вызовы пустые, studio.sh читает `refs/remotes/origin/gh-pages:panel-data.json` через `git show` (update.bat тянет все ветки, включая gh-pages) и заполняет prs/runs/issues/ветки/даты из него. NET_OK=1 при наличии gd. Без api.github.com и без gh — PR/CI/даты всё равно видны (с задержкой до nightly-прогона).
+- Первый ночной прогон создаст gh-pages; до первого ночного прогона фолбэка нет — тогда PR/CI = «—».
