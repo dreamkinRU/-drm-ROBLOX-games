@@ -1,0 +1,39 @@
+{
+  "name": "g07-prison-escape",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Core": {
+        "$className": "ModuleScript",
+        "$path": "src/Core.lua"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Game": {
+        "$className": "Script",
+        "$path": "src/Game.lua"
+      },
+      "Extras": {
+        "$className": "Script",
+        "$path": "src/Extras.lua"
+      },
+      "Pro": {
+        "$className": "Script",
+        "$path": "src/Pro.lua"
+      },
+      "Admin": {
+        "$className": "Script",
+        "$path": "src/Admin.lua"
+      }
+    },
+    "StarterPlayerScripts": {
+      "$className": "StarterPlayerScripts",
+      "ClientUI": {
+        "$className": "LocalScript",
+        "$path": "src/ClientUI.lua"
+      }
+    }
+  }
+}
