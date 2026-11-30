@@ -73,3 +73,11 @@
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.
+## Sprint 11 (AA polish)
+- Все 10 веток: Core v8 (ResetMe — самосброс прогресса) + UI-джус (loading overlay, crit flash при +100+, кнопка «Сбросить» с double-confirm). Внешние AA-коммиты (fun-ивенты, !save, PUBLISH-чеклисты) сохранены, смержены без force. QA lua_check OK везде. См. D25.
+
+## Sprint 12 (timers)
+- Все 10 веток: Core v9 (leaderstats.Event: активный ивент / countdown до следующего) + UI-таймеры (ивент сверху, сессия внизу). Планировщики Pro/Event/Game выставляют NextEventAt. QA OK, CI green. См. D26.
+
+## Sprint 13 (docs)
+- `docs/FULL_GUIDE.md` — максимально подробная инструкция от нуля до прибыли и DevEx-вывода (17 разделов, для новичка), ссылка в README. D27. CI green.
