@@ -266,3 +266,62 @@ player:WaitForChild("leaderstats").Coins.Changed:Connect(updVip)
 local x2v = player:WaitForChild("leaderstats"):WaitForChild("X2", 10)
 if x2v then x2v.Changed:Connect(updVip) end
 updVip()
+
+local loadOv = Instance.new("Frame", gui)
+loadOv.Size = UDim2.fromScale(1, 1)
+loadOv.BackgroundColor3 = Color3.fromRGB(10, 8, 25)
+loadOv.ZIndex = 20
+local loadTxt = Instance.new("TextLabel", loadOv)
+loadTxt.Size = UDim2.fromOffset(320, 50)
+loadTxt.AnchorPoint = Vector2.new(0.5, 0.5)
+loadTxt.Position = UDim2.new(0.5, 0, 0.5, 0)
+loadTxt.BackgroundTransparency = 1
+loadTxt.TextColor3 = Color3.new(1, 1, 1)
+loadTxt.TextSize = 24
+loadTxt.Font = Enum.Font.GothamBold
+loadTxt.Text = "Загрузка..."
+task.spawn(function()
+	player:WaitForChild("leaderstats")
+	RS:WaitForChild("ActionLabel")
+	loadOv:Destroy()
+end)
+
+local flash = Instance.new("Frame", gui)
+flash.Size = UDim2.fromScale(1, 1)
+flash.BackgroundColor3 = Color3.fromRGB(255, 240, 150)
+flash.BackgroundTransparency = 1
+flash.ZIndex = 5
+local lastC2 = 0
+player:WaitForChild("leaderstats").Coins.Changed:Connect(function()
+	local ls = player:FindFirstChild("leaderstats")
+	local c = ls and ls:FindFirstChild("Coins") and ls.Coins.Value or 0
+	local delta = c - lastC2
+	lastC2 = c
+	if delta >= 100 then
+		flash.BackgroundTransparency = 0.75
+		local tw = TweenService:Create(flash, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingStyle.Out), {BackgroundTransparency = 1})
+		tw:Play()
+	end
+end)
+
+local resetBtn = Instance.new("TextButton", gui)
+resetBtn.Size = UDim2.fromOffset(130, 30)
+resetBtn.AnchorPoint = Vector2.new(1, 1)
+resetBtn.Position = UDim2.new(1, -10, 1, -10)
+resetBtn.BackgroundColor3 = Color3.fromRGB(120, 30, 40)
+resetBtn.TextColor3 = Color3.new(1, 1, 1)
+resetBtn.TextSize = 12
+resetBtn.Text = "Сбросить"
+local armed = false
+resetBtn.MouseButton1Click:Connect(function()
+	if not armed then
+		armed = true
+		resetBtn.Text = "Точно? ещё раз"
+		task.delay(5, function() armed = false; resetBtn.Text = "Сбросить" end)
+	else
+		local r = ev:FindFirstChild("ResetMe")
+		if r then r:FireServer() end
+		armed = false
+		resetBtn.Text = "Сбросить"
+	end
+end)
