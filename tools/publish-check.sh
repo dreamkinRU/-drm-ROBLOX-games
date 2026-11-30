@@ -34,5 +34,6 @@ if [ -f src/Game.lua ]; then
   [ "$ids0" -gt 0 ] && echo "  -> после создания Game Pass/Dev Products подставь ID: Core.PassId, PROD_* (Game.lua), BADGES (Pro.lua)"
 fi
 if [ -f docs/PUBLISH.md ]; then echo "docs/PUBLISH.md: есть"; else echo "docs/PUBLISH.md: НЕТ"; fail=1; fi
+if [ -f icon.png ]; then echo "icon.png: есть"; else echo "icon.png: НЕТ — добавь иконку (в Studio: Configure → Icon)"; fi
 [ -n "$CLEANUP" ] && git -C "$SELF" worktree remove --force "$CLEANUP" 2>/dev/null
 if [ $fail -eq 0 ]; then echo "ИТОГ: GO — ручной Publish в Studio по docs/PUBLISH.md"; else echo "ИТОГ: NO-GO — почини FAIL-пункты выше"; exit 1; fi

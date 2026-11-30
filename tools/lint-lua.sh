@@ -6,6 +6,9 @@
 fail=0
 for f in "$@"; do
   [ -f "$f" ] || continue
+  if [ "$(basename "$f")" = "Admin.lua" ] && ! grep -q 'ADMINS\[game.CreatorId\]' "$f"; then
+    echo "FAIL  $f: админка без владельца (нужно ADMINS[game.CreatorId] = true)"; fail=1
+  fi
   if grep -qE 'getfenv|setfenv|loadstring' "$f"; then
     grep -nE 'getfenv|setfenv|loadstring' "$f" | sed "s|^|FAIL  $f:|"
     fail=1

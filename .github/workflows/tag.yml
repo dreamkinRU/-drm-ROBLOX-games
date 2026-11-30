@@ -1,0 +1,27 @@
+name: tag
+# При merge PR игры (vibe/gXX-...) в main — тег gXX-vN (для changelog.sh). Включается после merge PR панели в main.
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+permissions:
+  contents: write
+jobs:
+  tag:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'vibe/g')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: создать тег gXX-vN
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          br="${{ github.event.pull_request.head.ref }}"
+          slug="${br#vibe/}"; slug="${slug%-adb8c0}"
+          n=$(git tag -l "$slug-v*" | sed "s/^$slug-v//" | sort -n | tail -1)
+          n=$(( ${n:-0} + 1 ))
+          git tag "$slug-v$n"
+          git push origin "$slug-v$n"
+          echo "создан тег $slug-v$n"

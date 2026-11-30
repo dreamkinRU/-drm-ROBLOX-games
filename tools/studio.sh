@@ -136,9 +136,11 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
   <div class="kpi"><b>$n_pr</b><span>открытых PR</span></div>
   <div class="kpi"><b>$n_ci_ok/$n_games</b><span>CI зелёный</span></div>
   <div class="kpi"><b>—</b><span>Earned Robux (Open Cloud)</span></div>
+  <div class="kpi"><b id="kpi-roi">—</b><span>ROI портфеля</span></div>
 </div>
 <div class="grid">$ROWS
 </div>
+<section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI»</div></section>
 <section class="manual">
   <h2>Пошаговые инструкции (подробный гайд — docs/STEPS.md в репо)</h2>
   <details open>
@@ -213,6 +215,9 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
       <li><code>sh tools/opencloud.sh stats g01</code> / <code>backup g01</code> — мета-статы игры и бэкап LB+meta в JSON</li>
       <li><code>tools\all.bat</code> — один клик: update + qa-all + prs + publish-check + панель watch</li>
       <li>CI: auto-ready (зелёный PR → ready + auto-merge), nightly (QA + статус-страница gh-pages), ci-alert (issue при красном CI) — вкл. после merge ветки панели в main</li>
+      <li><code>tools\backup-all.bat</code> — бэкап LB+meta всех игр (Open Cloud) в G:\Mega\backups; расписание: <code>schedule-update.bat backup 04:00</code></li>
+      <li><code>sh tools/changelog.sh g01</code> — release notes игры между тегами g01-vN (теги ставит CI при merge PR)</li>
+      <li>Панель: KPI «ROI портфеля» + секция «Деньги по портфелю» (сумма из per-game страниц); CI: webhook-алерт (secret DRM_ALERT_WEBHOOK), теги gXX-vN при merge, nightly валидирует HTML</li>
     </ul>
   </details>
 </section>
@@ -222,6 +227,13 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
 b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
 try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
+
+<script>
+(function(){var S=["g01-star-forge","g02-lava-obby","g03-egg-hatch","g04-factory","g05-tower-defense","g06-pizza-sim","g07-prison-escape","g08-arena-pvp","g09-race","g10-lucky-chests"],sp=0,ea=0;
+S.forEach(function(s){try{var m=JSON.parse(localStorage.getItem('drm-money-'+s)||'{}');sp+=+m.sp||0;ea+=+m.ea||0}catch(e){}});
+var ad=sp*0.0035,ed=ea*0.0038;
+document.getElementById('portfolio-money').textContent='Реклама: '+sp+' R$ ('+ad.toFixed(2)+'$) · Earned: '+ea+' Robux ('+ed.toFixed(2)+'$) · ROI: '+(ad>0?(ed/ad).toFixed(2)+'x':'—');
+var k=document.getElementById('kpi-roi'); if(k) k.textContent=(ad>0?(ed/ad).toFixed(2)+'x':'—');})();
 </script>
 </body>
 </html>

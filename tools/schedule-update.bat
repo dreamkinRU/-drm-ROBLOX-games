@@ -33,6 +33,17 @@ if /i "%~1"=="frenzy" (
   echo Нужны в env: ROBLOX_CLOUD_KEY и ROBLOX_UNIVERSE_MAP.
   exit /b 0
 )
+if /i "%~1"=="backup" (
+  set "HHMM=%~2"
+  if not defined HHMM set "HHMM=04:00"
+  set "TASK=drmAIcu-backup"
+  set "BAT=%~dp0backup-all.bat"
+  schtasks /Query /TN "%TASK%" >nul 2>&1
+  if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\"" /SC DAILY /ST %HHMM% /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\"" /ST %HHMM% /F >nul)
+  if errorlevel 1 (echo ОШИБКА schtasks — от администратора & exit /b 1)
+  echo Готово: %TASK% — ежедневно в %HHMM% → backup-all.bat (Open Cloud, ключ в env).
+  exit /b 0
+)
 set "TASK=drmAIcu-update"
 set "BAT=%~dp0update.bat"
 if /i "%~1"=="remove" (
