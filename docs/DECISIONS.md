@@ -167,3 +167,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Bug: `start "" "studio.html?v=<sha>.<rand>"` — cmd передаёт `?v=…` как часть имени файла, браузер не находит его. Fix: start.bat копирует `studio.html` → `studio-v%VER%.html` и открывает её; старые копии чистятся (оставляем 3); .gitignore += studio-v*.html.
 - curl-режим без токена = 60 запросов/ч к api.github.com; при исчерпании PR/CI пустые. Fix: `ghapi.sh` поддерживает `root/*` пути и PAT в env `DRM_GH_TOKEN` (заголовок Authorization: Bearer → 5000/ч); `tools\setenv-token.bat` сохраняет PAT в user env (токен только в env, не в репо). studio.sh в curl-режиме печатает «rate limit (core): N/60» и красный баннер с подсказкой, если runs/PR пустые.
 - gh по-прежнему не обязателен.
+
+## D39 — Волна 20 (local-first: минимум запросов к GitHub API)
+- Мотив: в curl-режиме без токена лимит 60 запросов/ч; панель делала ~33 вызова на генерацию → PR/CI/даты пустые при исчерпанном лимите.
+- studio.sh/publish-status.sh: ветки — `git ls-remote` (фолбэк for-each-ref), sha ветки — ls-remote или `rev-parse refs/remotes/origin/...`, дата коммита — `git log -1 --format=%ci <sha>` локально, наличие docs/PUBLISH.md — `git cat-file -e`, src/Game.lua — `git show` локально; API (apic) — только фолбэк и для PR/runs/issues. Итого ~4 запроса на генерацию.
+- pub badge: ci неизвестен + PUBLISH.md есть локально → «GO?» (янтарный); ci=success + PUBLISH.md → GO; failure/нет файла → NO-GO.
+- prs.sh: CI берётся из одного запроса actions/runs (по всем веткам), а не per-PR check-runs.

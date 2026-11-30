@@ -32,7 +32,8 @@ g08-arena-pvp|Арена|PvP
 g09-race|Неоновый гран-при|гонки
 g10-lucky-chests|Сундуки удачи|казуал"
 
-branches=$(git ls-remote --heads origin 'vibe/g*' 2>/dev/null | awk '{print $2}' | sed 's|refs/heads/||' | sort)
+lsremote=$(git -C "$ROOT" ls-remote --heads origin 'vibe/g*' 2>/dev/null)
+branches=$(printf '%s\n' "$lsremote" | awk '{print $2}' | sed 's|refs/heads/||' | sort)
 [ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
 for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
 for b in $branches; do
@@ -59,6 +60,7 @@ if [ "$GH_SRC" = "curl" ]; then
   rl=$(apic 'root/rate_limit' | py 'import sys,json
 try: r=json.load(sys.stdin)["resources"]["core"]; print(str(r["remaining"]) + "/" + str(r["limit"]))
 except Exception: print("?")')
+  rl=${rl:-?}
   echo "rate limit (core): $rl · токен DRM_GH_TOKEN: ${DRM_GH_TOKEN:+задан}"
   if [ -z "$runs" ] || [ -z "$prs" ]; then
     GH_NOTE="${GH_NOTE:+$GH_NOTE · }curl: PR/CI пустые — rate limit $rl (без токена 60/ч); задай PAT: tools\setenv-token.bat, или gh auth"
@@ -67,9 +69,26 @@ except Exception: print("?")')
 fi
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
-date_of() { apic "branches/vibe/$1-adb8c0" | py 'import sys,json
+sha_of() {
+  sha=$(printf '%s\n' "$lsremote" | awk -v b="refs/heads/vibe/$1-adb8c0" '$2==b{print $1; exit}')
+  [ -n "$sha" ] || sha=$(git -C "$ROOT" rev-parse --verify "refs/remotes/origin/vibe/$1-adb8c0" 2>/dev/null)
+  echo "$sha"
+}
+date_of() {
+  sha=$(sha_of "$1")
+  if [ -n "$sha" ]; then d=$(git -C "$ROOT" log -1 --format=%ci "$sha" 2>/dev/null | cut -c1-10); [ -n "$d" ] && { echo "$d"; return; }; fi
+  apic "branches/vibe/$1-adb8c0" | py 'import sys,json
 try: print(json.load(sys.stdin)["commit"]["commit"]["committer"]["date"][:10])
-except Exception: print("")'; }
+except Exception: print("")'
+}
+pub_of() {
+  if git -C "$ROOT" cat-file -e "refs/remotes/origin/vibe/$1-adb8c0:docs/PUBLISH.md" 2>/dev/null; then echo 1; return; fi
+  sha=$(sha_of "$1")
+  if [ -n "$sha" ] && git -C "$ROOT" cat-file -e "$sha:docs/PUBLISH.md" 2>/dev/null; then echo 1; return; fi
+  apic "contents/docs/PUBLISH.md?ref=vibe/$1-adb8c0" | py 'import sys,json
+try: print("1" if json.load(sys.stdin).get("sha") else "")
+except Exception: print("")'
+}
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 sync_of() {
   [ -d "$ROOT" ] || { echo "нет папки"; return; }
@@ -110,9 +129,14 @@ while IFS='|' read -r slug name genre; do
   hint="готово к чек-листу публикации"
   if [ "$ci" = "failure" ]; then hint="CI красный — чини перед пушем"
   else
-    ids0=$(apic "contents/src/Game.lua?ref=$br" | py 'import sys,json,base64
+    gl=$(git -C "$ROOT" show "refs/remotes/origin/$br:src/Game.lua" 2>/dev/null)
+    if [ -n "$gl" ]; then
+      ids0=$(printf '%s\n' "$gl" | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
+    else
+      ids0=$(apic "contents/src/Game.lua?ref=$br" | py 'import sys,json,base64
 try: sys.stdout.write(base64.b64decode(json.load(sys.stdin)["content"]).decode("utf-8","replace"))
 except Exception: pass' | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
+    fi
     if [ "${ids0:-0}" -gt 0 ]; then hint="ID монетизации = 0 → заведи в Creator Dashboard"
     elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then
       mg=$(apic "pulls/$pr" | py 'import sys,json
@@ -121,10 +145,9 @@ except Exception: print("")')
       if [ "$mg" = "true" ]; then hint="PR #$pr green+mergeable → merge (или auto-merge)"; else hint="PR #$pr green → review/merge"; fi
     fi
   fi
-  pubmd=$(apic "contents/docs/PUBLISH.md?ref=$br" | py 'import sys,json
-try: print(json.load(sys.stdin).get("sha") or "")
-except Exception: print("")')
-  if [ "$ci" = "—" ]; then pub="—"; pubc="#9ca3af"
+  pubmd=$(pub_of "$slug")
+  if [ "$ci" = "—" ]; then
+    if [ -n "$pubmd" ]; then pub="GO?"; pubc="#d97706"; else pub="—"; pubc="#9ca3af"; fi
   elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
   else pub="GO"; pubc="#16a34a"; fi
   [ "$pub" = "GO" ] && n_go=$((n_go + 1))
@@ -321,10 +344,9 @@ while IFS='|' read -r gslug gname ggenre; do
   gci=$(ci_of "$gslug"); [ -n "$gci" ] || gci="—"
   gpr=$(pr_of "$gslug"); [ -n "$gpr" ] || gpr="—"
   gsy=$(sync_of "$gslug")
-  gpubmd=$(apic "contents/docs/PUBLISH.md?ref=$gbr" | py 'import sys,json
-try: print(json.load(sys.stdin).get("sha") or "")
-except Exception: print("")')
-  if [ "$gci" = "—" ]; then gpub="—"
+  gpubmd=$(pub_of "$gslug")
+  if [ "$gci" = "—" ]; then
+    if [ -n "$gpubmd" ]; then gpub="GO?"; else gpub="—"; fi
   elif [ "$gci" = "failure" ] || [ -z "$gpubmd" ]; then gpub="NO-GO"
   else gpub="GO"; fi
   glb="— (нужен ROBLOX_CLOUD_KEY + ROBLOX_UNIVERSE_MAP в env)"
