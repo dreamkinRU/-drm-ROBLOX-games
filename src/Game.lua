@@ -58,3 +58,36 @@ local PROD_PACK = 0
 Core.SetRobuxItems(PROD_COINS .. "|+1 000 монет — 99 R$;" .. PROD_PACK .. "|Стартовый пак +10 000 — 299 R$")
 Core.Products[PROD_COINS] = function(d) d.Coins += 1000 * (d.Extra.X2 and 2 or 1) end
 Core.Products[PROD_PACK] = function(d) d.Coins += 10000 * (d.Extra.X2 and 2 or 1) end
+
+-- AA fun: случайный ивент "ЯРОСТЬ" (эксперимент; журнал: docs/IDEAS.md; монетизация: Game Pass/Dev Product, без лутбоксов)
+task.spawn(function()
+	while true do
+		task.wait(math.random(240, 420))
+		local dur = 20
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d then
+				d.Extra = d.Extra or {}
+				d.Extra.Rage = os.time() + dur
+			end
+			Core.Notify(p, "ЯРОСТЬ АРЕНЫ! +400 монет каждые 5 сек!")
+		end
+		task.wait(dur)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and d.Extra then d.Extra.Rage = nil end
+		end
+	end
+end)
+task.spawn(function()
+	while true do
+		task.wait(5)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.Rage or 0) > os.time() then
+				d.Coins += 400 * (d.Extra.X2 and 2 or 1)
+				Core.Sync(p)
+			end
+		end
+	end
+end)
