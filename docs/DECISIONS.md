@@ -94,3 +94,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - На игровых ветках появились внешние AA-коммиты (тематический fun-ивент в каждой игре, admin !save, PUBLISH-чеклист, crit-апгрейд #5 в g01, METEOR в g01). Sprint-11 (loading screen, crit flash, self-reset через ResetMe) вмержен поверх них: rebase для g01, fast-forward + новый коммит для g02–g10. Без force-push, чужие коммиты сохранены, конфликтов не было (разные файлы).
 - Core v8: RemoteEvent ResetMe — игрок сам сбрасывает прогресс (Data=Defaults, Sync, Notify). ClientUI: оверлей «Загрузка» до готовности leaderstats+ActionLabel, flash-экран при приросте ≥100 монет, кнопка «Сбросить» с двойным подтверждением (окно 5с).
 - QA: tools/lua_check.py OK на всех 10 ветках (g01: 7 файлов, g02–g10: по 6). CI после пушей — green.
+
+## D26 — Sprint 12 (таймеры для запусков ивентов)
+- Core v9: в leaderstats добавлен StringValue `Event`; 1-секундный цикл Core для каждого игрока сканирует `d.Extra` на таймстампы (>1e9) — активный ивент пишется как `A|Имя|осталось_сек`, иначе countdown до `Core.NextEventAt` как `N|сек`, иначе пусто.
+- Планировщики ивентов (Pro.lua frenzy 480–900с, g01 Event.lua золотой ливень 60–120с, fun-ивенты в Game.lua 240–420с) теперь выставляют `Core.NextEventAt/NextEventName` при запуске.
+- ClientUI: лейбл таймера ивента сверху (активный «⚡ Имя — Nс» / «Следующий ивент через m:ss») + таймер сессии внизу слева. Все 10 веток, QA lua_check OK, CI green, пуши fast-forward без force.

@@ -66,3 +66,6 @@
 
 ## Sprint 11 (AA polish)
 - Все 10 веток: Core v8 (ResetMe — самосброс прогресса) + UI-джус (loading overlay, crit flash при +100+, кнопка «Сбросить» с double-confirm). Внешние AA-коммиты (fun-ивенты, !save, PUBLISH-чеклисты) сохранены, смержены без force. QA lua_check OK везде. См. D25.
+
+## Sprint 12 (timers)
+- Все 10 веток: Core v9 (leaderstats.Event: активный ивент / countdown до следующего) + UI-таймеры (ивент сверху, сессия внизу). Планировщики Pro/Event/Game выставляют NextEventAt. QA OK, CI green. См. D26.
