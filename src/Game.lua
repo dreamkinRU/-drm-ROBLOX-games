@@ -1,0 +1,121 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Core = require(RS:WaitForChild("Core"))
+Core.StoreName = "g05-tower-defense"
+Core.SetActionLabel("ЗАЩИЩАЙ БАЗУ!")
+Core.SetShop("1|Башня — 50;2|Пушка — 300;3|Лазер — 2000")
+Core.PassId = 0
+local COST = {[1] = 50, [2] = 300, [3] = 2000}
+local towers = {}
+local path = {}
+for _, w in workspace:WaitForChild("Path"):GetChildren() do table.insert(path, w) end
+table.sort(path, function(a, b) return tonumber(a.Name) < tonumber(b.Name) end)
+function Core.OnBuy(p, id)
+	local d = Core.Data[p.UserId]
+	if not COST[id] or d.Coins < COST[id] then return false end
+	d.Coins -= COST[id]
+	local t = Instance.new("Part", workspace)
+	t.Name = "Tower"
+	t.Size = Vector3.new(2, 6, 2)
+	t.Anchored = true
+	t.Color = Color3.fromRGB(80, 120, 255)
+	t.Position = Vector3.new(math.random(-25, 25), 3, math.random(-25, 25))
+	table.insert(towers, {part = t, dmg = id * 3, range = 15 + id * 10})
+	return true
+end
+local wave = 0
+task.spawn(function()
+	while true do
+		task.wait(6)
+		wave += 1
+		for i = 1, wave * 2 do
+			task.spawn(function()
+				local e = Instance.new("Part", workspace)
+				e.Name = "Enemy"
+				e.Size = Vector3.new(2, 2, 2)
+				e.Anchored = true
+				e.Color = Color3.fromRGB(220, 50, 50)
+				e.Position = path[1].Position + Vector3.new(0, 1, 0)
+				local hp = (wave % 5 == 0) and wave * 150 or wave * 15
+				local wi = 1
+				while hp > 0 and e.Parent do
+					if wi < #path then
+						local target = path[wi + 1].Position
+						e.Position += (target - e.Position).Unit * 2.5
+						if (e.Position - target).Magnitude < 3 then wi += 1 end
+					else
+						e:Destroy()
+						for _, pl in Players:GetPlayers() do
+							local dd = Core.Data[pl.UserId]
+							if dd then
+								dd.Extra = dd.Extra or {}
+								dd.Extra.Lives = (dd.Extra.Lives or 20) - 1
+								Core.Notify(pl, "Враг прорвался! Жизней осталось: " .. dd.Extra.Lives)
+								if dd.Extra.Lives <= 0 then
+									dd.Extra.Lives = 20
+									dd.Coins = 0
+									Core.Notify(pl, "База пала! Монеты обнулены, 20 жизней восстановлено")
+								end
+								Core.Sync(pl)
+							end
+						end
+					end
+					for _, t in towers do
+						if (e.Position - t.part.Position).Magnitude < t.range then hp -= t.dmg end
+					end
+					task.wait(0.2)
+				end
+				if e.Parent then e:Destroy() end
+				if hp <= 0 then
+					for _, p in Players:GetPlayers() do
+						local d = Core.Data[p.UserId]
+						d.Coins += (wave % 5 == 0) and wave * 50 or 10 + wave
+						Core.Sync(p)
+					end
+				end
+			end)
+		end
+	end
+end)
+
+local PROD_COINS = 0
+local PROD_PACK = 0
+Core.SetRobuxItems(PROD_COINS .. "|+1 000 монет — 99 R$;" .. PROD_PACK .. "|Стартовый пак +10 000 — 299 R$")
+Core.Products[PROD_COINS] = function(d) d.Coins += 1000 * (d.Extra.X2 and 2 or 1) end
+Core.Products[PROD_PACK] = function(d) d.Coins += 10000 * (d.Extra.X2 and 2 or 1) end
+
+-- AA fun: случайный ивент "МЕТЕОРНЫЙ ДОЖДЬ" (эксперимент; журнал: docs/IDEAS.md; монетизация: Game Pass/Dev Product, без лутбоксов)
+task.spawn(function()
+	while true do
+		local delay = math.random(240, 420)
+		Core.NextEventAt = os.time() + delay
+		Core.NextEventName = "МЕТЕОРНЫЙ ДОЖДЬ"
+		task.wait(delay)
+		local dur = 20
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d then
+				d.Extra = d.Extra or {}
+				d.Extra.MeteorShower = os.time() + dur
+			end
+			Core.Notify(p, "МЕТЕОРНЫЙ ДОЖДЬ! +400 монет каждые 5 сек!")
+		end
+		task.wait(dur)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and d.Extra then d.Extra.MeteorShower = nil end
+		end
+	end
+end)
+task.spawn(function()
+	while true do
+		task.wait(5)
+		for _, p in game.Players:GetPlayers() do
+			local d = Core.Data[p.UserId]
+			if d and (d.Extra.MeteorShower or 0) > os.time() then
+				d.Coins += 400 * (d.Extra.X2 and 2 or 1)
+				Core.Sync(p)
+			end
+		end
+	end
+end)
