@@ -29,8 +29,15 @@ if not defined SH (
 
 where gh >nul 2>&1 || echo Внимание: gh не найден в PATH - панель соберется, но данные PR/CI будут пустыми.
 
-echo Генерация панели: %SH% tools/studio.sh studio.html ...
-"%SH%" tools/studio.sh studio.html
+if /i "%~1"=="watch" (
+  set "W=%~2"
+  if not defined W set "W=60"
+  echo Панель в watch-режиме: перегенерация каждые %W% сек, открыть: studio.html
+  "%SH%" tools/studio.sh --watch %W% studio.html
+) else (
+  echo Генерация панели: %SH% tools/studio.sh studio.html ...
+  "%SH%" tools/studio.sh studio.html
+)
 if errorlevel 1 (
   echo Ошибка генерации панели - смотри вывод выше.
   exit /b 1

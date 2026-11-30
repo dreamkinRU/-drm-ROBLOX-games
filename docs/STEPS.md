@@ -59,6 +59,19 @@ git push origin vibe/g01-star-forge-adb8c0
 ## 5. Обновление
 - `tools\update.bat` — обновляет **только** `-drm-ROBLOX-games`: `git fetch` + `git pull --ff-only` текущей ветки. Push — никогда автоматически. Соседние папки не трогает.
 
+
+## 7. Автоматизация (все команды — из корня репо на ветке `vibe/studio-panel-2fbc9b`, Git Bash)
+- `sh tools/qa-all.sh` — QA всех 10 игровых веток сразу (lua block-balance + secret-scan), таблица статусов, без пуша.
+- `sh tools/publish-check.sh vibe/gXX-...-adb8c0` — pre-publish gate: GO/NO-GO (секреты, lua QA, CI ветки, ID=0 warning, PUBLISH.md). Без аргумента — текущая ветка.
+- `sh tools/prs.sh` — таблица открытых PR #1–#10 с CI головы; `sh tools/prs.sh --ready-green` — у зелёных mergeable draft-PR снимает draft (`gh pr ready`), merge — вручную после review.
+- `sh tools/studio.sh --watch 60` — панель перегенерируется каждые 60 сек; на Windows: `tools\start.bat watch 60`.
+- `tools\schedule-update.bat` — планировщик Windows: `update.bat` (pull-only) ежедневно в 09:00; `tools\schedule-update.bat remove` — удалить; `tools\schedule-update.bat 08:30` — другое время.
+- Open Cloud (легально, ключ только в env, никогда в репо):
+  - `set ROBLOX_CLOUD_KEY=<твой ключ Open Cloud>` (в env машины, не в репо)
+  - `set ROBLOX_UNIVERSE_MAP=g01=<universeId>;g02=<universeId>;...` (ID — после публикации: Creator Dashboard → Game Settings)
+  - `sh tools/opencloud.sh frenzy g01 60` — ServerFrenzy x10 на 60 сек на ВСЕХ серверах игры g01 (topic `drm/events`, подписка в конце `src/Game.lua` каждой игры)
+  - `sh tools/opencloud.sh lb g01 10` — топ-10 лидерборда `LB_g01`; при наличии ключа топ-1 попадает в карточку игры в панели.
+
 ## 6. Правила и запреты (обязательно)
 - Секреты (`.ROBLOSECURITY`, API-ключи, пароли) — только в env / OS secret store, **никогда в репо** (CI сканирует `*.lua/*.py/*.yml`).
 - Никакой cookie-автоматизации Roblox (логин/публикация через cookie) — бан аккаунта и потеря DevEx. Publish, настройка dashboard, DevEx — только руками владельца.

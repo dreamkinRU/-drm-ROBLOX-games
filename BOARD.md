@@ -68,4 +68,5 @@
 ## Studio panel (ветка `vibe/studio-panel-2fbc9b`)
 - Готово и запушено: tools/studio.sh (панель по играм g01–g10: ветка/PR/CI/синк, светлая/тёмная тема), tools/update.bat (pull-only обновление этого репо), tools/start.bat (Windows-запуск), docs/STUDIO.md. Документация приведена к продукту (README, STUDIO.md, PM_PLAYBOOK, D22): панель — игровая, не репозиторная.
 - Следующий шаг: draft PR ветки в main, review, merge.
+- Автоматизация (tools): qa-all.sh (QA всех веток), publish-check.sh (GO/NO-GO), prs.sh (PR-конвейер), opencloud.sh (frenzy/lb через Open Cloud, ключ в env), studio.sh --watch, schedule-update.bat (ежедневный pull-only).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.

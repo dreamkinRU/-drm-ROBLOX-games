@@ -2,8 +2,16 @@
 # studio.sh — панель управления играми (SaaS-стиль, светлая/тёмная тема).
 # Генерирует один самодостаточный HTML-файл: карточки игр g01–g10 (ветка, PR, CI, синк),
 # KPI, чек-лист ручных шагов + пошаговые инструкции (подробнее — docs/STEPS.md). Данные: gh (ветки/PR/CI) + локальный git в DRM_ROOT.
-# Использование: sh tools/studio.sh [out.html]   (по умолчанию studio.html в текущей папке)
-OUT=${1:-studio.html}
+# Использование: sh tools/studio.sh [--watch N] [out.html]
+#   --watch N — перегенерировать панель каждые N секунд (по умолчанию 60); по умолчанию studio.html в текущей папке
+WATCH=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --watch) WATCH=${2:-60}; shift 2 ;;
+    *) OUT=$1; shift ;;
+  esac
+done
+OUT=${OUT:-studio.html}
 REPO="dreamkinRU/-drm-ROBLOX-games"
 ROOT=$(printf '%s' "${DRM_ROOT:-G:\\Mega\\git}" | tr '\\' '/')
 
@@ -54,6 +62,16 @@ while IFS='|' read -r slug name genre; do
   pr=$(pr_of "$slug"); [ -n "$pr" ] || pr="—"
   [ "$pr" != "—" ] && n_pr=$((n_pr + 1))
   sy=$(sync_of "$slug")
+  hint="готово к чек-листу публикации"
+  if [ "$ci" = "failure" ]; then hint="CI красный — чини перед пушем"
+  else
+    ids0=$(gh api "repos/$REPO/contents/src/Game.lua?ref=$br" -q '.content' 2>/dev/null | base64 -d 2>/dev/null | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
+    if [ "${ids0:-0}" -gt 0 ]; then hint="ID монетизации = 0 → заведи в Creator Dashboard"
+    elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then hint="PR #$pr green → review/merge"
+    fi
+  fi
+  lb=""
+  if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then lb=$(sh tools/opencloud.sh lb "$slug" 3 2>/dev/null | head -1 | awk '{print "топ: "$3" ("$2")"}'); fi
   [ "$inrepo" = "да" ] && n_games=$((n_games + 1))
   cicolor="#9ca3af"; [ "$ci" = "success" ] && cicolor="#16a34a"; [ "$ci" = "failure" ] && cicolor="#dc2626"
   ROWS="$ROWS
@@ -61,7 +79,8 @@ while IFS='|' read -r slug name genre; do
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo</div>
       <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span></div>
-      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —</div>
+      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}</div>
+      <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a></div>
     </div>"
 done <<EOF
@@ -168,6 +187,18 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
       <li>Push только в -drm-ROBLOX-games; ветка PR #11 (vibe/multi-project-sync-2fbc9b) заморожена — не пушить</li>
     </ul>
   </details>
+  <details>
+    <summary>6. Автоматизация (tools)</summary>
+    <ul>
+      <li><code>sh tools/qa-all.sh</code> — QA всех 10 веток игр (lua + secret-scan) одной командой</li>
+      <li><code>sh tools/publish-check.sh</code> — на ветке игры: GO/NO-GO перед публикацией</li>
+      <li><code>sh tools/prs.sh [--ready-green]</code> — таблица PR #1–#10 + CI; --ready-green снимает draft у зелёных mergeable</li>
+      <li><code>sh tools/opencloud.sh frenzy g01 60</code> — ServerFrenzy через Open Cloud MessagingService (ключ в env ROBLOX_CLOUD_KEY, universe в ROBLOX_UNIVERSE_MAP, не в репо)</li>
+      <li><code>sh tools/opencloud.sh lb g01</code> — топ лидерборда LB_g01 (при наличии ключа попадает в карточку)</li>
+      <li><code>start.bat watch 60</code> — панель сама перегенерируется каждые 60 сек</li>
+      <li><code>tools\schedule-update.bat</code> — планировщик Windows: update.bat ежедневно в 09:00 (pull-only); <code>schedule-update.bat remove</code> — удалить</li>
+    </ul>
+  </details>
 </section>
 <footer>Сгенерировано: sh tools/studio.sh · $(date '+%Y-%m-%d %H:%M') · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT</footer>
 <script>
@@ -180,3 +211,7 @@ try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
 </html>
 HTML
 echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok"
+if [ "$WATCH" -gt 0 ]; then
+  echo "watch: перегенерация каждые ${WATCH}s (Ctrl+C — стоп)"
+  while :; do sleep "$WATCH"; sh "$0" "$OUT"; done
+fi
