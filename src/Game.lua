@@ -13,7 +13,7 @@ table.sort(path, function(a, b) return tonumber(a.Name) < tonumber(b.Name) end)
 function Core.OnBuy(p, id)
 	local d = Core.Data[p.UserId]
 	if not COST[id] or d.Coins < COST[id] then return false end
-	d.Coins -= COST[id]
+	d.Coins -= _G.drmPrice(COST[id])
 	local t = Instance.new("Part", workspace)
 	t.Name = "Tower"
 	t.Size = Vector3.new(2, 6, 2)
@@ -122,6 +122,7 @@ end)
 
 -- Cloud events: Open Cloud MessagingService, topic "drm/events" (ключ владельца в env ROBLOX_CLOUD_KEY, см. tools/opencloud.sh, ветка vibe/studio-panel-2fbc9b)
 _G.DRMCFG = _G.DRMCFG or {}
+_G.drmPrice = function(c) return math.floor(c * ((_G.DRMCFG and _G.DRMCFG.shopMult) or 1)) end
 pcall(function()
 	local MS = game:GetService("MessagingService")
 	local HS = game:GetService("HttpService")
