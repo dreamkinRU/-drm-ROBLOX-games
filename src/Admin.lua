@@ -24,6 +24,9 @@ Players.PlayerAdded:Connect(function(p)
 			Core.Data[p.UserId] = Core.Defaults()
 			Core.Sync(p)
 			Core.Notify(p, "Админ-команда: прогресс сброшен")
+		elseif cmd == "save" then
+			for _, pl in Players:GetPlayers() do Core.Save(pl) end
+			Core.Notify(p, "Админ-команда: все данные сохранены")
 		elseif cmd == "event" then
 			for _, pl in Players:GetPlayers() do
 				local dd = Core.Data[pl.UserId]
