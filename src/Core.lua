@@ -152,4 +152,10 @@ task.spawn(function()
 	end
 end)
 
+local resetMe = Instance.new("RemoteEvent", ev); resetMe.Name = "ResetMe"
+resetMe.OnServerEvent:Connect(function(p)
+	Core.Data[p.UserId] = Core.Defaults()
+	Core.Sync(p)
+	Core.Notify(p, "Прогресс сброшен")
+end)
 return Core
