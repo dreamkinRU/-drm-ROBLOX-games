@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
 setlocal
-REM start.bat — запуск панели управления играми: генерирует studio.html и открывает в браузере.
-REM Нужна ветка с tools\studio.sh (vibe/studio-panel-2fbc9b); если sh нет — сначала tools\update.bat.
+REM start.bat - запуск панели управления играми: генерирует studio.html и открывает в браузере.
+REM Ветка с tools\studio.sh: vibe/studio-panel-2fbc9b. Если файла нет - сначала tools\update.bat.
 cd /d "%~dp0.."
 
 if not exist "tools\studio.sh" (
@@ -11,17 +11,36 @@ if not exist "tools\studio.sh" (
 )
 if "%DRM_ROOT%"=="" set "DRM_ROOT=G:\Mega\git"
 
-echo Генерация панели (sh tools/studio.sh studio.html)...
-sh tools/studio.sh studio.html
-if errorlevel 1 (
-  echo sh (Git Bash) не найден в PATH — запусти из Git Bash: sh tools/studio.sh studio.html
+REM --- ищем sh.exe: сначала PATH, потом стандартные пути Git for Windows ---
+set "SH="
+where sh >nul 2>&1 && set "SH=sh"
+if not defined SH if exist "%ProgramFiles%\Git\bin\sh.exe" set "SH=%ProgramFiles%\Git\bin\sh.exe"
+if not defined SH if exist "%ProgramFiles(x86)%\Git\bin\sh.exe" set "SH=%ProgramFiles(x86)%\Git\bin\sh.exe"
+if not defined SH if exist "%LOCALAPPDATA%\Programs\Git\bin\sh.exe" set "SH=%LOCALAPPDATA%\Programs\Git\bin\sh.exe"
+if not defined SH if exist "%ProgramFiles%\Git\usr\bin\sh.exe" set "SH=%ProgramFiles%\Git\usr\bin\sh.exe"
+if not defined SH for /f "delims=" %%g in ('where git 2^>nul') do if not defined SH if exist "%%~dpg..\bin\sh.exe" set "SH=%%~dpg..\bin\sh.exe"
+
+if not defined SH (
+  echo Не найден sh.exe из Git for Windows.
+  echo Установи Git for Windows с git-scm.com или добавь в PATH папку Git\bin.
+  echo Вручную из Git Bash: sh tools/studio.sh studio.html
   exit /b 1
 )
+
+where gh >nul 2>&1 || echo Внимание: gh не найден в PATH - панель соберется, но данные PR/CI будут пустыми.
+
+echo Генерация панели: %SH% tools/studio.sh studio.html ...
+"%SH%" tools/studio.sh studio.html
+if errorlevel 1 (
+  echo Ошибка генерации панели - смотри вывод выше.
+  exit /b 1
+)
+
 if exist studio.html (
   echo Открываю studio.html в браузере...
   start "" studio.html
 ) else (
-  echo studio.html не создался — смотри вывод выше
+  echo studio.html не создался - смотри вывод выше.
   exit /b 1
 )
 endlocal
