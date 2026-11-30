@@ -129,3 +129,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - `publish-status.sh --fast`: колонка COMMIT (дата head-коммита ветки).
 - `tools\schedule-update.bat status [HH:MM]` → `tools\status-log.bat` → ежедневный снимок `sh tools/status.sh` в `logs\status.log`.
 - `nightly.yml`: GO/NO-GO (`publish-status.sh --fast`) дописывается в `qa-report.txt` (артефакт panel-status + gh-pages).
+
+## D32 — Волна 13 (per-game publish / unpublish)
+- `opencloud.sh publish <slug>` — per-game апдейт place (было); добавлен `unpublish <slug>`: находит Published-версию плейса и PATCH → `versionType: Saved` (игра уходит в приват). Ключ со scope place publish, place id из `ROBLOX_PLACE_MAP`, файл `place-<slug>.rbxl` в корне ветки для publish.
+- Windows: `tools\publish.bat <slug> [unpublish]`; расписание: `schedule-update.bat publish g01 [HH:MM]` → ежедневный publish.bat.
+- Первая публикация — всегда ручная в Studio (ToS); unpublish — легален через Open Cloud. Подсказки добавлены на `game-<slug>.html`.

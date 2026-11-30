@@ -11,9 +11,10 @@
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh config <slug> '{"frenzyMult":10,"shopMult":1.2}' — конфиг в рантайм (type=config)
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh publish <slug>             — публикация апдейта place: нужен place-<slug>.rbxl в корне ветки игры + ROBLOX_PLACE_MAP + у ключа скоуп на place publish
 #   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh ver <slug>                 — последние версии плейса (name/versionType) из ROBLOX_PLACE_MAP
+#   ROBLOX_CLOUD_KEY=... sh tools/opencloud.sh publish <slug>             — per-game апдейт (уже есть); unpublish <slug> — снять игру с публикации (Published-версия → Saved)
 KEY=${ROBLOX_CLOUD_KEY:-}
 cmd=$1; slug=$2
-case "$cmd" in frenzy|lb|stats|backup|notice|config|publish|ver) ;; *) echo "использование: opencloud.sh frenzy|notice|config|lb|stats|backup|publish|ver <slug> [...]" >&2; exit 2;; esac
+case "$cmd" in frenzy|lb|stats|backup|notice|config|publish|unpublish|ver) ;; *) echo "использование: opencloud.sh frenzy|notice|config|lb|stats|backup|publish|unpublish|ver <slug> [...]" >&2; exit 2;; esac
 if [ -z "$KEY" ]; then echo "нет ROBLOX_CLOUD_KEY в env — положи ключ туда (не в репо)" >&2; exit 0; fi
 command -v curl >/dev/null 2>&1 || { echo "нет curl" >&2; exit 0; }
 uid=$(printf '%s' "${ROBLOX_UNIVERSE_MAP:-}" | tr ';' '\n' | grep "^$slug=" | cut -d= -f2)
@@ -74,6 +75,18 @@ else: print("meta:", v)' 2>/dev/null
 try: d=json.load(sys.stdin)
 except Exception: exit(0)
 for v in d.get("placeVersions",[]): print(v.get("name","?"), v.get("versionType","?"), v.get("createTime",""))' 2>/dev/null
+    ;;
+  unpublish)
+    pid=$(printf '%s' "${ROBLOX_PLACE_MAP:-}" | tr ';' '\n' | grep "^$slug=" | cut -d= -f2)
+    if [ -z "$pid" ]; then echo "no place id for slug in ROBLOX_PLACE_MAP (setenv-universe.bat)" >&2; exit 0; fi
+    v=$(curl -s "https://apis.roblox.com/cloud/v2/universes/$uid/places/$pid/versions?max_page_size=100" -H "x-api-key: $KEY" | python3 -c 'import sys,json
+try: d=json.load(sys.stdin)
+except Exception: exit(0)
+for x in d.get("placeVersions",[]):
+    if x.get("versionType")=="Published": print(x.get("name","")); break' 2>/dev/null)
+    if [ -z "$v" ]; then echo "$slug: нет Published-версии — уже снято с публикации или не публиковалось" >&2; exit 0; fi
+    curl -s -X PATCH "https://apis.roblox.com/cloud/v2/$v" -H "x-api-key: $KEY" -H "Content-Type: application/json" -d '{"versionType":"Saved"}' >/dev/null
+    echo "снято с публикации: $slug ($v → Saved; страница игры станет приватной)"
     ;;
   lb)
     n=${3:-10}

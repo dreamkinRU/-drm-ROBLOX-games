@@ -7,7 +7,8 @@
 ## Панель управления играми (Studio Panel)
 - `sh tools/studio.sh [out.html]` — генерирует `studio.html`: KPI (игры, PR, зелёные CI), карточки g01–g10 (ветка, PR №, статус CI, локальный синк, бейдж публикации GO/NO-GO, ссылки на ветку и `docs/PUBLISH.md`), чек-лист ручных шагов владельца (ID монетизации, Play Solo, Publish, реклама, DevEx). Тема светлая/тёмная — кнопкой в шапке, запоминается в localStorage.
 - `tools\start.bat` — генерация + открытие панели на Windows. Сам находит `sh.exe` из Git for Windows (PATH или стандартные пути установки); нужен установленный Git for Windows.
-- `tools\update.bat` — обновление **только этого репо**: `git fetch` + `pull --ff-only` текущей ветки, без push. Соседние папки не трогает.
+- `tools\update.bat` — обновление **только этого репо**: `git fetch` + `pull --ff-only` текущей ветки, без push.
+- Per-game публикация апдейтов / снятие с публикации (Open Cloud): `tools\publish.bat g01 [unpublish]` или `sh tools/opencloud.sh publish|unpublish g01`; первая публикация — вручную в Studio (`docs/PUBLISH.md` на ветке игры). Соседние папки не трогает.
 - Данные панели: ветки/PR/CI — через `gh` по этому репо; локальный статус синка — git в `DRM_ROOT`. Метрики D1/D7/конверсия — прочерки до ручного подключения в Creator Hub.
 - Внутри панели — пошаговые инструкции (спойлеры) по всем шагам; чек-лист публикации каждой игры: `docs/PUBLISH.md` на ветке игры.
 - Пошаговый гайд по всем шагам (Windows): [docs/STEPS.md](docs/STEPS.md).

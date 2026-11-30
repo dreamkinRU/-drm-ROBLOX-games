@@ -363,7 +363,9 @@ li{font-size:13px;margin:3px 0}
 <li>Play Solo: без ошибок, pcall вокруг покупок, save/load</li>
 <li>Publish to Roblox: Playable, 0 R$, uncopylocked; Icon + 3 превью</li>
 <li>Реклама 100–500 R$; метрики D1≥30–40%, D7≥20%, конверсия 2–5%</li>
-<li>DevEx при 30 000+ Earned Robux (18+, W-9/W-8)</li></ul>
+<li>DevEx при 30 000+ Earned Robux (18+, W-9/W-8)</li>
+<li>Апдейт после первой публикации, per-game: <code>sh tools/opencloud.sh publish $gslug</code> или <code>tools\\publish.bat $gslug</code> — нужен place-$gslug.rbxl в корне ветки; расписание: <code>schedule-update.bat publish $gslug 04:30</code></li>
+<li>Снять игру с публикации: <code>sh tools/opencloud.sh unpublish $gslug</code> / <code>tools\\publish.bat $gslug unpublish</code> — Published-версия → Saved, страница станет приватной</li></ul>
 <p><a class="btn" href="https://github.com/$REPO/blob/$gbr/docs/PUBLISH.md">PUBLISH.md на GitHub</a> <a class="btn" href="$MAINPAGE">← все игры</a></p></div>
 </main>
 <script>

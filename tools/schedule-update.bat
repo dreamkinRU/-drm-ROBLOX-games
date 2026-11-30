@@ -5,7 +5,8 @@ REM schedule-update.bat — регистрирует задание планир
 REM Использование: schedule-update.bat          — создать/обновить задание (ежедневно 09:00)
 REM                 schedule-update.bat remove   — удалить задание
 REM                 schedule-update.bat HH:MM    — создать/обновить с другим временем, напр. 08:30
-REM                 schedule-update.bat status [HH:MM] — ежедневный снимок статуса (PR + GO/NO-GO) в logs\status.log
+REM                 schedule-update.bat status [HH:MM]
+REM                 schedule-update.bat publish g01 [HH:MM] — ежедневная per-game публикация апдейта игры g01 через Open Cloud — ежедневный снимок статуса (PR + GO/NO-GO) в logs\status.log
 if /i "%~1"=="panel" (
   set "TASK=drmAIcu-panel"
   set "N=%~2"
@@ -54,6 +55,20 @@ if /i "%~1"=="status" (
   if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\"" /SC DAILY /ST %HHMM% /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\"" /ST %HHMM% /F >nul)
   if errorlevel 1 (echo ОШИБКА schtasks — от администратора & exit /b 1)
   echo Готово: %TASK% — ежедневно в %HHMM% → status-log.bat → logs\status.log.
+  exit /b 0
+)
+if /i "%~1"=="publish" (
+  set "SLUG=%~2"
+  set "HHMM=%~3"
+  if not defined HHMM set "HHMM=04:30"
+  if not defined SLUG (echo Использование: schedule-update.bat publish g01 [HH:MM] & exit /b 2)
+  set "TASK=drmAIcu-publish-%SLUG%"
+  set "BAT=%~dp0publish.bat"
+  schtasks /Query /TN "%TASK%" >nul 2>&1
+  if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\" %SLUG%" /SC DAILY /ST %HHMM% /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\" %SLUG%" /ST %HHMM% /F >nul)
+  if errorlevel 1 (echo ОШИБКА schtasks — от администратора & exit /b 1)
+  echo Готово: %TASK% — ежедневно в %HHMM% → publish.bat %SLUG%.
+  echo Нужны в env: ROBLOX_CLOUD_KEY, ROBLOX_UNIVERSE_MAP, ROBLOX_PLACE_MAP и файл place-%SLUG%.rbxl в корне ветки игры.
   exit /b 0
 )
 set "TASK=drmAIcu-update"
