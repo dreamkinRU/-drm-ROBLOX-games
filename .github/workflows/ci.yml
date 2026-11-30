@@ -8,7 +8,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: secret scan (fail on any credential-like pattern)
         run: |
           pat1='ghp_[A-Za-z0-9]'; pat1="${pat1}{20,}"
