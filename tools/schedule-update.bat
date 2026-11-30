@@ -5,6 +5,7 @@ REM schedule-update.bat — регистрирует задание планир
 REM Использование: schedule-update.bat          — создать/обновить задание (ежедневно 09:00)
 REM                 schedule-update.bat remove   — удалить задание
 REM                 schedule-update.bat HH:MM    — создать/обновить с другим временем, напр. 08:30
+REM                 schedule-update.bat status [HH:MM] — ежедневный снимок статуса (PR + GO/NO-GO) в logs\status.log
 if /i "%~1"=="panel" (
   set "TASK=drmAIcu-panel"
   set "N=%~2"
@@ -42,6 +43,17 @@ if /i "%~1"=="backup" (
   if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\"" /SC DAILY /ST %HHMM% /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\"" /ST %HHMM% /F >nul)
   if errorlevel 1 (echo ОШИБКА schtasks — от администратора & exit /b 1)
   echo Готово: %TASK% — ежедневно в %HHMM% → backup-all.bat (Open Cloud, ключ в env).
+  exit /b 0
+)
+if /i "%~1"=="status" (
+  set "HHMM=%~2"
+  if not defined HHMM set "HHMM=09:30"
+  set "TASK=drmAIcu-status"
+  set "BAT=%~dp0status-log.bat"
+  schtasks /Query /TN "%TASK%" >nul 2>&1
+  if errorlevel 1 (schtasks /Create /TN "%TASK%" /TR "\"%BAT%\"" /SC DAILY /ST %HHMM% /F >nul) else (schtasks /Change /TN "%TASK%" /TR "\"%BAT%\"" /ST %HHMM% /F >nul)
+  if errorlevel 1 (echo ОШИБКА schtasks — от администратора & exit /b 1)
+  echo Готово: %TASK% — ежедневно в %HHMM% → status-log.bat → logs\status.log.
   exit /b 0
 )
 set "TASK=drmAIcu-update"

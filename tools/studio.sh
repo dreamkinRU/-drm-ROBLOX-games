@@ -38,6 +38,7 @@ prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --j
 runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion, .html_url] | @tsv' 2>/dev/null)
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
+date_of() { gh api "repos/$REPO/branches/vibe/$1-adb8c0" --jq '.commit.commit.committer.date // ""' 2>/dev/null | cut -c1-10; }
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 sync_of() {
   [ -d "$ROOT" ] || { echo "нет папки"; return; }
@@ -90,6 +91,12 @@ while IFS='|' read -r slug name genre; do
   elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
   else pub="GO"; pubc="#16a34a"; fi
   [ "$pub" = "GO" ] && n_go=$((n_go + 1))
+  ld=$(date_of "$slug"); [ -n "$ld" ] || ld="—"
+  if [ "$ci" = "failure" ]; then hp="CI красный"; hpc="#dc2626"
+  elif [ "$pub" = "NO-GO" ]; then hp="публикация NO-GO"; hpc="#dc2626"
+  elif [ "$pr" = "—" ]; then hp="нет PR"; hpc="#d97706"
+  elif [ "$ci" = "success" ] && [ "$pub" = "GO" ]; then hp="ок"; hpc="#16a34a"
+  else hp="—"; hpc="#9ca3af"; fi
   lb=""; st=""
   if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
     lb=$(sh tools/opencloud.sh lb "$slug" 3 2>/dev/null | head -1 | awk '{print "топ: "$3" ("$2")"}')
@@ -100,8 +107,8 @@ while IFS='|' read -r slug name genre; do
   ROWS="$ROWS
     <div class=\"card\">
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
-      <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo</div>
-      <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
+      <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo · коммит: $ld</div>
+      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st}</div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div>

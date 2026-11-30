@@ -78,6 +78,7 @@
 - Волна 9: tools/publish-status.sh [--fast] (сводка GO/NO-GO по всем веткам) + бейдж «публикация GO/NO-GO» в карточках панели и на game-<slug>.html; docs/MONETIZATION.md (журнал экспериментов, только Game Pass/Dev Products/Premium Payouts); opencloud.sh backup — ротация (последние DRM_BACKUP_KEEP=30 файлов на игру).
 - Волна 10: tools/status.sh + tools\status.bat — статус одним кликом (PR-таблица + GO/NO-GO по всем играм); KPI «публикация GO» в панели; all.bat — 6 шагов (добавлен publish-status --fast); nightly валидирует синтаксис всех tools/*.sh.
 - Волна 11: live-ops на game-<slug>.html — блок «A/B покупки» (ab_buys_* из meta с процентами) и версия плейса в шапке; opencloud.sh ver <slug> (последние версии place); report.sh (еженедельный issue) дополняется таблицей GO/NO-GO.
+- Волна 12: карточки панели — единый чип «статус» (ок / CI красный / NO-GO / нет PR) + дата последнего коммита; publish-status --fast — колонка COMMIT; schedule-update.bat status [HH:MM] → status-log.bat → logs\status.log; nightly дописывает GO/NO-GO в qa-report.txt (артефакт + gh-pages).
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.

@@ -22,6 +22,12 @@ jobs:
         run: |
           for f in tools/*.sh; do sh -n "$f" || { echo "FAIL $f"; exit 1; }; done
           echo "shell ok"
+      - name: GO/NO-GO в ночной отчёт
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "## GO/NO-GO (publish-status --fast)" >> qa-report.txt
+          sh tools/publish-status.sh --fast >> qa-report.txt 2>/dev/null || echo "нет gh" >> qa-report.txt
       - name: генерация статической панели
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

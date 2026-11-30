@@ -123,3 +123,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - `opencloud.sh ver <slug>`: последние версии плейса (name/versionType/createTime) через cloud v2, place id из `ROBLOX_PLACE_MAP`.
 - `game-<slug>.html` (при `ROBLOX_CLOUD_KEY`): блок «A/B покупки» — `ab_buys_*` из meta с долями в %, и версия плейса в шапке страницы. A/B-эксперименты фиксируются в `docs/MONETIZATION.md`.
 - `tools/report.sh` (еженедельный issue через weekly.yml) дополняется таблицей GO/NO-GO (`publish-status.sh --fast`).
+
+## D31 — Волна 12 (здоровье карточек + снимки статуса)
+- Панель: чип «статус» в каждой карточке (ок = CI success + публикация GO; CI красный / NO-GO / нет PR — предупреждения) + дата последнего коммита ветки (branches API).
+- `publish-status.sh --fast`: колонка COMMIT (дата head-коммита ветки).
+- `tools\schedule-update.bat status [HH:MM]` → `tools\status-log.bat` → ежедневный снимок `sh tools/status.sh` в `logs\status.log`.
+- `nightly.yml`: GO/NO-GO (`publish-status.sh --fast`) дописывается в `qa-report.txt` (артефакт panel-status + gh-pages).

@@ -11,6 +11,7 @@
 - `sh tools/studio.sh --watch 60` — watch-режим: панель перегенерируется каждые 60 сек. На Windows: `tools\start.bat watch 60`.
 - В карточках игр: подсказка «следующий шаг» (CI красный / ID монетизации = 0 / PR green → merge) и, при наличии `ROBLOX_CLOUD_KEY` + `ROBLOX_UNIVERSE_MAP` в env, топ лидерборда `LB_<slug>` из Open Cloud.
 - Остальная автоматизация: `sh tools/qa-all.sh` (QA всех веток), `sh tools/publish-check.sh <ветка>` (GO/NO-GO), `sh tools/publish-status.sh [--fast]` (GO/NO-GO по всем играм сразу), `tools\status.bat` / `sh tools/status.sh` (PR + GO/NO-GO одной командой, только чтение), `sh tools/opencloud.sh ver <slug>` (последние версии плейса), `sh tools/prs.sh [--ready-green]` (конвейер PR), `sh tools/opencloud.sh frenzy|lb <slug>` (события/лидерборд через Open Cloud), `tools\schedule-update.bat` (ежедневный update.bat в планировщике). Подробно — docs/STEPS.md §7.
+- Планировщик снимков статуса: `tools\schedule-update.bat status [HH:MM]` — ежедневно `tools\status-log.bat` дописывает PR + GO/NO-GO в `logs\status.log`.
 - `sh tools/check.sh` — быстрый статус этого репо: ветки, PR, последние CI, локальный lua QA.
 
 ## Что показывает панель
