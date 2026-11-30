@@ -1,3 +1,7 @@
+
+## 0. Быстрый импорт в Studio (Rojo)
+Установи Rojo (rojo.space) → в Studio открой `default.project.json` из корня этой ветки → Sync — скрипты встанут сами: Core → ReplicatedStorage (ModuleScript), ClientUI → StarterPlayerScripts (LocalScript), Game/Extras/Pro/Admin(/Event) → ServerScriptService (Script).
+
 # PUBLISH checklist — g10 — Сундуки удачи (казуал) (g10-lucky-chests)
 
 Ветка: `vibe/g10-lucky-chests-adb8c0` · CI: зелёный (secret-scan + lua QA + структура) · QA: `python3 tools/lua_check.py src/*.lua` = OK
