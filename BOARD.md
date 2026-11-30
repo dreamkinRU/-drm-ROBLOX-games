@@ -63,3 +63,6 @@
 
 ## D21
 - CI починен (self-match сканера на доках; теперь main-run зелёный). Добавлены tools/check.sh и docs/PM_PLAYBOOK.md. Агент мониторит CI/ветки/PR на каждом пинге.
+
+## Sprint 11 (AA polish)
+- Все 10 веток: Core v8 (ResetMe — самосброс прогресса) + UI-джус (loading overlay, crit flash при +100+, кнопка «Сбросить» с double-confirm). Внешние AA-коммиты (fun-ивенты, !save, PUBLISH-чеклисты) сохранены, смержены без force. QA lua_check OK везде. См. D25.

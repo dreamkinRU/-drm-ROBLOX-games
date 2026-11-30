@@ -89,3 +89,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D21 — CI fix + PM playbook
 - Root cause падений CI: secret-scan сам находил слово ROBLOSECURITY в docs/AUTOPUBLISH.md (док легитимно его упоминает). Фикс: скан только по коду (*.lua/*.py/*.yml). После фикса run на main = success (run 46325934625).
 - Добавлены tools/check.sh (2-минутный дашборд владельца) и docs/PM_PLAYBOOK.md. CI развёрнут на все игровые ветки.
+
+## D25 — Sprint 11 (AA polish) + интеграция внешних коммитов
+- На игровых ветках появились внешние AA-коммиты (тематический fun-ивент в каждой игре, admin !save, PUBLISH-чеклист, crit-апгрейд #5 в g01, METEOR в g01). Sprint-11 (loading screen, crit flash, self-reset через ResetMe) вмержен поверх них: rebase для g01, fast-forward + новый коммит для g02–g10. Без force-push, чужие коммиты сохранены, конфликтов не было (разные файлы).
+- Core v8: RemoteEvent ResetMe — игрок сам сбрасывает прогресс (Data=Defaults, Sync, Notify). ClientUI: оверлей «Загрузка» до готовности leaderstats+ActionLabel, flash-экран при приросте ≥100 монет, кнопка «Сбросить» с двойным подтверждением (окно 5с).
+- QA: tools/lua_check.py OK на всех 10 ветках (g01: 7 файлов, g02–g10: по 6). CI после пушей — green.
