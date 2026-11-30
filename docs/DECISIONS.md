@@ -183,3 +183,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Bug: DRM_ROOT по умолчанию был родитель (G:\Mega\git), из-за чего build в панели (git -C родителя) не совпадал с studio-v<sha>.html и локальные refs веток не находились → per-game запросы уходили в API (30 вызовов, лимит 60/ч съедался, 42с).
 - Fix: start.bat — DRM_ROOT=%CD% (сам репо); studio.sh — ROOT по умолчанию = папка репо (tools/..). update.bat — `git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'` (все ветки даже в single-branch клоне), lowSpeedTime=30.
 - studio.sh: NET_OK=1 только если список веток получен из сети (ls-remote или API); per-game фолбэки (date_of/pub_of/ids0) ходят в API только при NET_OK=1, иначе — локальный git. Без сети: 4 API-запроса максимум, карточки из локальных refs.
+
+## D42 — Волна 23 (видно, почему API пустой: HTTP-коды)
+- ghapi.sh api() в curl-режиме пишет тело во временный файл и берёт `-w '%{http_code}'`; не-200 → в stderr «api <path> → HTTP <code>» (200 — данные есть). 403 = rate limit без токена (60/ч), 000 = сеть до api.github.com не ходит.
+- Баннер панели ссылается на эти коды и на setenv-token.bat / gh.
+- Локальные данные (ветки/даты/PUBLISH.md/Game.lua) от сети не зависят — после update.bat всегда есть.

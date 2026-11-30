@@ -13,11 +13,19 @@ api() {
     root/*) url="https://api.github.com/${1#root/}" ;;
     *) url="https://api.github.com/repos/$REPO/$1" ;;
   esac
+  tmp=$(mktemp 2>/dev/null || echo /tmp/drm-api-body.$$)
   if [ -n "${DRM_GH_TOKEN:-}" ]; then
-    curl -s --connect-timeout 3 --max-time 10 -H "Authorization: Bearer $DRM_GH_TOKEN" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+    code=$(curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $DRM_GH_TOKEN" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null)
   else
-    curl -s --connect-timeout 3 --max-time 10 -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+    code=$(curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null)
   fi
+  [ -z "$code" ] && code=000
+  if [ "$code" = "200" ]; then
+    cat "$tmp"
+  else
+    echo "api $1 → HTTP $code" >&2
+  fi
+  rm -f "$tmp"
 }
 apic() {
   if [ "$GH_SRC" != "curl" ]; then api "$1"; return; fi
