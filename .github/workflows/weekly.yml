@@ -1,0 +1,27 @@
+name: weekly
+# Еженедельный отчёт (понедельник 09:00) → issue "Weekly report" со статистикой (tools/report.sh).
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: сформировать и опубликовать отчёт
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sh tools/report.sh > report.md
+          title="Weekly report — $(date +%Y-%m-%d)"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" -b "$(cat report.md)"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$(cat report.md)" --label "report"
+          fi
