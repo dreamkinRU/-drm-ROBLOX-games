@@ -2,14 +2,14 @@ local RS = game:GetService("ReplicatedStorage")
 local Core = require(RS:WaitForChild("Core"))
 Core.StoreName = "g01-star-forge"
 Core.SetActionLabel("КЛИКАТЬ!")
-Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500;4|Ребирт — 10000")
+Core.SetShop("1|x2 сила — 100;2|Авто +5/с — 500;3|x10 сила — 2500;4|Ребирт — 10000;5|Крит +15% — 5000")
 Core.PassId = 0
-local UP = {[1] = {cost = 100, mult = 2}, [2] = {cost = 500, auto = 5}, [3] = {cost = 2500, mult = 10}}
+local UP = {[1] = {cost = 100, mult = 2}, [2] = {cost = 500, auto = 5}, [3] = {cost = 2500, mult = 10}, [5] = {cost = 5000, crit = 1}}
 function Core.OnAction(p)
 	local d = Core.Data[p.UserId]
 	local rb = 1 + 0.5 * (d.Extra.Rebirths or 0)
-	if (d.Extra.Frenzy or 0) > os.time() then rb *= 10 end
-	local crit = math.random(1, 100) <= 10
+	if (d.Extra.Frenzy or 0) > os.time() or (d.Extra.ServerFrenzy or 0) > os.time() then rb *= 10 end
+	local crit = math.random(1, 100) <= 10 + (d.Extra.Crit or 0) * 15
 	if crit then rb *= 5 end
 	local gain = math.floor((d.Extra.Power or 1) * rb * (d.Extra.X2 and 2 or 1))
 	d.Coins += gain
@@ -33,6 +33,7 @@ function Core.OnBuy(p, id)
 	d.Coins -= u.cost
 	if u.mult then d.Extra.Power = (d.Extra.Power or 1) * u.mult end
 	if u.auto then d.Extra.Auto = (d.Extra.Auto or 0) + u.auto end
+	if u.crit then d.Extra.Crit = (d.Extra.Crit or 0) + u.crit end
 	return true
 end
 Core.OnProduct = function(pid, d) if pid == 0 then d.Extra.Auto = (d.Extra.Auto or 0) + 10 end end
