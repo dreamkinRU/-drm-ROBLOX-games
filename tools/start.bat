@@ -20,6 +20,12 @@ if not defined SH if exist "%LOCALAPPDATA%\Programs\Git\bin\sh.exe" set "SH=%LOC
 if not defined SH if exist "%ProgramFiles%\Git\usr\bin\sh.exe" set "SH=%ProgramFiles%\Git\usr\bin\sh.exe"
 if not defined SH for /f "delims=" %%g in ('where git 2^>nul') do if not defined SH if exist "%%~dpg..\bin\sh.exe" set "SH=%%~dpg..\bin\sh.exe"
 
+REM --- gh.exe (GitHub CLI): стандартные пути установки, добавляем в PATH ---
+if not defined GHBIN if exist "%ProgramFiles%\GitHub CLI\gh.exe" set "GHBIN=%ProgramFiles%\GitHub CLI"
+if not defined GHBIN if exist "%LOCALAPPDATA%\Programs\GitHub CLI\gh.exe" set "GHBIN=%LOCALAPPDATA%\Programs\GitHub CLI"
+if not defined GHBIN if exist "%ProgramFiles(x86)%\GitHub CLI\gh.exe" set "GHBIN=%ProgramFiles(x86)%\GitHub CLI"
+if defined GHBIN set "PATH=%PATH%;%GHBIN%"
+
 if not defined SH (
   echo Не найден sh.exe из Git for Windows.
   echo Установи Git for Windows с git-scm.com или добавь в PATH папку Git\bin.
@@ -27,7 +33,7 @@ if not defined SH (
   exit /b 1
 )
 
-where gh >nul 2>&1 || echo Внимание: gh не найден в PATH - панель соберется, но данные PR/CI будут пустыми.
+where gh >nul 2>&1 || echo ОШИБКА: GitHub CLI не найден — установи: winget install --id GitHub.cli -e   (или msi с cli.github.com), потом в новом окне: gh auth login
 
 set "VER=local"
 for /f "delims=" %%v in ('git rev-parse --short HEAD 2^>nul') do set "VER=%%v"

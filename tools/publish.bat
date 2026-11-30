@@ -11,6 +11,12 @@ set "SH="
 where sh >nul 2>&1 && set "SH=sh"
 if not defined SH if exist "%ProgramFiles%\Git\bin\sh.exe" set "SH=%ProgramFiles%\Git\bin\sh.exe"
 if not defined SH if exist "%ProgramFiles(x86)%\Git\bin\sh.exe" set "SH=%ProgramFiles(x86)%\Git\bin\sh.exe"
+
+REM --- gh.exe (GitHub CLI): стандартные пути установки, добавляем в PATH ---
+if not defined GHBIN if exist "%ProgramFiles%\GitHub CLI\gh.exe" set "GHBIN=%ProgramFiles%\GitHub CLI"
+if not defined GHBIN if exist "%LOCALAPPDATA%\Programs\GitHub CLI\gh.exe" set "GHBIN=%LOCALAPPDATA%\Programs\GitHub CLI"
+if not defined GHBIN if exist "%ProgramFiles(x86)%\GitHub CLI\gh.exe" set "GHBIN=%ProgramFiles(x86)%\GitHub CLI"
+if defined GHBIN set "PATH=%PATH%;%GHBIN%"
 if not defined SH (echo sh не найден — установи Git for Windows & exit /b 2)
 if /i "%MODE%"=="unpublish" ("%SH%" tools\opencloud.sh unpublish "%SLUG%") else ("%SH%" tools\opencloud.sh publish "%SLUG%")
 endlocal

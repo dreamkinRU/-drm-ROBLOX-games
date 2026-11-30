@@ -143,3 +143,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Причина «нули при свежем build»: данные PR/CI идут из GitHub API через gh; build — из локального git. Без авторизации в gh, gh api молча пустой.
 - studio.sh: проверка gh auth → при фейле красный баннер в шапке панели; список веток фолбэк из локального git (`for-each-ref origin/vibe/g*`); консоль печатает `gh_ok=0` и ВНИМАНИЕ при 0 игр.
 - start.bat: проверка gh auth → печатает «ОШИБКА: gh не авторизован …» до открытия панели. Лечение: авторизуй gh в Git Bash и проверь `gh auth status`.
+
+## D35 — Волна 16 (gh на Windows 10: автопоиск и установка)
+- Причина «gh не найден»: GitHub CLI не установлен / не в PATH. start.bat/status.bat/publish.bat/all.bat теперь сами ищут `gh.exe` в `%ProgramFiles%\GitHub CLI`, `%LOCALAPPDATA%\Programs\GitHub CLI`, `%ProgramFiles(x86)%\GitHub CLI` и добавляют в PATH на время запуска.
+- install.bat: если gh нет — `winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements`; запасной вариант — msi с cli.github.com. После установки: НОВОЕ окно терминала → авторизация gh → `gh auth status`.
+- start.bat при отсутствии gh печатает точную команду установки.
+- На Windows 10 без winget: App Installer из Microsoft Store, либо msi напрямую.

@@ -82,6 +82,7 @@
 - Волна 13: per-game publish/unpublish через Open Cloud — opencloud.sh unpublish <slug> (Published-версия → Saved), tools\publish.bat <slug> [unpublish], расписание schedule-update.bat publish g01 [HH:MM]; подсказки на game-<slug>.html. Первая публикация — всегда вручную в Studio.
 - Волна 14: версионность панели — build = short git sha + время сборки в шапке/подвале studio.html и в шапке game-<slug>.html; start.bat открывает с cache-bust studio.html?v=<sha>.<rand>, чтобы браузер не показывал старую версию.
 - Волна 15: диагностика нулей — если gh не в PATH/не авторизован, панель показывает красный баннер (вместо молчаливых нулей), список игр фолбでき из локального git (vibe/g*), start.bat печатает ОШИБКА gh auth, консоль studio.sh пишет gh_ok=0 и предупреждение при 0 игр.
+- Волна 16: gh на Windows 10 — start/status/publish/all.bat сами находят gh.exe в стандартных путях GitHub CLI и добавляют в PATH; install.bat ставит GitHub CLI через winget (запасной — msi с cli.github.com); start.bat печатает точную команду установки при отсутствии gh.
 - PR #12 (draft): эта ветка панели → main; после merge включаются auto-ready/nightly/ci-alert.
 - Live-ops: opencloud notice/config/frenzy + расписание frenzy; per-game страницы game-<slug>.html (LB/meta/ROI); игры пишут meta (ab_buys, day_code, flags).
 - Заморожено: PR #11 (`vibe/multi-project-sync-2fbc9b`) — эксперимент multi-repo sync, не пушим.

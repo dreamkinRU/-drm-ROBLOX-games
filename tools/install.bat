@@ -14,6 +14,15 @@ if not exist "%ROOT%\%REPO%\.git" (
   if errorlevel 1 (echo clone FAIL — проверь git, сеть и gh auth login & exit /b 1)
 )
 cd /d "%ROOT%\%REPO%"
+REM --- GitHub CLI (gh): ставим через winget, если нет ---
+where gh >nul 2>&1 || (
+  echo GitHub CLI не найден — пробую winget install GitHub.cli ...
+  winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements
+  if errorlevel 1 echo winget не сработал — скачай и установи msi вручную с cli.github.com
+)
+where gh >nul 2>&1 || if exist "%ProgramFiles%\GitHub CLI\gh.exe" set "PATH=%PATH%;%ProgramFiles%\GitHub CLI"
+gh auth status >nul 2>&1 || echo ВНИМАНИЕ: в НОВОМ окне терминала выполни авторизацию gh вручную и проверь gh auth status
+
 git checkout main
 git pull --ff-only origin main
 call tools\schedule-update.bat
