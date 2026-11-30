@@ -64,7 +64,7 @@ sync_of() {
   else echo "ветки нет на remote"; fi
 }
 
-n_games=0; n_pr=0; n_ci_ok=0
+n_games=0; n_pr=0; n_ci_ok=0; n_go=0
 ROWS=""
 while IFS='|' read -r slug name genre; do
   [ -n "$slug" ] || continue
@@ -89,6 +89,7 @@ while IFS='|' read -r slug name genre; do
   if [ "$ci" = "—" ]; then pub="—"; pubc="#9ca3af"
   elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
   else pub="GO"; pubc="#16a34a"; fi
+  [ "$pub" = "GO" ] && n_go=$((n_go + 1))
   lb=""; st=""
   if [ -n "$ROBLOX_CLOUD_KEY" ] && [ -f tools/opencloud.sh ]; then
     lb=$(sh tools/opencloud.sh lb "$slug" 3 2>/dev/null | head -1 | awk '{print "топ: "$3" ("$2")"}')
@@ -151,6 +152,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
   <div class="kpi"><b>$n_games</b><span>игр в репозитории</span></div>
   <div class="kpi"><b>$n_pr</b><span>открытых PR</span></div>
   <div class="kpi"><b>$n_ci_ok/$n_games</b><span>CI зелёный</span></div>
+  <div class="kpi"><b>$n_go/$n_games</b><span>публикация GO</span></div>
   <div class="kpi"><b>—</b><span>Earned Robux (Open Cloud)</span></div>
   <div class="kpi"><b id="kpi-roi">—</b><span>ROI портфеля</span></div>
 </div>
@@ -226,6 +228,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
       <li><code>sh tools/qa-all.sh</code> — QA всех 10 веток игр (lua + secret-scan) одной командой</li>
       <li><code>sh tools/publish-check.sh</code> — на ветке игры: GO/NO-GO перед публикацией</li>
       <li><code>sh tools/publish-status.sh [--fast]</code> — GO/NO-GO сразу по всем играм; в карточках панели бейдж «публикация»</li>
+      <li><code>tools\\status.bat</code> — одним кликом: PR-таблица + GO/NO-GO по всем играм (Git Bash: <code>sh tools/status.sh</code>)</li>
       <li><code>sh tools/prs.sh [--ready-green]</code> — таблица PR #1–#10 + CI; --ready-green снимает draft у зелёных mergeable</li>
       <li><code>sh tools/opencloud.sh frenzy g01 60</code> — ServerFrenzy через Open Cloud MessagingService (ключ в env ROBLOX_CLOUD_KEY, universe в ROBLOX_UNIVERSE_MAP, не в репо)</li>
       <li><code>sh tools/opencloud.sh lb g01</code> — топ лидерборда LB_g01 (при наличии ключа попадает в карточку)</li>

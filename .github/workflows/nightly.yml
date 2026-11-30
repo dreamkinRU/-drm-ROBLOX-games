@@ -18,6 +18,10 @@ jobs:
           fetch-depth: 0
       - name: QA всех игровых веток (qa-all)
         run: sh tools/qa-all.sh | tee qa-report.txt
+      - name: синтаксис всех shell-скриптов
+        run: |
+          for f in tools/*.sh; do sh -n "$f" || { echo "FAIL $f"; exit 1; }; done
+          echo "shell ok"
       - name: генерация статической панели
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

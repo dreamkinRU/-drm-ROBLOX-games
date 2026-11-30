@@ -112,3 +112,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - `tools/publish-status.sh [--fast]`: таблица GO/NO-GO по всем `vibe/g*` — полный `publish-check.sh` на ветку либо `--fast` только по GitHub API (CI head + наличие `docs/PUBLISH.md` + PR). Панель: бейдж «публикация GO/NO-GO» в каждой карточке и на `game-<slug>.html`; сам publish — всегда ручной в Studio (Rojo Sync → `docs/PUBLISH.md`).
 - `docs/MONETIZATION.md`: законные рычаги (только Game Pass + Developer Products + Premium Payouts, без лутбоксов по 436-ФЗ); уже в коде всех игр: A/B цена `shopMult`, frenzy (`frenzyMult` + расписание), `notice`, промо `day_code`, счётчики `ab_buys_*`/`flags` в meta. Деньги вводятся в панели (`drm-money-<slug>`, KPI ROI портфеля); журнал экспериментов — таблица дата/игра/эксперимент/метрика/результат/решение.
 - `opencloud.sh backup`: ротация — хранятся последние `DRM_BACKUP_KEEP` (по умолчанию 30) JSON-бэкапов на игру; по ним — спарклайны трендов на странице игры.
+
+## D29 — Волна 10 (статус одним кликом)
+- `tools/status.sh` + `tools\status.bat`: одна команда = PR-таблица (`prs.sh`) + GO/NO-GO по всем играм (`publish-status.sh --fast`); только чтение через gh, без pull/push (обновление — `update.bat` отдельно).
+- Панель: KPI «публикация GO» (n_go/n_games) рядом с CI; в инструкциях — status.bat.
+- `tools\all.bat`: 6 шагов — update → qa-all → prs → publish-check (текущая ветка) → publish-status --fast (все игры) → панель watch.
+- `nightly.yml`: шаг «синтаксис всех shell-скриптов» (`sh -n tools/*.sh`) — регрессия panel-скриптов ловится ночью.
