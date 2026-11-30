@@ -1,0 +1,133 @@
+#!/bin/sh
+# studio.sh — панель управления играми (SaaS-стиль, светлая/тёмная тема).
+# Генерирует один самодостаточный HTML-файл: карточки игр g01–g10 (ветка, PR, CI, синк),
+# KPI, чек-лист ручных шагов владельца. Данные: gh (ветки/PR/CI) + локальные репо из DRM_ROOT.
+# Использование: sh tools/studio.sh [out.html]   (по умолчанию studio.html в текущей папке)
+OUT=${1:-studio.html}
+REPO="dreamkinRU/-drm-ROBLOX-games"
+ROOT=$(printf '%s' "${DRM_ROOT:-G:\\Mega\\git}" | tr '\\' '/')
+
+# имя|жанр по ветке vibe/gXX-...-adb8c0
+GAMES="g01-star-forge|Звёздная кузня|кликер
+g02-lava-obby|Лавовый подъём|обби
+g03-egg-hatch|Яйцеклад|симулятор яиц
+g04-factory|Фабрика звёзд|тайкун
+g05-tower-defense|Башни звёздного фронта|tower defense
+g06-pizza-sim|Пиццерия|симулятор заказов
+g07-prison-escape|Побег из Серой башни|escape
+g08-arena-pvp|Арена|PvP
+g09-race|Неоновый гран-при|гонки
+g10-lucky-chests|Сундуки удачи|казуал"
+
+branches=$(gh api "repos/$REPO/branches?per_page=100" --jq '.[].name' 2>/dev/null | grep '^vibe/g' | sort)
+prs=$(gh pr list --repo "$REPO" --state open --json number,title,headRefName --jq '.[] | [.headRefName, .number, .title] | @tsv' 2>/dev/null)
+runs=$(gh api "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | [.head_branch, .conclusion] | @tsv' 2>/dev/null | sort -u)
+
+ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
+pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
+sync_of() {
+  [ -d "$ROOT" ] || { echo "нет папки"; return; }
+  d=""
+  for cand in "$ROOT/$1" "$ROOT"/$1-*; do
+    if [ -d "$cand/.git" ]; then d=$cand; break; fi
+  done
+  [ -n "$d" ] || { echo "не склонировано"; return; }
+  b=$(git -C "$d" branch --show-current 2>/dev/null)
+  if git -C "$d" show-ref --verify --quiet "refs/remotes/origin/$b" 2>/dev/null; then
+    c=$(git -C "$d" rev-list --left-right --count "HEAD...origin/$b" 2>/dev/null | tr '\t' ' ')
+    a=${c%% *}; bb=${c#* }
+    if [ "$a" -gt 0 ] && [ "$bb" -gt 0 ]; then echo "расходится a=$a b=$bb"
+    elif [ "$a" -gt 0 ]; then echo "впереди на $a"
+    elif [ "$bb" -gt 0 ]; then echo "отстаёт на $bb"
+    else echo "ок"; fi
+  else echo "ветки нет на remote"; fi
+}
+
+n_games=0; n_pr=0; n_ci_ok=0
+ROWS=""
+while IFS='|' read -r slug name genre; do
+  [ -n "$slug" ] || continue
+  br="vibe/$slug-adb8c0"
+  if printf '%s\n' "$branches" | grep -qx "$br"; then inrepo="да"; else inrepo="нет"; fi
+  ci=$(ci_of "$slug"); [ -n "$ci" ] || ci="—"
+  [ "$ci" = "success" ] && n_ci_ok=$((n_ci_ok + 1))
+  pr=$(pr_of "$slug"); [ -n "$pr" ] || pr="—"
+  [ "$pr" != "—" ] && n_pr=$((n_pr + 1))
+  sy=$(sync_of "$slug")
+  [ "$inrepo" = "да" ] && n_games=$((n_games + 1))
+  cicolor="#9ca3af"; [ "$ci" = "success" ] && cicolor="#16a34a"; [ "$ci" = "failure" ] && cicolor="#dc2626"
+  ROWS="$ROWS
+    <div class=\"card\">
+      <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
+      <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo</div>
+      <div class=\"row\"><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span></div>
+      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —</div>
+      <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a></div>
+    </div>"
+done <<EOF
+$GAMES
+EOF
+
+cat > "$OUT" <<HTML
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drmAIcu Studio — управление играми</title>
+<style>
+:root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
+[data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
+h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
+#themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:140px}
+.kpi b{font-size:22px;display:block} .kpi span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:0 24px 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.card-top{display:flex;align-items:center;gap:8px} .dot{width:10px;height:10px;border-radius:50%}
+.genre{color:var(--muted);font-size:12px;margin-left:auto}
+.muted{color:var(--muted);font-size:12px;margin:6px 0} code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px}
+.row{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;margin-top:6px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px;margin-top:8px;margin-right:6px}
+section.manual{margin:0 24px 24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
+section.manual h2{font-size:15px;margin:0 0 8px} section.manual li{font-size:13px;margin:4px 0}
+footer{color:var(--muted);font-size:12px;padding:0 24px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT</div></div>
+  <button id="themeBtn">🌙 тёмная</button>
+</header>
+<div class="kpis">
+  <div class="kpi"><b>$n_games/10</b><span>игр в репозитории</span></div>
+  <div class="kpi"><b>$n_pr</b><span>открытых PR</span></div>
+  <div class="kpi"><b>$n_ci_ok/$n_games</b><span>CI зелёный</span></div>
+  <div class="kpi"><b>—</b><span>Earned Robux (Open Cloud)</span></div>
+</div>
+<div class="grid">$ROWS
+</div>
+<section class="manual">
+  <h2>Ручные шаги владельца (по ToS Roblox не автоматизируются)</h2>
+  <ul>
+    <li>Publish to Roblox из Studio (Playable, 0 R$, uncopylocked) + иконка и 3 превью</li>
+    <li>Создание Game Pass / Developer Products в Creator Dashboard → ID в src/Game.lua (сейчас 0)</li>
+    <li>Play Solo QA; реклама Sponsored Experience 100–500 R$ (бюджет $100/игра)</li>
+    <li>DevEx Cash Out при 30 000+ Earned Robux (18+, W-9/W-8); метрики — Creator Hub → Analytics</li>
+    <li>Синк репо — только получение: <code>sh tools/sync.sh</code>; автоклон: <code>sh tools/sync.sh --clone-missing</code></li>
+  </ul>
+</section>
+<footer>Сгенерировано: sh tools/studio.sh · $(date '+%Y-%m-%d %H:%M') · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT</footer>
+<script>
+(function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
+function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
+b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
+try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
+</script>
+</body>
+</html>
+HTML
+echo "панель готова: $OUT ($(wc -c < "$OUT") байт) · игр $n_games/10 · PR $n_pr · CI зелёных $n_ci_ok"
