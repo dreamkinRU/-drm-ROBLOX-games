@@ -29,8 +29,8 @@ function Core.OnBuy(p, id)
 		return true
 	end
 	local u = UP[id]
-	if not u or d.Coins < u.cost then return false end
-	d.Coins -= u.cost
+	if not u or d.Coins < math.floor(u.cost * (_G.DRMCFG.shopMult or 1)) then return false end
+	d.Coins -= math.floor(u.cost * (_G.DRMCFG.shopMult or 1))
 	if u.mult then d.Extra.Power = (d.Extra.Power or 1) * u.mult end
 	if u.auto then d.Extra.Auto = (d.Extra.Auto or 0) + u.auto end
 	if u.crit then d.Extra.Crit = (d.Extra.Crit or 0) + u.crit end
