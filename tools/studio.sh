@@ -560,7 +560,7 @@ try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='
 <script>
 (function(){var sd=document.getElementById('srvDot');if(!sd)return;
 if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
-fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка'))}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
+fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка')+(d.rbx===false?' · СТАРЫЙ сервер без /rbx — перезапусти start.bat':''));if(d.rbx===false)sd.classList.remove('ok')}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
 else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
 </script>
 <script>
@@ -615,7 +615,7 @@ function show(mkt){vm.style.display=mkt?'block':'none';if(vg)vg.style.display=mk
 tm.onclick=function(){show(vm.style.display==='none')};
 if(tg)tg.onclick=function(){show(false)};
 var SESS='';var tmpl='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx';for(var i=0;i<36;i++){var c=tmpl[i];SESS+=(c==='x'?(Math.random()*16|0).toString(16):(c==='y'?(Math.random()*16&0x3|0x8).toString(16):c))}
-function rbx(h,u){return fetch('/rbx?h='+h+'&u='+encodeURIComponent(u)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+function rbx(h,u){return fetch('/rbx?h='+h+'&u='+encodeURIComponent(u)).then(function(r){if(r.status===404)throw new Error('HTTP 404: на сервере нет /rbx — перезапусти start.bat (нужен новый serve.py)');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
 function fmt(n){n=+n||0;if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return ''+n}
 function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function loadSorts(){var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
@@ -844,7 +844,7 @@ upd()})();
 <script>
 (function(){var sd=document.getElementById('srvDot');if(!sd)return;
 if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
-fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка'))}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
+fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка')+(d.rbx===false?' · СТАРЫЙ сервер без /rbx — перезапусти start.bat':''));if(d.rbx===false)sd.classList.remove('ok')}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
 else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
 </script>
 <script>

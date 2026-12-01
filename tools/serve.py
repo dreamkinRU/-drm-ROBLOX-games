@@ -135,7 +135,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
         if p == "/ping":
-            self._json({"ok": True, "build": sha(), "root": ROOT})
+            self._json({"ok": True, "build": sha(), "root": ROOT, "rbx": True})
         elif p == "/update":
             try:
                 r = do_update()
