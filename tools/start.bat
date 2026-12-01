@@ -64,6 +64,9 @@ if exist studio.html (
   set "PY="
   where python3 >nul 2>&1 && set "PY=python3"
   if not defined PY where python >nul 2>&1 && set "PY=python"
+  if not defined PY for /d %%d in ("%LOCALAPPDATA%\Programs\Python\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
+  if not defined PY for /d %%d in ("%ProgramFiles%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
+  if not defined PY for /d %%d in ("%ProgramFiles(x86)%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
   if defined PY (
     echo Запускаю локальный сервер панели 127.0.0.1:%PORT% ...
     set "DRM_SKIP_GEN=1"

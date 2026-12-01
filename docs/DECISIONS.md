@@ -254,3 +254,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - start.bat: `%VAR%` внутри блока `if (...)` раскрывается при парсинге блока, а не при выполнении — `set "DRM_PORT=8377"` внутри блока не помогал, и браузер получал `http://127.0.0.1:/`. Fix: `PORT`/`DRM_PORT` считаются на верхнем уровне до всех блоков; внутри блоков используем `%PORT%`. Поднятие сервера ждём явно: `tools\wait-serve.bat` → `tools\ping_port.py` (/ping, 10×1с); успех → открываем URL, неудача → фолбэк на файл `studio-v<build>.html`. Без python — сразу файл.
 - serve.py: env `DRM_SKIP_GEN=1` пропускает генерацию при старте (start.bat уже сгенерировал studio.html); LAST["sha"] инициализируется всегда.
 - Репозиторий: удалён `tools/__pycache__/serve.cpython-312.pyc` (артефакт локального py_compile), `.gitignore` += `__pycache__/` + `*.pyc`. Правило: python-проверку в этом репо делать через `ast.parse`, не `py_compile`.
+
+## D56 — Волна 38 (фикс w36: кнопка «Обновить» при file:// и отсутствии python)
+- Диагноз по скриншоту: панель открыта как файл → fetch('/update') падает → catch. Причина: python не в PATH на машине пользователя → start.bat ушёл в фолбэк на studio-v<build>.html.
+- Fix: tools\serve.bat (отдельный лаунчер сервера, видимое окно, Поиск python: PATH + %LOCALAPPDATA%\Programs\Python\Python3* + %ProgramFiles%\Python3* + (x86)); start.bat — тот же доп. поиск. Без Python панель остаётся файлом, кнопка внятно подсказывает.
+- serve.py: git() ходит с GIT_TERMINAL_PROMPT=0 и GIT_OPTIONAL_LOCKS=0 (промпт логина не может подвесить /update в невидимом окне); /update возвращает поле log (хвост stderr/stdout fetch+pull) — видно в подсказке кнопки.
+- JS кнопки (главная + game): фидбэк на самой кнопке («🔄 проверяю...» → «🔄 old → new» / «🔄 build»), AbortController 180с, в catch — HTTP-статус и подсказка про serve.bat; текст с прямым слэшем tools/serve.bat (в JS-строке обратный слэш съедался: toolsstart.bat).

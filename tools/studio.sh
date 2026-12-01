@@ -482,13 +482,20 @@ try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='
 </script>
 <script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
+var label=b.textContent;
 function note(t){if(n)n.textContent=t}
-b.onclick=function(){b.disabled=true;note('проверяю обновления...');
-fetch('/update').then(function(r){return r.json()}).then(function(d){
-if(d.updated){note('обновлено: '+d.old+' → '+d.new+'; перегенерирую панель...');
+function setBtn(t){b.textContent=t}
+b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
+var ac=(typeof AbortController!=='undefined')?new AbortController():null;
+var opt=ac?{signal:ac.signal}:{};
+if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
+fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
-note('уже свежая версия, build '+d.new);b.disabled=false
-}).catch(function(){note('сервер не отвечает — открой панель через tools\\start.bat, http://127.0.0.1');b.disabled=false})}})();
+setBtn('🔄 '+d.new);
+note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
+b.disabled=false
+}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' — панель открыта как файл? запусти tools/start.bat или tools/serve.bat (нужен Python)');b.disabled=false})}})();
 </script>
 </body>
 </html>
@@ -616,13 +623,20 @@ upd()})();
 </script>
 <script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
+var label=b.textContent;
 function note(t){if(n)n.textContent=t}
-b.onclick=function(){b.disabled=true;note('проверяю обновления...');
-fetch('/update').then(function(r){return r.json()}).then(function(d){
-if(d.updated){note('обновлено: '+d.old+' → '+d.new+'; перегенерирую панель...');
+function setBtn(t){b.textContent=t}
+b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
+var ac=(typeof AbortController!=='undefined')?new AbortController():null;
+var opt=ac?{signal:ac.signal}:{};
+if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
+fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
-note('уже свежая версия, build '+d.new);b.disabled=false
-}).catch(function(){note('сервер не отвечает — открой панель через tools\\start.bat, http://127.0.0.1');b.disabled=false})}})();
+setBtn('🔄 '+d.new);
+note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
+b.disabled=false
+}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' — панель открыта как файл? запусти tools/start.bat или tools/serve.bat (нужен Python)');b.disabled=false})}})();
 </script>
 </body></html>
 HTML2

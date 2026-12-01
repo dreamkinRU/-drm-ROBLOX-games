@@ -31,7 +31,10 @@ def sh_cmd():
 
 
 def git(*args, timeout=90):
-    return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, timeout=timeout)
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"   # никогда не спрашивать логин/пароль — падать сразу
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, timeout=timeout, env=env)
 
 
 def sha():
@@ -58,11 +61,18 @@ def gen():
 
 def do_update():
     old = sha()
-    git("fetch", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=120)
-    git("pull", "--ff-only", timeout=120)
+    log = []
+    try:
+        r1 = git("fetch", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=120)
+        log.append((r1.stderr or r1.stdout or "").strip()[-500:])
+        r2 = git("pull", "--ff-only", timeout=120)
+        log.append((r2.stderr or r2.stdout or "").strip()[-500:])
+    except Exception as e:
+        log.append("error: %s" % e)
     new = sha()
     LAST["sha"] = None
-    return {"ok": True, "updated": new != old, "old": old, "new": new}
+    return {"ok": True, "updated": new != old, "old": old, "new": new,
+            "log": "\n".join(x for x in log if x)}
 
 
 CT = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
