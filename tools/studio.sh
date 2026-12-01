@@ -166,6 +166,23 @@ try: sys.stdout.write(base64.b64decode(json.load(sys.stdin)["content"]).decode("
 except Exception: pass'
   fi
 }
+md_of() {
+  if git -C "$ROOT" cat-file -e "refs/remotes/origin/vibe/$1-adb8c0:$2" 2>/dev/null; then
+    git -C "$ROOT" show "refs/remotes/origin/vibe/$1-adb8c0:$2" 2>/dev/null; return
+  fi
+  sha=$(sha_of "$1")
+  if [ -n "$sha" ] && git -C "$ROOT" cat-file -e "$sha:$2" 2>/dev/null; then
+    git -C "$ROOT" show "$sha:$2" 2>/dev/null; return
+  fi
+  if [ "$NET_OK" = "1" ]; then
+    apic "contents/$2?ref=vibe/$1-adb8c0" | py 'import sys,json,base64
+try: sys.stdout.write(base64.b64decode(json.load(sys.stdin)["content"]).decode("utf-8","replace"))
+except Exception: pass'
+  fi
+}
+md_html() {
+  sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' | grep -v '^```' | head -n "$2" | sed ':a;N;$!ba;s/\n/<br>/g'
+}
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 sync_of() {
   [ -d "$ROOT" ] || { echo "нет папки"; return; }
@@ -173,7 +190,7 @@ sync_of() {
   for cand in "$ROOT/$1" "$ROOT"/$1-* "$ROOT/-drm-ROBLOX-games"; do
     if [ -d "$cand/.git" ]; then d=$cand; break; fi
   done
-  [ -n "$d" ] || { echo "не склонировано"; return; }
+  [ -n "$d" ] || { echo "ветка в этом репо"; return; }
   br="vibe/$1-adb8c0"
   if git -C "$d" show-ref --verify --quiet "refs/heads/$br" 2>/dev/null; then
     b=$br
@@ -229,6 +246,8 @@ except Exception: print("")')
   fi
   pubmd=$(pub_of "$slug")
   pubfull=$(pubmd_of "$slug")
+  gdesc=$(md_of "$slug" README.md | md_html 25)
+  gideas=$(md_of "$slug" docs/IDEAS.md | md_html 15)
   pubn=$(printf '%s\n' "$pubfull" | grep -c '^## [0-9]' || true)
   if [ "$ci" = "—" ]; then
     if [ -n "$pubmd" ]; then pub="GO?"; pubc="#d97706"; else pub="—"; pubc="#9ca3af"; fi
@@ -248,16 +267,17 @@ except Exception: print("")')
   fi
   [ "$inrepo" = "да" ] && n_games=$((n_games + 1))
   cicolor="#9ca3af"; [ "$ci" = "success" ] && cicolor="#16a34a"; [ "$ci" = "failure" ] && cicolor="#dc2626"
+  cc="card"; [ "$ci" = "failure" ] && cc="card alert"
   ciu=$(ciu_of "$slug"); if [ -n "$ciu" ]; then cil="<a href=\"$ciu\">$ci</a>"; else cil="$ci"; fi
-  if [ "$pr" != "—" ]; then prl="<a href=\"https://github.com/$REPO/pull/$pr\">#$pr</a>"; else prl="$pr"; fi
+  if [ "$pr" != "—" ]; then prl="<a href=\"https://github.com/$REPO/pull/$pr\" data-tip=\"ветка $br · в репо: $inrepo · коммит: $ld · PR #$pr\">#$pr</a>"; else prl="$pr"; fi
   ROWS="$ROWS
-    <div class=\"card\" data-slug=\"$slug\" data-ci=\"$ci\" data-pub=\"$pub\" data-p0=\"$p0\" data-date=\"$ld\">
-      <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
-      <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo · коммит: $ld</div>
+    <div class=\"$cc\" data-slug=\"$slug\" data-ci=\"$ci\" data-pub=\"$pub\" data-p0=\"$p0\" data-date=\"$ld\">
+      <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b class=\"gname\">$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>merge: <b>$mready</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" data-tip=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st} · <span class=\"pubck-info\" data-slug=\"$slug\" data-total=\"$pubn\">чек-лист: —</span></div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"publish\">Опубликовать</button><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"unpublish\">Снять с публикации</button></div>
+      <div class=\"gdata\" style=\"display:none\"><h3>$name <span class=\"muted\">$genre</span></h3><div class=\"row\"><span>ветка <code>$br</code></span><span>в репо: $inrepo</span><span>коммит: $ld</span><span>PR: $prl</span><span>CI: $cil</span><span>merge: $mready</span><span>публикация: $pub</span><span>синк: $sy</span></div><h4>Описание (README ветки)</h4><div class=\"muted\">$gdesc</div><h4>Идеи и особенности (docs/IDEAS.md)</h4><div class=\"muted\">$gideas</div><div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div></div>
     </div>"
 done <<EOF
 $GAMES
@@ -286,6 +306,9 @@ n_alerts=$((n_ci_fail + n_issues))
 if [ "$n_alerts" -gt 0 ]; then alertc="#dc2626"; else alertc="#16a34a"; fi
 ci_tip="CI: зеленых $n_ci_ok/$n_games, падений $n_ci_fail, открытых issues $n_issues — клик раскроет панель алертов"
 cicol="#16a34a"; [ "$n_ci_fail" -gt 0 ] && cicol="#dc2626"
+badgecls=""; [ "$n_alerts" -gt 0 ] && badgecls="pulse"
+builds_html=$(git -C "$ROOT" log --format='%h|%s' -10 2>/dev/null | awk -F'|' '{s=$2; gsub(/&/,"\\&amp;",s); gsub(/</,"\\&lt;",s); gsub(/>/,"\\&gt;",s); printf "<div class=\"bh\"><b>%s</b> %s</div>\n", $1, s}')
+[ -n "$builds_html" ] || builds_html='<div class="bh">нет данных git log</div>'
 
 cat > "$OUT" <<HTML
 <!DOCTYPE html>
@@ -311,6 +334,15 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 .srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
 .srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
 #autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.card.alert{border-color:#dc2626;animation:alertPulse 1.6s infinite}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 3px rgba(220,38,38,.5)}}
+#ciBadge.pulse{animation:badgePulse 1.5s infinite}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.gmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.gmodal-box{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:14px;max-width:640px;width:92%;max-height:80vh;overflow:auto;padding:18px 22px;position:relative}
+#gmodalX{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--muted);font-size:16px}
+.gname{cursor:pointer}.gname:hover{color:var(--accent)}
+h4{font-size:13px;margin:10px 0 4px}
 .chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}
@@ -331,7 +363,11 @@ button{font:inherit}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px;margin-top:8px;margin-right:6px}
 section.manual{margin:0 24px 24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
 section.manual h2{font-size:15px;margin:0 0 8px} section.manual li{font-size:13px;margin:4px 0} details{border:1px solid var(--border);border-radius:8px;margin:8px 0;padding:6px 12px;background:var(--bg)} summary{cursor:pointer;font-weight:600;font-size:13px} details ul{margin:6px 0;padding-left:18px} details li{font-size:13px;margin:4px 0} details code{background:var(--card);padding:1px 5px;border-radius:4px;font-size:12px}
-footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--border);color:var(--muted);font-size:12px;padding:8px 24px} table{border-collapse:collapse;font-size:12px;margin-top:6px} td{padding:2px 10px 2px 0;border-bottom:1px solid var(--border)} a{color:var(--accent)}
+footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--border);color:var(--muted);font-size:12px;padding:8px 24px}
+.buildbtn{cursor:pointer;color:var(--accent)}
+.buildhist{display:none;position:absolute;bottom:105%;left:24px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-height:280px;overflow:auto;min-width:340px;text-align:left}
+.buildhist.open{display:block}
+.bh{padding:2px 0;border-bottom:1px solid var(--border)} table{border-collapse:collapse;font-size:12px;margin-top:6px} td{padding:2px 10px 2px 0;border-bottom:1px solid var(--border)} a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -340,7 +376,7 @@ footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px
   <div style="display:flex;gap:8px">
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
-    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
+    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
     <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
   </div>
 </header>
@@ -467,7 +503,7 @@ $BANNER
     </ul>
   </details>
 </section>
-<footer>⏱ сборка $STAMP · build <b>$VER</b> · игр $n_games · PR $n_pr · CI <b style="color:$cicol">$n_ci_ok/$n_games</b> (падений $n_ci_fail) · issues $n_issues · алертов $n_alerts · api $GH_SRC · данные: GitHub API + локальный git ($ROOT) · sh tools/studio.sh · если build не сменился — Ctrl+F5 / «🔄 Обновить»</footer>
+<footer>⏱ сборка $STAMP · build <b id="buildBtn" class="buildbtn" data-tip="клик — последние 10 коммитов (git log)">$VER</b><div id="buildHist" class="buildhist">$builds_html</div> · игр $n_games · PR $n_pr · CI <b style="color:$cicol">$n_ci_ok/$n_games</b> (падений $n_ci_fail) · issues $n_issues · алертов $n_alerts · api $GH_SRC · данные: GitHub API + локальный git ($ROOT) · sh tools/studio.sh · если build не сменился — Ctrl+F5 / «🔄 Обновить»</footer>
 <script>
 (function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
@@ -553,6 +589,24 @@ b.onclick=function(){b.disabled=true;b.textContent='QA...';
 fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):''));
 })
 .catch(function(e){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})();
+</script>
+<div id="gmodal" class="gmodal"><div class="gmodal-box"><span id="gmodalX">✕</span><div id="gmodalBody"></div></div></div>
+<script>
+(function(){var ov=document.getElementById('gmodal'),body=document.getElementById('gmodalBody'),x=document.getElementById('gmodalX');if(!ov||!body)return;var t=null;
+function open(c){var d=c.querySelector('.gdata');if(!d)return;body.innerHTML=d.innerHTML;ov.style.display='flex'}
+function close(){ov.style.display='none';if(t){clearTimeout(t);t=null}}
+if(x)x.onclick=close;
+ov.onclick=function(e){if(e.target===ov)close()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+document.querySelectorAll('.card').forEach(function(c){var n=c.querySelector('.gname');if(!n)return;
+n.onmouseenter=function(){if(t)clearTimeout(t);t=setTimeout(function(){open(c)},200)};
+n.onmouseleave=function(){if(t)clearTimeout(t)};
+n.onclick=function(){open(c)}})})();
+</script>
+<script>
+(function(){var b=document.getElementById('buildBtn'),h=document.getElementById('buildHist');if(!b||!h)return;
+b.onclick=function(e){e.stopPropagation();h.classList.toggle('open')};
+document.addEventListener('click',function(e){if(!h.contains(e.target))h.classList.remove('open')})})();
 </script>
 </body>
 </html>
@@ -641,6 +695,15 @@ input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border
 .srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
 .srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
 #autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.card.alert{border-color:#dc2626;animation:alertPulse 1.6s infinite}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 3px rgba(220,38,38,.5)}}
+#ciBadge.pulse{animation:badgePulse 1.5s infinite}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.gmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.gmodal-box{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:14px;max-width:640px;width:92%;max-height:80vh;overflow:auto;padding:18px 22px;position:relative}
+#gmodalX{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--muted);font-size:16px}
+.gname{cursor:pointer}.gname:hover{color:var(--accent)}
+h4{font-size:13px;margin:10px 0 4px}
 .chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}
