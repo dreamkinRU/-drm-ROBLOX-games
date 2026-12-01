@@ -16,6 +16,22 @@ PORT = int(os.environ.get("DRM_PORT", "8377"))
 OUT = os.path.join(ROOT, "studio.html")
 LAST = {"sha": None}
 RBX_CACHE = {}
+REMOTE = {"sha": None, "ts": 0}
+
+
+def remote_sha():
+    now = time.time()
+    if REMOTE["sha"] and now - REMOTE["ts"] < 60:
+        return REMOTE["sha"]
+    r = None
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "ls-remote", "origin", "main"], capture_output=True, text=True, timeout=10).stdout
+        r = out.split()[0][:7] if out.strip() else None
+    except Exception:
+        pass
+    REMOTE["sha"] = r
+    REMOTE["ts"] = now
+    return r
 LOGF = os.path.join(ROOT, "logs", "serve.log")
 
 def log(msg):
@@ -137,7 +153,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
         if p == "/ping":
-            self._json({"ok": True, "build": sha(), "root": ROOT, "rbx": True})
+            self._json({"ok": True, "build": sha(), "root": ROOT, "rbx": True, "remote": remote_sha()})
         elif p == "/update":
             try:
                 r = do_update()

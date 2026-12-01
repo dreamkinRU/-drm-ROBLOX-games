@@ -19,6 +19,7 @@ ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 VER=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER=$(git rev-parse --short HEAD 2>/dev/null)
 [ -n "$VER" ] || VER="local"
+RVER=$(git -C "$ROOT" rev-parse --short origin/main 2>/dev/null); [ -n "$RVER" ] || RVER="?"
 STAMP=$(date '+%Y-%m-%d %H:%M:%S')
 . "$(dirname "$0")/ghapi.sh"
 T0=$(date +%s)
@@ -439,7 +440,7 @@ footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px
 </head>
 <body>
 <header>
-  <div><h1 class="logo">drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
+  <div><h1 class="logo">drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · <span class="muted">origin/main</span> <b>$RVER</b> · сборка $STAMP</div></div>
   <div style="display:flex;gap:8px">
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
@@ -624,7 +625,7 @@ try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='
 <script>
 (function(){var sd=document.getElementById('srvDot');if(!sd)return;
 if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
-fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка')+(d.rbx===false?' · СТАРЫЙ сервер без /rbx — перезапусти start.bat':''));if(d.rbx===false)sd.classList.remove('ok')}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
+fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка')+(d.rbx===false?' · СТАРЫЙ сервер без /rbx — перезапусти start.bat':''));if(d.rbx===false)sd.classList.remove('ok');if(d.remote&&d.build&&d.remote!==d.build&&window.drmToast)window.drmToast('на origin/main уже коммит '+d.remote+' (локально build '+d.build+') — нажми 🔄 Обновить','err')}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
 else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
 </script>
 <script>
@@ -967,7 +968,7 @@ upd()})();
 <script>
 (function(){var sd=document.getElementById('srvDot');if(!sd)return;
 if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
-fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка')+(d.rbx===false?' · СТАРЫЙ сервер без /rbx — перезапусти start.bat':''));if(d.rbx===false)sd.classList.remove('ok')}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
+fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка')+(d.rbx===false?' · СТАРЫЙ сервер без /rbx — перезапусти start.bat':''));if(d.rbx===false)sd.classList.remove('ok');if(d.remote&&d.build&&d.remote!==d.build&&window.drmToast)window.drmToast('на origin/main уже коммит '+d.remote+' (локально build '+d.build+') — нажми 🔄 Обновить','err')}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
 else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
 </script>
 <script>
