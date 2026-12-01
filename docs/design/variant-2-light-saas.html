@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>drmAIcu Studio — вариант 2 «Светлый SaaS»</title>
+<style>
+:root{--bg:#f6f8fb;--card:#ffffff;--fg:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#eff4ff;--border:#e2e8f0;--ok:#059669;--err:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);flex-wrap:wrap}
+h1{font-size:18px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;background:var(--accent-soft);border-radius:12px;padding:4px}
+.tab{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:6px 16px;cursor:pointer;font-size:13px;font-weight:500}
+.tab.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(15,23,42,.12);font-weight:600}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{border:1px solid var(--border);background:#fff;color:var(--fg);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.kpis{display:flex;gap:14px;padding:20px 28px;flex-wrap:wrap}
+.kpi{flex:1;min-width:140px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.kpi b{font-size:26px;display:block;letter-spacing:-.03em}
+.kpi span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:0 28px 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.06);transition:box-shadow .15s}
+.card:hover{box-shadow:0 6px 18px rgba(15,23,42,.1)}
+.card-top{display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%}
+.genre{color:var(--muted);font-size:11px;margin-left:auto;background:var(--accent-soft);border-radius:20px;padding:2px 9px}
+.row{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin-top:9px;color:var(--muted)}
+.row b{color:var(--fg);font-weight:600}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:9px;padding:6px 13px;font-size:12.5px;font-weight:500;border:0;cursor:pointer}
+.btn.ghost{background:#fff;border:1px solid var(--border);color:var(--fg)}
+section.panel{margin:0 28px 22px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:-.01em}
+table{border-collapse:collapse;font-size:12.5px;width:100%}
+td,th{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.gbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12.5px}
+.gbar .gt{flex:1;background:var(--accent-soft);border-radius:6px;height:10px;overflow:hidden}
+.gbar .gf{display:block;height:100%;background:var(--accent);border-radius:6px}
+footer{margin-top:auto;position:sticky;bottom:0;background:rgba(255,255,255,.92);border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;padding:9px 28px}
+#toasts{position:fixed;right:18px;bottom:48px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:#0f172a;color:#fff;border-radius:10px;padding:11px 15px;font-size:13px;box-shadow:0 10px 26px rgba(15,23,42,.25);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>drmAIcu Studio</h1><div class="sub">Панель Roblox-игр · build 0656ae2 · 21:40</div></div>
+  <div class="tabs"><button class="tab on">🎮 Игры</button><button class="tab">📊 Рынок</button></div>
+  <div class="hbtns"><button class="hbtn">🔄 Обновить</button><button class="hbtn">QA</button><button class="hbtn">CI · алерты 0</button><button class="hbtn">⏱ авто вкл</button><button class="hbtn">☀️ светлая</button></div>
+</header>
+<div class="kpis">
+  <div class="kpi"><b>10/10</b><span>игр в репозитории</span></div>
+  <div class="kpi"><b>10</b><span>открытых PR</span></div>
+  <div class="kpi"><b style="color:var(--ok)">10/10</b><span>CI зелёный</span></div>
+  <div class="kpi"><b>3</b><span>P0 готовы (GO)</span></div>
+  <div class="kpi"><b>1.24x</b><span>ROI портфеля</span></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="card-top"><span class="dot" style="background:var(--ok)"></span><b>g01 · Звёздная кузня</b><span class="genre">clicker</span></div>
+  <div class="row"><span>PR <b>#1</b></span><span>CI <b style="color:var(--ok)">успех</b></span><span>merge <b>готов</b></span><span>публикация <b style="color:var(--ok)">GO</b></span><span>чек-лист <b>5/7</b></span></div>
+  <div class="row" style="margin-top:12px"><button class="btn">Опубликовать</button><button class="btn ghost">Снять с публикации</button><a class="btn ghost" href="#">Страница игры →</a></div></div>
+  <div class="card"><div class="card-top"><span class="dot" style="background:var(--err)"></span><b>g10 · Lucky Chests</b><span class="genre">chests</span></div>
+  <div class="row"><span>PR <b>#10</b></span><span>CI <b style="color:var(--err)">упал</b></span><span>публикация <b style="color:var(--err)">NO-GO</b></span></div>
+  <div class="row" style="margin-top:12px"><button class="btn">Опубликовать</button><button class="btn ghost">Снять с публикации</button></div></div>
+  <div class="card"><div class="card-top"><span class="dot" style="background:var(--ok)"></span><b>g03 · Egg Hatch</b><span class="genre">hatch</span></div>
+  <div class="row"><span>PR <b>#3</b></span><span>CI <b style="color:var(--ok)">успех</b></span><span>публикация <b style="color:var(--ok)">GO</b></span></div></div>
+</div>
+<section class="panel"><h2>📊 Рынок Roblox — популярные жанры</h2>
+  <div class="gbar"><span style="width:140px">Simulation</span><span class="gt"><span class="gf" style="width:100%"></span></span><span style="width:180px;text-align:right;color:var(--muted)">онлайн 812K · визитов 9.1B</span></div>
+  <div class="gbar"><span style="width:140px">Action</span><span class="gt"><span class="gf" style="width:72%"></span></span><span style="width:180px;text-align:right;color:var(--muted)">590K · 5.4B</span></div>
+  <div class="gbar"><span style="width:140px">Survival</span><span class="gt"><span class="gf" style="width:41%"></span></span><span style="width:180px;text-align:right;color:var(--muted)">334K · 3.8B</span></div>
+</section>
+<footer>⏱ сборка 21:40 · build 0656ae2 · игр 10 · PR 10 · CI 10/10 · алертов 0 · api gh · сервер 127.0.0.1:8377 ●</footer>
+<div id="toasts"><div class="toast">QA пройден: все 10 веток зелёные ✓</div></div>
+</body>
+</html>

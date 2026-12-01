@@ -322,6 +322,16 @@ cat > "$OUT" <<HTML
 [data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
 #viewGames,#viewMkt{flex:1 0 auto;width:100%}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
+.toast{background:#111827;color:#f9fafb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;overflow-wrap:anywhere}
+.toast.err{border-left-color:#dc2626}.toast.ok{border-left-color:#16a34a}
+.toast.hide{opacity:0;transform:translateY(10px)}
+#mktTable,#ciPanel{overflow-x:auto}
+@media (max-width:860px){header{flex-wrap:wrap;gap:8px;padding:12px 16px}h1{font-size:17px}header>div:last-child{flex-wrap:wrap;gap:6px}#updNote{display:none}
+.kpis{padding:12px 16px;gap:8px}.kpi{min-width:0;flex:1 1 30%;padding:10px 12px}.kpi b{font-size:18px}
+.grid{grid-template-columns:1fr;padding:0 16px 16px}section.manual{margin:0 16px 16px;padding:12px 14px}
+.gbar .gl{width:110px}.gbar .gv{width:150px;font-size:11px}footer{padding:8px 16px;font-size:11px}
+.gmodal-box{width:96%;padding:14px 16px}}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -530,6 +540,12 @@ b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
 try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
 </script>
 <script>
+window.drmToast=function(msg,type){var box=document.getElementById('toasts');if(!box)return;
+var t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;box.appendChild(t);
+setTimeout(function(){t.classList.add('hide');setTimeout(function(){t.remove()},600)},6000)};
+</script>
+
+<script>
 (function(){var b=document.getElementById('ciBtn'),p=document.getElementById('ciPanel');if(!b||!p)return;b.onclick=function(){p.style.display=(p.style.display==='none')?'block':'none';};})();
 </script>
 <script>
@@ -578,7 +594,7 @@ paint();arm()})();
 <script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
-function note(t){if(n)n.textContent=t}
+function note(t){window.drmToast(t)}
 function setBtn(t){b.textContent=t}
 b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -599,13 +615,13 @@ function pin(b){document.querySelectorAll('.pin').forEach(function(x){x.classLis
 bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;b.setAttribute('data-tip','Open Cloud '+op+' ('+g+') — ТОЛЬКО по клику; нужен ROBLOX_CLOUD_KEY в env сервера (иначе подсказка, ничего не выполнится)');
 b.disabled=true;b.textContent=(op==='publish'?'публикую...':'снимаю...');
 fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(function(d){
-b.disabled=false;b.textContent=old;b.setAttribute('data-tip',(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):''));pin(b);
+b.disabled=false;b.textContent=old;b.setAttribute('data-tip',(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):''));pin(b);window.drmToast((op==='publish'?'Публикация ':'Снятие ')+g+': '+(d.ok?'OK':'ОШИБКА'),d.ok?'ok':'err');
 })
 .catch(function(e){b.disabled=false;b.textContent=old;b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)');pin(b)})}})})();
 (function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
 b.setAttribute('data-tip','QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи на кнопку).');
 b.onclick=function(){b.disabled=true;b.textContent='QA...';
-fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):''));
+fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):''));window.drmToast('QA: '+(d.ok?'OK, все ветки зелёные':'ОШИБКИ'),d.ok?'ok':'err');
 })
 .catch(function(e){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})();
 </script>
@@ -683,6 +699,7 @@ n.onclick=function(){open(c)}})})();
 b.onclick=function(e){e.stopPropagation();h.classList.toggle('open')};
 document.addEventListener('click',function(e){if(!h.contains(e.target))h.classList.remove('open')})})();
 </script>
+<div id="toasts"></div>
 </body>
 </html>
 HTML
@@ -753,6 +770,16 @@ print(json.dumps(pts))
 [data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
 #viewGames,#viewMkt{flex:1 0 auto;width:100%}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
+.toast{background:#111827;color:#f9fafb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;overflow-wrap:anywhere}
+.toast.err{border-left-color:#dc2626}.toast.ok{border-left-color:#16a34a}
+.toast.hide{opacity:0;transform:translateY(10px)}
+#mktTable,#ciPanel{overflow-x:auto}
+@media (max-width:860px){header{flex-wrap:wrap;gap:8px;padding:12px 16px}h1{font-size:17px}header>div:last-child{flex-wrap:wrap;gap:6px}#updNote{display:none}
+.kpis{padding:12px 16px;gap:8px}.kpi{min-width:0;flex:1 1 30%;padding:10px 12px}.kpi b{font-size:18px}
+.grid{grid-template-columns:1fr;padding:0 16px 16px}section.manual{margin:0 16px 16px;padding:12px 14px}
+.gbar .gl{width:110px}.gbar .gv{width:150px;font-size:11px}footer{padding:8px 16px;font-size:11px}
+.gmodal-box{width:96%;padding:14px 16px}}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:18px;margin:0} .muted{color:var(--muted);font-size:13px}
 main{padding:18px 22px;max-width:860px}
@@ -862,7 +889,7 @@ paint();arm()})();
 <script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
-function note(t){if(n)n.textContent=t}
+function note(t){window.drmToast(t)}
 function setBtn(t){b.textContent=t}
 b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -875,6 +902,12 @@ setBtn(label);b.setAttribute('data-tip','уже свежая версия, build
 b.disabled=false
 }).catch(function(e){setBtn(label);b.setAttribute('data-tip','ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');note('ошибка обновления — см. тултип кнопки');b.disabled=false})}})();
 </script>
+<script>
+window.drmToast=function(msg,type){var box=document.getElementById('toasts');if(!box)return;
+var t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;box.appendChild(t);
+setTimeout(function(){t.classList.add('hide');setTimeout(function(){t.remove()},600)},6000)};
+</script>
+<div id="toasts"></div>
 </body></html>
 HTML2
 done <<EOF

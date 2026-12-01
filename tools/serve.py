@@ -187,11 +187,23 @@ class H(BaseHTTPRequestHandler):
                 def _fetch(ctx):
                     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json", "Accept-Language": "en-US,en;q=0.9"})
                     return urllib.request.urlopen(req, timeout=25, context=ctx)
+                ctxs = []
                 try:
-                    r = _fetch(ssl.create_default_context())
-                except ssl.SSLError as e:
-                    log("/rbx %s SSL %s — retry unverified" % (u[:60], e))
-                    r = _fetch(ssl._create_unverified_context())
+                    import certifi
+                    ctxs.append(ssl.create_default_context(cafile=certifi.where()))
+                except Exception:
+                    pass
+                ctxs.append(ssl.create_default_context())
+                ctxs.append(ssl._create_unverified_context())
+                r = None
+                for i, ctx in enumerate(ctxs):
+                    try:
+                        r = _fetch(ctx)
+                        break
+                    except Exception as e:
+                        log("/rbx %s ctx#%d fail: %s" % (u[:60], i, e))
+                if r is None:
+                    raise RuntimeError("all TLS contexts failed (last: %s)" % e)
                 with r:
                     data = json.loads(r.read().decode("utf-8", "replace"))
                 RBX_CACHE[url] = (now, data)

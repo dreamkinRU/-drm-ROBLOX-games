@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>drmAIcu Studio — вариант 3 «Компактный дашборд»</title>
+<style>
+:root{--bg:#0b1220;--card:#101a2e;--fg:#dbe4f3;--muted:#7c8aa5;--accent:#38bdf8;--border:#1d2c47;--ok:#4ade80;--err:#fb7185}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Cascadia Code",Consolas,monospace;font-size:13px;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap}
+h1{font-size:15px;margin:0;color:var(--accent)}
+.tabs{display:flex;gap:2px}
+.tab{border:0;background:transparent;color:var(--muted);padding:5px 12px;cursor:pointer;font:inherit;font-size:12px;border-bottom:2px solid transparent}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.hbtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.hbtn{border:1px solid var(--border);background:transparent;color:var(--fg);padding:4px 9px;cursor:pointer;font:inherit;font-size:11px;border-radius:4px}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:12px 18px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+.kpi b{font-size:18px;display:block;color:var(--accent)}
+.kpi span{color:var(--muted);font-size:10px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0 18px 14px}
+.card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--ok);border-radius:8px;padding:10px 12px}
+.card.bad{border-left-color:var(--err)}
+.card-top{display:flex;gap:8px;align-items:baseline}
+.card-top b{font-size:13px}
+.genre{color:var(--muted);font-size:10px;margin-left:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:6px;color:var(--muted)}
+.btn{background:transparent;border:1px solid var(--border);color:var(--fg);border-radius:5px;padding:3px 9px;font:inherit;font-size:11px;cursor:pointer}
+.btn.primary{border-color:var(--accent);color:var(--accent)}
+section.panel{margin:0 18px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+h2{font-size:13px;margin:0 0 8px;color:var(--accent)}
+table{border-collapse:collapse;font-size:11.5px;width:100%}
+td,th{padding:4px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted)}
+.gbar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:11px}
+.gbar .gt{flex:1;background:#0d1626;border:1px solid var(--border);height:10px}
+.gbar .gf{display:block;height:100%;background:var(--accent)}
+footer{margin-top:auto;position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);color:var(--muted);font-size:10.5px;padding:6px 18px}
+#toasts{position:fixed;right:14px;bottom:36px;display:flex;flex-direction:column;gap:6px;z-index:99}
+.toast{background:#0d1626;border:1px solid var(--accent);border-radius:6px;padding:8px 12px;font-size:12px;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateX(12px)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>drmAIcu://studio</h1>
+  <div class="tabs"><button class="tab on">[игры]</button><button class="tab">[рынок]</button></div>
+  <div class="hbtns"><button class="hbtn">upd</button><button class="hbtn">qa</button><button class="hbtn">ci:0</button><button class="hbtn">auto:1</button><button class="hbtn">th:dark</button></div>
+</header>
+<div class="kpis">
+  <div class="kpi"><b>10/10</b><span>games</span></div>
+  <div class="kpi"><b>10</b><span>pr</span></div>
+  <div class="kpi"><b>10/10</b><span>ci</span></div>
+  <div class="kpi"><b>3</b><span>p0·go</span></div>
+  <div class="kpi"><b>1.24x</b><span>roi</span></div>
+  <div class="kpi"><b>812K</b><span>Σccu топа</span></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="card-top"><b>g01-star-forge</b><span class="genre">clicker</span></div>
+  <div class="row"><span>pr:#1 ci:ok merge:ready pub:GO ck:5/7</span></div>
+  <div class="row"><button class="btn primary">publish</button><button class="btn">unpublish</button><button class="btn">open→</button></div></div>
+  <div class="card bad"><div class="card-top"><b>g10-lucky-chests</b><span class="genre">chests</span></div>
+  <div class="row"><span>pr:#10 ci:FAIL pub:NO-GO</span></div>
+  <div class="row"><button class="btn primary">publish</button><button class="btn">unpublish</button></div></div>
+  <div class="card"><div class="card-top"><b>g03-egg-hatch</b><span class="genre">hatch</span></div>
+  <div class="row"><span>pr:#3 ci:ok pub:GO ck:3/7</span></div></div>
+</div>
+<section class="panel"><h2>рынок: жанры по Σccu</h2>
+  <div class="gbar"><span style="width:110px">simulation</span><span class="gt"><span class="gf" style="width:100%"></span></span><span style="width:170px;text-align:right;color:var(--muted)">812K · 9.1B visits</span></div>
+  <div class="gbar"><span style="width:110px">action</span><span class="gt"><span class="gf" style="width:72%"></span></span><span style="width:170px;text-align:right;color:var(--muted)">590K · 5.4B</span></div>
+  <div class="gbar"><span style="width:110px">survival</span><span class="gt"><span class="gf" style="width:41%"></span></span><span style="width:170px;text-align:right;color:var(--muted)">334K · 3.8B</span></div>
+</section>
+<footer>build:0656ae2 · 21:40 · games:10 pr:10 ci:10/10 alerts:0 · srv:127.0.0.1:8377 ●</footer>
+<div id="toasts"><div class="toast">qa: OK — 10/10 веток зелёные</div></div>
+</body>
+</html>

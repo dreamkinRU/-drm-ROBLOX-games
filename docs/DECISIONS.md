@@ -337,3 +337,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Навигация шапки — вкладки: «🎮 игры» (#tabGames) и «📊 рынок» (#mktBtn) переключают контейнеры #viewGames/#viewMkt; активная вкладка подсвечена (`.on` = акцентный фон). Кнопки получили единый стиль шапки.
 - Селект списков Roblox: фильтр `contentType==="Games"`, фолбэк — все кроме `filters*`; если селект пуст — повторная загрузка при каждом открытии; после успешной загрузки первый сорт авто-выбирается и `loadTop()` вызывается сам.
 - Проверено вживую: get-sorts → 5 игровых сортов (top-trending, up-and-coming, top-playing-now, fun-with-friends, top-revisited); get-sort-content → `games[]` (universeId, rootPlaceId, name, playerCount, голоса, genreL1).
+
+## D72 — Волна 57 (тосты вместо строки статуса, адаптив, 3 дизайн-макета, фикс SSL-цепочки)
+- Сообщения больше не ломают шапку/вёрстку: глобальный `window.drmToast(msg,type)` → fixed-блок `#toasts` справа снизу, тост живёт 6с и плавно скрывается (opacity/transform, потом remove). note() в upd-блоках теперь вызывает drmToast; результаты QA/pub — и в тултип (pin), и кратким тостом.
+- Адаптив: `@media (max-width:860px)` — шапка переносится, карточки в 1 колонку, KPI компактнее, #updNote скрыт, таблицы (#mktTable/#ciPanel) со скроллом по X. Футер sticky + body flex-column — всегда прижат к низу.
+- SSL на Windows: CERTIFICATE_VERIFY_FAILED приходил завёрнутым в URLError, поэтому except ssl.SSLError не ловил. Теперь цепочка контекстов: certifi.where() → create_default_context() → unverified; каждый фейл логируется (`ctx#N fail`).
+- 3 варианта интерфейса — живые HTML в `docs/design/`: v1 «Неон-аркада» (dark + градиенты), v2 «Светлый SaaS» (airy light), v3 «Компактный дашборд» (плотный моноширинный). Картинки в чат вставлять нельзя — макеты открываются в браузере.

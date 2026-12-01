@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>drmAIcu Studio — вариант 1 «Неон-аркада»</title>
+<style>
+:root{--bg:#07090f;--card:#0e1220;--fg:#e8ecf5;--muted:#8b93a7;--accent:#22d3ee;--accent2:#a78bfa;--border:#1c2336;--ok:#34d399;--err:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,rgba(167,139,250,.15),transparent),radial-gradient(900px 400px at 10% -10%,rgba(34,211,238,.12),transparent),var(--bg);color:var(--fg);font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;background:rgba(14,18,32,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);flex-wrap:wrap}
+h1{font-size:19px;margin:0;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid var(--border);background:transparent;color:var(--fg);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13px}
+.tab.on{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#06121a;border-color:transparent;font-weight:600}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap}
+.hbtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:10px;padding:6px 11px;cursor:pointer;font-size:12px}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.kpis{display:flex;gap:12px;padding:18px 24px;flex-wrap:wrap}
+.kpi{flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:0 0 24px rgba(34,211,238,.06)}
+.kpi b{font-size:24px;display:block;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding:0 24px 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card-top{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.genre{color:var(--muted);font-size:11px;margin-left:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:var(--muted)}
+.row b{color:var(--fg)}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#06121a;text-decoration:none;border-radius:9px;padding:5px 11px;font-size:12px;font-weight:600;border:0;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--fg)}
+section.panel{margin:0 24px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+h2{font-size:15px;margin:0 0 10px}
+table{border-collapse:collapse;font-size:12px;width:100%}
+td,th{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-weight:600}
+.gbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+.gbar .gt{flex:1;background:#141a2c;border-radius:6px;height:12px;overflow:hidden}
+.gbar .gf{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+footer{margin-top:auto;position:sticky;bottom:0;background:rgba(14,18,32,.9);border-top:1px solid var(--border);color:var(--muted);font-size:11px;padding:8px 24px}
+#toasts{position:fixed;right:16px;bottom:44px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:#111827;border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>drmAIcu Studio</h1><div class="sub">10 игр · build 0656ae2 · 21:40</div></div>
+  <div class="tabs"><button class="tab on">🎮 Игры</button><button class="tab">📊 Рынок</button></div>
+  <div class="hbtns"><button class="hbtn">🔄</button><button class="hbtn">QA</button><button class="hbtn">CI · 0</button><button class="hbtn">⏱ авто вкл</button><button class="hbtn">🌙</button></div>
+</header>
+<div class="kpis">
+  <div class="kpi"><b>10/10</b><span>игр</span></div>
+  <div class="kpi"><b>10</b><span>PR</span></div>
+  <div class="kpi"><b>10/10</b><span>CI зелёный</span></div>
+  <div class="kpi"><b>3</b><span>P0 GO</span></div>
+  <div class="kpi"><b>1.24x</b><span>ROI</span></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="card-top"><span class="dot" style="color:var(--ok);background:var(--ok)"></span><b>g01 · Звёздная кузня</b><span class="genre">clicker</span></div>
+  <div class="row"><span>PR <b>#1</b></span><span>CI <b style="color:var(--ok)">success</b></span><span>merge <b>готов</b></span><span>публикация <b style="color:var(--ok)">GO</b></span></div>
+  <div class="row"><button class="btn">Опубликовать</button><button class="btn ghost">Снять</button><a class="btn ghost" href="#">Игра →</a></div></div>
+  <div class="card"><div class="card-top"><span class="dot" style="color:var(--err);background:var(--err)"></span><b>g10 · Lucky Chests</b><span class="genre">casino-like</span></div>
+  <div class="row"><span>PR <b>#10</b></span><span>CI <b style="color:var(--err)">failure</b></span><span>публикация <b style="color:var(--err)">NO-GO</b></span></div>
+  <div class="row"><button class="btn">Опубликовать</button><button class="btn ghost">Снять</button></div></div>
+  <div class="card"><div class="card-top"><span class="dot" style="color:var(--ok);background:var(--ok)"></span><b>g03 · Egg Hatch</b><span class="genre">hatch</span></div>
+  <div class="row"><span>PR <b>#3</b></span><span>CI <b style="color:var(--ok)">success</b></span><span>публикация <b style="color:var(--ok)">GO</b></span></div></div>
+</div>
+<section class="panel"><h2>📊 Рынок — жанры (ΣCCU)</h2>
+  <div class="gbar"><span style="width:130px">Simulation</span><span class="gt"><span class="gf" style="width:100%"></span></span><span style="width:170px;text-align:right;color:var(--muted)">CCU 812K · визиты 9.1B</span></div>
+  <div class="gbar"><span style="width:130px">Action</span><span class="gt"><span class="gf" style="width:72%"></span></span><span style="width:170px;text-align:right;color:var(--muted)">CCU 590K · 5.4B</span></div>
+  <div class="gbar"><span style="width:130px">Survival</span><span class="gt"><span class="gf" style="width:41%"></span></span><span style="width:170px;text-align:right;color:var(--muted)">CCU 334K · 3.8B</span></div>
+</section>
+<footer>⏱ 21:40 · build 0656ae2 · игр 10 · PR 10 · CI 10/10 · api gh · <span style="color:var(--ok)">● сервер 127.0.0.1:8377</span></footer>
+<div id="toasts"><div class="toast">QA: OK, все ветки зелёные</div></div>
+</body>
+</html>
