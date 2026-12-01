@@ -208,3 +208,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Корень прошлых «PR 0/CI 0»: разбор JSON шёл через python3, которого нет в PATH на машине пользователя; чисто-git части (даты, GO?) при этом работали.
 - gh-pages теперь содержит panel-data.tsv (строки meta/branch/pr/run/issue с табами) — парсится через awk, без python. export-data.sh files пишет оба файла; nightly кладёт оба.
 - studio.sh: если panel-data.tsv свежее 24ч (meta.generated_at) — API-запросы pulls/runs/issues/rate_limit вообще пропускаются, генерация ~2с; иначе API (gh/PAT/curl) с фолбэком на tsv/json. py() пробует python3, затем python. Без python в PATH — баннер с подсказкой установки; start.bat тоже проверяет.
+
+## D47 — Волна 29 (PAT из файла ~/.ghrules.txt + заметка про rulesets)
+- ghapi.sh: если DRM_GH_TOKEN не задан в env — читается из `$HOME/.ghrules.txt` (или `$USERPROFILE/.ghrules.txt`), обрезка CR/LF/пробелов. Токен идёт только в память процесса (Authorization header), никогда не выводится в логи и не попадает в репо (файл вне репо; CI secret-scan сканирует только файлы репо).
+- setenv-token.bat: set + setx (текущее окно и новые); предупреждение, что перевыпуск PAT отзывает старый (401 в старом окне).
+- Rulesets: на репо снят default-owner-approval (required_approving_review_count=0) — PR можно ready/merge без review; auto-ready.yml теперь отрабатывает; для squash auto-merge нужна галка Allow auto-merge в Settings → General → Pull requests.

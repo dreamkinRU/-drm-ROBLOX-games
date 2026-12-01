@@ -6,6 +6,12 @@ command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 && GH_SRC="gh"
 if [ "$GH_SRC" != "gh" ] && command -v curl >/dev/null 2>&1; then GH_SRC="curl"; fi
 GH_OK=0; [ "$GH_SRC" != "none" ] && GH_OK=1
 DRM_CACHE=${DRM_CACHE:-${TMPDIR:-/tmp}/drm-api-cache}
+# PAT: env DRM_GH_TOKEN или файл ~/.ghrules.txt (токен оттуда только в память, никогда не печатается и не коммитится)
+if [ -z "${DRM_GH_TOKEN:-}" ]; then
+  for tf in "$HOME/.ghrules.txt" "$USERPROFILE/.ghrules.txt"; do
+    if [ -f "$tf" ]; then DRM_GH_TOKEN=$(tr -d '\r\n \t' < "$tf"); break; fi
+  done
+fi
 api() {
   if [ "$GH_SRC" = "gh" ]; then gh api "repos/$REPO/$1" 2>/dev/null; return; fi
   [ "$GH_SRC" != "curl" ] && return 0
