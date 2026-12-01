@@ -181,7 +181,7 @@ except Exception: pass'
   fi
 }
 md_html() {
-  sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' | grep -v '^```' | head -n "$2" | sed ':a;N;$!ba;s/\n/<br>/g'
+  sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' | grep -v '^```' | head -n "$1" | sed ':a;N;$!ba;s/\n/<br>/g'
 }
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 sync_of() {
