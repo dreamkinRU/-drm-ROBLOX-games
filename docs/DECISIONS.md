@@ -233,3 +233,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - studio.sh: в карточке PR → ссылка /pull/N, CI → ссылка на последний run (ciu_of; формат runs branch/conclusion/url общий для live API и gh-pages tsv); в карточке команда публикации `tools\publish.bat <slug> [unpublish]` + `opencloud.sh ver <slug>`; новый раздел «7. Публикация игр и монетизация» (ручной publish по ToS + Open Cloud-автоматика) со списком GO-игр (GO_LIST) и ссылками: Rojo docs, Open Cloud keys, Creator Dashboard, DevEx, Open Cloud docs; раздел «Ссылки на настройки репо» перенумерован в «8».
 - Без изменений: схема panel-data.tsv (gh-pages не трогаем), замороженная ветка PR #11 (add0d18).
 - Ручной publish в Roblox остаётся ручным всегда (ToS); автоматика — только Open Cloud после publish (publish/unpublish place, ver, LB/meta/backup, frenzy/notice/config).
+
+## D52 — Волна 34 (CI/алерты — за кнопкой в шапке)
+- studio.sh: секция «CI и алерты» (последние 12 run + открытые issues) теперь `display:none` и открывается кнопкой «CI · алерты» в header главной панели; бейдж `n_alerts = n_ci_fail + n_issues` (красный #dc2626 если >0, зелёный #16a34a если 0). KPI «CI зелёных» остаётся в ряду KPI. Тоггл — отдельный script-блок без зависимостей.
+- Принцип: по умолчанию видны только KPI + карточки игр; детали CI/issues — по клику.

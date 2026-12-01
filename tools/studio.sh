@@ -177,13 +177,14 @@ sync_of() {
   else echo "ветки нет на remote"; fi
 }
 
-n_games=0; n_pr=0; n_ci_ok=0; n_go=0; GO_LIST=""
+n_games=0; n_pr=0; n_ci_ok=0; n_go=0; GO_LIST=""; n_ci_fail=0
 ROWS=""
 while IFS='|' read -r slug name genre; do
   [ -n "$slug" ] || continue
   br="vibe/$slug-adb8c0"
   if printf '%s\n' "$branches" | grep -qx "$br"; then inrepo="да"; else inrepo="нет"; fi
   ci=$(ci_of "$slug"); [ -n "$ci" ] || ci="—"
+  [ "$ci" = "failure" ] && n_ci_fail=$((n_ci_fail + 1))
   [ "$ci" = "success" ] && n_ci_ok=$((n_ci_ok + 1))
   pr=$(pr_of "$slug"); [ -n "$pr" ] || pr="—"
   [ "$pr" != "—" ] && n_pr=$((n_pr + 1))
@@ -262,6 +263,9 @@ except Exception: pass' | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li
   fi
 fi
 [ -n "$issues_html" ] || issues_html="<li>нет открытых issues</li>"
+n_issues=$(printf '%s\n' "$issues_html" | grep -c '<li><a' || true)
+n_alerts=$((n_ci_fail + n_issues))
+if [ "$n_alerts" -gt 0 ]; then alertc="#dc2626"; else alertc="#16a34a"; fi
 
 cat > "$OUT" <<HTML
 <!DOCTYPE html>
@@ -277,6 +281,8 @@ cat > "$OUT" <<HTML
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+#ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#ciBadge{color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
 .kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:140px}
 .kpi b{font-size:22px;display:block} .kpi span{color:var(--muted);font-size:12px}
@@ -295,7 +301,10 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
 <body>
 <header>
   <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
-  <button id="themeBtn">🌙 тёмная</button>
+  <div style="display:flex;gap:8px">
+    <button id="ciBtn" title="Последние запуски CI + открытые issues">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button>
+    <button id="themeBtn">🌙 тёмная</button>
+  </div>
 </header>
 $BANNER
 <div class="kpis">
@@ -306,7 +315,7 @@ $BANNER
   <div class="kpi"><b>—</b><span>Earned Robux (Open Cloud)</span></div>
   <div class="kpi"><b id="kpi-roi">—</b><span>ROI портфеля</span></div>
 </div>
-<section class="manual"><h2>CI и алерты</h2><div class="row">
+<section class="manual" id="ciPanel" style="display:none"><h2>CI и алерты <span class="muted">(последние 12 запусков + открытые issues — открывается кнопкой в шапке)</span></h2><div class="row">
 <div style="flex:1;min-width:340px"><b>Последние запуски CI</b><table>$runs_html</table></div>
 <div style="flex:1;min-width:340px"><b>Открытые issues (ci-alert / stale)</b><ul>$issues_html</ul></div>
 </div></section>
@@ -424,6 +433,9 @@ $BANNER
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
 b.onclick=function(){set(h.getAttribute('data-theme')==='dark'?'light':'dark')};
 try{var t=localStorage.getItem('studio-theme');if(t)set(t)}catch(e){}})();
+</script>
+<script>
+(function(){var b=document.getElementById('ciBtn'),p=document.getElementById('ciPanel');if(!b||!p)return;b.onclick=function(){p.style.display=(p.style.display==='none')?'block':'none';};})();
 </script>
 <script>
 (function(){var S=["g01-star-forge","g02-lava-obby","g03-egg-hatch","g04-factory","g05-tower-defense","g06-pizza-sim","g07-prison-escape","g08-arena-pvp","g09-race","g10-lucky-chests"],sp=0,ea=0;
