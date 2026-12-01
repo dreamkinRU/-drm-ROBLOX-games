@@ -321,7 +321,7 @@ cat > "$OUT" <<HTML
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--accent2:#8b5cf6;--border:#e5e7eb}
 [data-theme="dark"]{--bg:#07090f;--card:#0e1220;--fg:#e8ecf5;--muted:#8b93a7;--accent:#22d3ee;--accent2:#a78bfa;--border:#1c2336}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
-[data-theme="dark"] body{background:radial-gradient(1100px 520px at 75% -12%,rgba(167,139,250,.22),transparent),radial-gradient(850px 420px at 8% -10%,rgba(34,211,238,.18),transparent),radial-gradient(900px 500px at 50% 115%,rgba(34,211,238,.08),transparent),var(--bg)}
+[data-theme="dark"] body{background-color:var(--bg);background-image:radial-gradient(1100px 520px at 75% -12%,rgba(167,139,250,.22),transparent),radial-gradient(850px 420px at 8% -10%,rgba(34,211,238,.18),transparent),radial-gradient(900px 500px at 50% 115%,rgba(34,211,238,.08),transparent),linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);background-size:auto,auto,auto,44px 44px,44px 44px}
 #viewGames,#viewMkt{flex:1 0 auto;width:100%}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
 .toast{background:#111827;color:#f9fafb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;overflow-wrap:anywhere}
@@ -367,6 +367,20 @@ cat > "$OUT" <<HTML
 [data-theme="dark"] .gmodal-box{border:1px solid rgba(34,211,238,.3);box-shadow:0 0 60px rgba(34,211,238,.25)}
 [data-theme="dark"] a{color:var(--accent)}
 [data-theme="dark"] .toast{box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 18px rgba(34,211,238,.15)}
+[data-theme="dark"]{color-scheme:dark}
+.tabs{display:inline-flex;gap:3px;background:rgba(10,14,24,.75);border:1px solid rgba(34,211,238,.22);border-radius:22px;padding:3px}
+[data-theme="dark"] #tabGames,[data-theme="dark"] #mktBtn{border-color:transparent;background:transparent}
+[data-theme="dark"] .kpi,[data-theme="dark"] .card,[data-theme="dark"] section.manual{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,rgba(34,211,238,.5),rgba(167,139,250,.5)) border-box}
+[data-theme="dark"] .card{border-radius:16px}
+[data-theme="dark"] .card:hover{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#22d3ee,#a78bfa) border-box}
+[data-theme="dark"] .logo{font-weight:700}
+[data-theme="dark"] .kpi b{font-weight:700}
+[data-theme="dark"] .card-top b{font-size:14px}
+[data-theme="dark"] .genre{background:rgba(34,211,238,.12);border-radius:20px;padding:2px 10px;color:var(--accent)}
+[data-theme="dark"] .row{color:var(--muted)}
+[data-theme="dark"] .row b{color:var(--fg)}
+[data-theme="dark"] th{color:var(--muted);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em}
+[data-theme="dark"] code{background:rgba(34,211,238,.08);color:var(--accent)}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -429,7 +443,7 @@ footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px
   <div style="display:flex;gap:8px">
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
-    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <button id="tabGames" class="on" data-tip="Вкладка «Игры» — карточки g01–g10, CI, PR, публикации">🎮 игры</button> <button id="mktBtn" data-tip="Рынок Roblox (чужие игры): топ-списки, жанры, онлайн CCU, визиты всего, рейтинг. DAU/WAU Roblox не отдаёт — панель замеряет ΣCCU каждые 60с (сэмплы 7д). Нужен сервер start.bat (/rbx прокси к публичным API).">📊 рынок</button> <span id="updNote" class="muted" style="font-size:12px"></span>
+    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <div class="tabs"><button id="tabGames" class="on" data-tip="Вкладка «Игры» — карточки g01–g10, CI, PR, публикации">🎮 игры</button> <button id="mktBtn" data-tip="Рынок Roblox (чужие игры): топ-списки, жанры, онлайн CCU, визиты всего, рейтинг. DAU/WAU Roblox не отдаёт — панель замеряет ΣCCU каждые 60с (сэмплы 7д). Нужен сервер start.bat (/rbx прокси к публичным API).">📊 рынок</button></div> <span id="updNote" class="muted" style="font-size:12px"></span>
     <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">☀️ светлая</button>
   </div>
 </header>
@@ -803,7 +817,7 @@ print(json.dumps(pts))
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#fff;--muted:#6b7280;--accent:#2563eb;--accent2:#8b5cf6;--border:#e5e7eb}
 [data-theme="dark"]{--bg:#07090f;--card:#0e1220;--fg:#e8ecf5;--muted:#8b93a7;--accent:#22d3ee;--accent2:#a78bfa;--border:#1c2336}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
-[data-theme="dark"] body{background:radial-gradient(1100px 520px at 75% -12%,rgba(167,139,250,.22),transparent),radial-gradient(850px 420px at 8% -10%,rgba(34,211,238,.18),transparent),radial-gradient(900px 500px at 50% 115%,rgba(34,211,238,.08),transparent),var(--bg)}
+[data-theme="dark"] body{background-color:var(--bg);background-image:radial-gradient(1100px 520px at 75% -12%,rgba(167,139,250,.22),transparent),radial-gradient(850px 420px at 8% -10%,rgba(34,211,238,.18),transparent),radial-gradient(900px 500px at 50% 115%,rgba(34,211,238,.08),transparent),linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);background-size:auto,auto,auto,44px 44px,44px 44px}
 #viewGames,#viewMkt{flex:1 0 auto;width:100%}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
 .toast{background:#111827;color:#f9fafb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;overflow-wrap:anywhere}
@@ -849,6 +863,20 @@ print(json.dumps(pts))
 [data-theme="dark"] .gmodal-box{border:1px solid rgba(34,211,238,.3);box-shadow:0 0 60px rgba(34,211,238,.25)}
 [data-theme="dark"] a{color:var(--accent)}
 [data-theme="dark"] .toast{box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 18px rgba(34,211,238,.15)}
+[data-theme="dark"]{color-scheme:dark}
+.tabs{display:inline-flex;gap:3px;background:rgba(10,14,24,.75);border:1px solid rgba(34,211,238,.22);border-radius:22px;padding:3px}
+[data-theme="dark"] #tabGames,[data-theme="dark"] #mktBtn{border-color:transparent;background:transparent}
+[data-theme="dark"] .kpi,[data-theme="dark"] .card,[data-theme="dark"] section.manual{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,rgba(34,211,238,.5),rgba(167,139,250,.5)) border-box}
+[data-theme="dark"] .card{border-radius:16px}
+[data-theme="dark"] .card:hover{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#22d3ee,#a78bfa) border-box}
+[data-theme="dark"] .logo{font-weight:700}
+[data-theme="dark"] .kpi b{font-weight:700}
+[data-theme="dark"] .card-top b{font-size:14px}
+[data-theme="dark"] .genre{background:rgba(34,211,238,.12);border-radius:20px;padding:2px 10px;color:var(--accent)}
+[data-theme="dark"] .row{color:var(--muted)}
+[data-theme="dark"] .row b{color:var(--fg)}
+[data-theme="dark"] th{color:var(--muted);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em}
+[data-theme="dark"] code{background:rgba(34,211,238,.08);color:var(--accent)}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:18px;margin:0} .muted{color:var(--muted);font-size:13px}
 main{padding:18px 22px;max-width:860px}
