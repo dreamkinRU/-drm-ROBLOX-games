@@ -14,6 +14,8 @@ if not defined PY where python >nul 2>&1 && set "PY=python"
 if not defined PY for /d %%d in ("%LOCALAPPDATA%\Programs\Python\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
 if not defined PY for /d %%d in ("%ProgramFiles%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
 if not defined PY for /d %%d in ("%ProgramFiles(x86)%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
+if not defined PY if exist "%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe" set "PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe"
+if not defined PY if exist "%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe" set "PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe"
 
 if not defined PY (
   echo Python не найден в PATH и в типовых папках.

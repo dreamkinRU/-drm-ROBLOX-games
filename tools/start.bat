@@ -67,16 +67,20 @@ if exist studio.html (
   if not defined PY for /d %%d in ("%LOCALAPPDATA%\Programs\Python\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
   if not defined PY for /d %%d in ("%ProgramFiles%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
   if not defined PY for /d %%d in ("%ProgramFiles(x86)%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
+  if not defined PY if exist "%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe" set "PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe"
+  if not defined PY if exist "%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe" set "PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe"
   if defined PY (
-    echo Запускаю локальный сервер панели 127.0.0.1:%PORT% ...
+    if not exist logs mkdir logs
+    echo Запускаю локальный сервер панели 127.0.0.1:%PORT% ... лог: logs\serve.log
     set "DRM_SKIP_GEN=1"
-    start /min "" "%PY%" tools\serve.py
+    start /min "" cmd /c ""%PY%" tools\serve.py >> logs\serve.log 2>&1"
     "%PY%" tools\wait-serve.bat "%PY%" %PORT%
     if not errorlevel 1 (
       echo Открываю http://127.0.0.1:%PORT%/ в браузере... build %VER%
       start "" "http://127.0.0.1:%PORT%/"
     ) else (
-      echo Сервер не поднялся — открываю файл напрямую
+      echo Сервер не поднялся — открываю файл напрямую; ниже лог сервера
+      type logs\serve.log 2>nul
       start "" "studio-v%VER%.html"
     )
   ) else (

@@ -495,7 +495,7 @@ fetch('/regen').then(function(){location.reload()});return}
 setBtn('🔄 '+d.new);
 note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
-}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' — панель открыта как файл? запусти tools/start.bat или tools/serve.bat (нужен Python)');b.disabled=false})}})();
+}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти tools/serve.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
 </script>
 </body>
 </html>
@@ -636,7 +636,7 @@ fetch('/regen').then(function(){location.reload()});return}
 setBtn('🔄 '+d.new);
 note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
-}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' — панель открыта как файл? запусти tools/start.bat или tools/serve.bat (нужен Python)');b.disabled=false})}})();
+}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти tools/serve.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
 </script>
 </body></html>
 HTML2

@@ -260,3 +260,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Fix: tools\serve.bat (отдельный лаунчер сервера, видимое окно, Поиск python: PATH + %LOCALAPPDATA%\Programs\Python\Python3* + %ProgramFiles%\Python3* + (x86)); start.bat — тот же доп. поиск. Без Python панель остаётся файлом, кнопка внятно подсказывает.
 - serve.py: git() ходит с GIT_TERMINAL_PROMPT=0 и GIT_OPTIONAL_LOCKS=0 (промпт логина не может подвесить /update в невидимом окне); /update возвращает поле log (хвост stderr/stdout fetch+pull) — видно в подсказке кнопки.
 - JS кнопки (главная + game): фидбэк на самой кнопке («🔄 проверяю...» → «🔄 old → new» / «🔄 build»), AbortController 180с, в catch — HTTP-статус и подсказка про serve.bat; текст с прямым слэшем tools/serve.bat (в JS-строке обратный слэш съедался: toolsstart.bat).
+
+## D57 — Волна 39 (диагностика «Failed to fetch»: file:// vs мёртвый сервер)
+- Симптом: кнопка «Обновить» → «ошибка: Failed to fetch». fetch падает на file:// (или если сервер умер после открытия страницы). Fix: в note ошибки добавлен location.href — сразу видно, откуда открыта панель.
+- start.bat: сервер стартует через `cmd /c "... serve.py >> logs\serve.log 2>&1"` (лог в logs/, уже в .gitignore); при фейле wait-serve.bat лог печатается в консоль перед фолбэком на файл. Поиск python расширен: %LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe/python.exe (Microsoft Store) — в start.bat и serve.bat.
+- serve.py: main() обёрнут в try/except с traceback → попадает в serve.log.
