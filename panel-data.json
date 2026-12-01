@@ -1,9 +1,620 @@
 {
-"generated_at": "2026-12-01T00:02:52Z",
-"branches": [{"name":"vibe/g01-star-forge-adb8c0","sha":"ad56199f80e103ccdeea2e162bab513c1edead0a","date":"2026-11-30T20:17:20Z"},{"name":"vibe/g02-lava-obby-adb8c0","sha":"440c4f52e084979e9ad2d2166d9016e3651a536c","date":"2026-11-30T20:17:24Z"},{"name":"vibe/g03-egg-hatch-adb8c0","sha":"8ee11a4d14c2f8ef7fa3b5761a13073c9246a3c2","date":"2026-11-30T20:17:27Z"},{"name":"vibe/g04-factory-adb8c0","sha":"f4c8d38e6e0aae93224cbe0c9b13733434004c28","date":"2026-11-30T20:17:31Z"},{"name":"vibe/g05-tower-defense-adb8c0","sha":"6465f31113cef0836e3526cd89a63239da34e99f","date":"2026-11-30T20:17:34Z"},{"name":"vibe/g06-pizza-sim-adb8c0","sha":"0e23bf40fdee072ac17ec7c27a37481acbfec84f","date":"2026-11-30T20:17:38Z"},{"name":"vibe/g07-prison-escape-adb8c0","sha":"ca7ab04c80329a2d2136c986fe51f66dac70579d","date":"2026-11-30T20:17:41Z"},{"name":"vibe/g08-arena-pvp-adb8c0","sha":"73a5fadddabf24922473f522eb9c593676d14d55","date":"2026-11-30T20:17:45Z"},{"name":"vibe/g09-race-adb8c0","sha":"6d08c55961435d85d99a9ec788187fb258250e1d","date":"2026-11-30T20:17:50Z"},{"name":"vibe/g10-lucky-chests-adb8c0","sha":"d10ad4b177c032d065bdba592f2b04f86bab0503","date":"2026-11-30T20:17:55Z"}],
-"prs": [{"head": "dependabot/github_actions/actions/checkout-7", "number": 15, "title": "chore(deps): bump actions/checkout from 4 to 7", "draft": false}, {"head": "dependabot/github_actions/actions/upload-artifact-7", "number": 14, "title": "chore(deps): bump actions/upload-artifact from 4 to 7", "draft": false}, {"head": "vibe/g10-lucky-chests-adb8c0", "number": 10, "title": "feat(g10-lucky-chests): \u0421\u0443\u043d\u0434\u0443\u043a\u0438 \u0443\u0434\u0430\u0447\u0438 \u2014 \u043a\u0430\u0437\u0443\u0430\u043b (pity x5) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g09-race-adb8c0", "number": 9, "title": "feat(g09-race): \u041d\u0435\u043e\u043d\u043e\u0432\u044b\u0439 \u0433\u0440\u0430\u043d-\u043f\u0440\u0438 \u2014 \u0433\u043e\u043d\u043a\u0438 (\u0440\u0435\u043a\u043e\u0440\u0434\u044b PB) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g08-arena-pvp-adb8c0", "number": 8, "title": "feat(g08-arena-pvp): \u0410\u0440\u0435\u043d\u0430 \u2014 PvP (killstreak) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g07-prison-escape-adb8c0", "number": 7, "title": "feat(g07-prison-escape): \u041f\u043e\u0431\u0435\u0433 \u0438\u0437 \u0421\u0435\u0440\u043e\u0439 \u0431\u0430\u0448\u043d\u0438 \u2014 escape \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g06-pizza-sim-adb8c0", "number": 6, "title": "feat(g06-pizza-sim): \u041f\u0438\u0446\u0446\u0435\u0440\u0438\u044f \u2014 \u0441\u0438\u043c\u0443\u043b\u044f\u0442\u043e\u0440 (VIP-\u0437\u0430\u043a\u0430\u0437\u044b) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g05-tower-defense-adb8c0", "number": 5, "title": "feat(g05-tower-defense): \u0411\u0430\u0448\u043d\u0438 \u0437\u0432\u0451\u0437\u0434\u043d\u043e\u0433\u043e \u0444\u0440\u043e\u043d\u0442\u0430 \u2014 TD (\u0431\u043e\u0441\u0441\u044b) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g04-factory-adb8c0", "number": 4, "title": "feat(g04-factory): \u0424\u0430\u0431\u0440\u0438\u043a\u0430 \u0437\u0432\u0451\u0437\u0434 \u2014 \u0442\u0430\u0439\u043a\u0443\u043d (tiers 4\u20135) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g03-egg-hatch-adb8c0", "number": 3, "title": "feat(g03-egg-hatch): \u042f\u0439\u0446\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u0438\u0442\u043e\u043c\u0446\u044b (\u0442\u0430\u0439\u043c\u0435\u0440\u044b \u0432\u044b\u043b\u0443\u043f\u043b\u0435\u043d\u0438\u044f) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g02-lava-obby-adb8c0", "number": 2, "title": "feat(g02-lava-obby): \u041b\u0430\u0432\u043e\u0432\u044b\u0439 \u043f\u043e\u0434\u044a\u0451\u043c \u2014 \u043e\u0431\u0431\u0438 (skip-\u0447\u0435\u043a\u043f\u043e\u0438\u043d\u0442) \u2014 Roblox MVP + premium layer", "draft": true}, {"head": "vibe/g01-star-forge-adb8c0", "number": 1, "title": "feat(g01-star-forge): \u0417\u0432\u0451\u0437\u0434\u043d\u0430\u044f \u043a\u0443\u0437\u043d\u044f \u2014 \u043a\u043b\u0438\u043a\u0435\u0440 (\u0440\u0435\u0431\u0438\u0440\u0442, \u0437\u043e\u043b\u043e\u0442\u043e\u0439 \u043b\u0438\u0432\u0435\u043d\u044c) \u2014 Roblox MVP + premium layer", "draft": true}]
-,
-"runs": [{"branch": "gh-pages", "conclusion": null, "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541868986"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541116602"}, {"branch": "dependabot/github_actions/actions/upload-artifact-7", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541092035"}, {"branch": "dependabot/github_actions/actions/upload-artifact-7", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541092024"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541013575"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540856439"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540843307"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540820569"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540816250"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539094445"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539094001"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539069534"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539064669"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536065423"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536055233"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536030024"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536021708"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534050932"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534047756"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534028478"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534022675"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534022476"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534016177"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46533993788"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46533989139"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531302004"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531290627"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531267791"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531262473"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528084896"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528056330"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528031892"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528026760"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527185544"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527180534"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527149960"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527146718"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524927403"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524910537"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524879072"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524874720"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522068269"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522063611"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522036166"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522030825"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521291476"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521284921"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521262316"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521256394"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519490658"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519488873"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519463334"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519457274"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517164807"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517161010"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517135981"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517130809"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514296163"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514277830"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514253030"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514249899"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509176373"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509176227"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509144234"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509139775"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508243183"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508229185"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508206034"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508203367"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506991160"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506976023"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506947607"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506942812"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504642881"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504622871"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504607080"}, {"branch": "vibe/g10-lucky-chests-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504594388"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504592248"}, {"branch": "vibe/g09-race-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504584417"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504576089"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504574787"}, {"branch": "vibe/g08-arena-pvp-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504568964"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504559730"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504559656"}, {"branch": "vibe/g07-prison-escape-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504554823"}, {"branch": "vibe/g06-pizza-sim-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504541077"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504536476"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504532620"}, {"branch": "vibe/g05-tower-defense-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504530928"}, {"branch": "vibe/g04-factory-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504519978"}, {"branch": "vibe/g03-egg-hatch-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504510392"}, {"branch": "vibe/g02-lava-obby-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504500859"}, {"branch": "vibe/g01-star-forge-adb8c0", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504490854"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503954815"}, {"branch": "main", "conclusion": "skipped", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503946532"}, {"branch": "main", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503901517"}, {"branch": "vibe/studio-panel-2fbc9b", "conclusion": "success", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503895193"}, {"branch": "vibe/g10-lucky-chests-adb8c0", "conclusion": "failure", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503838595"}, {"branch": "vibe/g09-race-adb8c0", "conclusion": "failure", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503829356"}, {"branch": "vibe/g08-arena-pvp-adb8c0", "conclusion": "failure", "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46503816668"}]
-,
-"issues": []
+ "generated_at": "2026-12-01T00:32:37Z",
+ "branches": [
+  {
+   "name": "vibe/g01-star-forge-adb8c0",
+   "sha": "ad56199f80e103ccdeea2e162bab513c1edead0a",
+   "date": "2026-11-30T20:17:20Z"
+  },
+  {
+   "name": "vibe/g02-lava-obby-adb8c0",
+   "sha": "440c4f52e084979e9ad2d2166d9016e3651a536c",
+   "date": "2026-11-30T20:17:24Z"
+  },
+  {
+   "name": "vibe/g03-egg-hatch-adb8c0",
+   "sha": "8ee11a4d14c2f8ef7fa3b5761a13073c9246a3c2",
+   "date": "2026-11-30T20:17:27Z"
+  },
+  {
+   "name": "vibe/g04-factory-adb8c0",
+   "sha": "f4c8d38e6e0aae93224cbe0c9b13733434004c28",
+   "date": "2026-11-30T20:17:31Z"
+  },
+  {
+   "name": "vibe/g05-tower-defense-adb8c0",
+   "sha": "6465f31113cef0836e3526cd89a63239da34e99f",
+   "date": "2026-11-30T20:17:34Z"
+  },
+  {
+   "name": "vibe/g06-pizza-sim-adb8c0",
+   "sha": "0e23bf40fdee072ac17ec7c27a37481acbfec84f",
+   "date": "2026-11-30T20:17:38Z"
+  },
+  {
+   "name": "vibe/g07-prison-escape-adb8c0",
+   "sha": "ca7ab04c80329a2d2136c986fe51f66dac70579d",
+   "date": "2026-11-30T20:17:41Z"
+  },
+  {
+   "name": "vibe/g08-arena-pvp-adb8c0",
+   "sha": "73a5fadddabf24922473f522eb9c593676d14d55",
+   "date": "2026-11-30T20:17:45Z"
+  },
+  {
+   "name": "vibe/g09-race-adb8c0",
+   "sha": "6d08c55961435d85d99a9ec788187fb258250e1d",
+   "date": "2026-11-30T20:17:50Z"
+  },
+  {
+   "name": "vibe/g10-lucky-chests-adb8c0",
+   "sha": "d10ad4b177c032d065bdba592f2b04f86bab0503",
+   "date": "2026-11-30T20:17:55Z"
+  }
+ ],
+ "prs": [
+  {
+   "head": "dependabot/github_actions/actions/checkout-7",
+   "number": 15,
+   "title": "chore(deps): bump actions/checkout from 4 to 7"
+  },
+  {
+   "head": "dependabot/github_actions/actions/upload-artifact-7",
+   "number": 14,
+   "title": "chore(deps): bump actions/upload-artifact from 4 to 7"
+  },
+  {
+   "head": "vibe/g10-lucky-chests-adb8c0",
+   "number": 10,
+   "title": "feat(g10-lucky-chests): Сундуки удачи — казуал (pity x5) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g09-race-adb8c0",
+   "number": 9,
+   "title": "feat(g09-race): Неоновый гран-при — гонки (рекорды PB) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g08-arena-pvp-adb8c0",
+   "number": 8,
+   "title": "feat(g08-arena-pvp): Арена — PvP (killstreak) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g07-prison-escape-adb8c0",
+   "number": 7,
+   "title": "feat(g07-prison-escape): Побег из Серой башни — escape — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g06-pizza-sim-adb8c0",
+   "number": 6,
+   "title": "feat(g06-pizza-sim): Пиццерия — симулятор (VIP-заказы) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g05-tower-defense-adb8c0",
+   "number": 5,
+   "title": "feat(g05-tower-defense): Башни звёздного фронта — TD (боссы) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g04-factory-adb8c0",
+   "number": 4,
+   "title": "feat(g04-factory): Фабрика звёзд — тайкун (tiers 4–5) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g03-egg-hatch-adb8c0",
+   "number": 3,
+   "title": "feat(g03-egg-hatch): Яйцеклад — питомцы (таймеры вылупления) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g02-lava-obby-adb8c0",
+   "number": 2,
+   "title": "feat(g02-lava-obby): Лавовый подъём — обби (skip-чекпоинт) — Roblox MVP + premium layer"
+  },
+  {
+   "head": "vibe/g01-star-forge-adb8c0",
+   "number": 1,
+   "title": "feat(g01-star-forge): Звёздная кузня — кликер (ребирт, золотой ливень) — Roblox MVP + premium layer"
+  }
+ ],
+ "runs": [
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544245860"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544242864"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544224010"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544218952"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542235561"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542235445"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542209225"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542204694"
+  },
+  {
+   "branch": "gh-pages",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541936956"
+  },
+  {
+   "branch": "gh-pages",
+   "conclusion": "cancelled",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541868986"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541116602"
+  },
+  {
+   "branch": "dependabot/github_actions/actions/upload-artifact-7",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541092035"
+  },
+  {
+   "branch": "dependabot/github_actions/actions/upload-artifact-7",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541092024"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541013575"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540856439"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540843307"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540820569"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540816250"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539094445"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539094001"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539069534"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539064669"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536065423"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536055233"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536030024"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536021708"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534050932"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534047756"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534028478"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534022675"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534022476"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534016177"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46533993788"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46533989139"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531302004"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531290627"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531267791"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531262473"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528084896"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528056330"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528031892"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528026760"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527185544"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527180534"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527149960"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527146718"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524927403"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524910537"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524879072"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524874720"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522068269"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522063611"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522036166"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522030825"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521291476"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521284921"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521262316"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521256394"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519490658"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519488873"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519463334"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519457274"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517164807"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517161010"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517135981"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517130809"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514296163"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514277830"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514253030"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514249899"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509176373"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509176227"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509144234"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509139775"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508243183"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508229185"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508206034"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508203367"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506991160"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506976023"
+  },
+  {
+   "branch": "main",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506947607"
+  },
+  {
+   "branch": "vibe/studio-panel-2fbc9b",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506942812"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504642881"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504622871"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504607080"
+  },
+  {
+   "branch": "vibe/g10-lucky-chests-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504594388"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504592248"
+  },
+  {
+   "branch": "vibe/g09-race-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504584417"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504576089"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504574787"
+  },
+  {
+   "branch": "vibe/g08-arena-pvp-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504568964"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504559730"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504559656"
+  },
+  {
+   "branch": "vibe/g07-prison-escape-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504554823"
+  },
+  {
+   "branch": "vibe/g06-pizza-sim-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504541077"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504536476"
+  },
+  {
+   "branch": "main",
+   "conclusion": "skipped",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504532620"
+  },
+  {
+   "branch": "vibe/g05-tower-defense-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504530928"
+  },
+  {
+   "branch": "vibe/g04-factory-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504519978"
+  },
+  {
+   "branch": "vibe/g03-egg-hatch-adb8c0",
+   "conclusion": "success",
+   "url": "https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504510392"
+  }
+ ],
+ "issues": []
 }
