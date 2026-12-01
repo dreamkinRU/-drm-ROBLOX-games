@@ -334,6 +334,9 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 .srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
 .srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
 #autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#mktBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#tabGames{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#mktBtn.on,#tabGames.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .card.alert{border-color:#dc2626;animation:alertPulse 1.6s infinite}
 @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 3px rgba(220,38,38,.5)}}
 #ciBadge.pulse{animation:badgePulse 1.5s infinite}
@@ -381,10 +384,11 @@ footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px
   <div style="display:flex;gap:8px">
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
-    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <button id="mktBtn" data-tip="Рынок Roblox (чужие игры): топ-списки, жанры, онлайн CCU, визиты всего, рейтинг. DAU/WAU Roblox не отдаёт — панель замеряет ΣCCU каждые 60с (сэмплы 7д). Нужен сервер start.bat (/rbx прокси к публичным API).">📊 рынок</button> <span id="updNote" class="muted" style="font-size:12px"></span>
+    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <button id="tabGames" class="on" data-tip="Вкладка «Игры» — карточки g01–g10, CI, PR, публикации">🎮 игры</button> <button id="mktBtn" data-tip="Рынок Roblox (чужие игры): топ-списки, жанры, онлайн CCU, визиты всего, рейтинг. DAU/WAU Roblox не отдаёт — панель замеряет ΣCCU каждые 60с (сэмплы 7д). Нужен сервер start.bat (/rbx прокси к публичным API).">📊 рынок</button> <span id="updNote" class="muted" style="font-size:12px"></span>
     <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
   </div>
 </header>
+<div id="viewGames">
 $BANNER
 <div class="kpis">
   <div class="kpi"><b>$n_games</b><span>игр в репозитории</span></div>
@@ -508,13 +512,15 @@ $BANNER
     </ul>
   </details>
 </section>
-<section class="manual" id="mktPanel" style="display:none"><h2>📊 Рынок Roblox — чужие игры <span class="muted">(публичные API Roblox через /rbx, кэш 5 мин, только чтение)</span></h2>
+<div id="viewMkt" style="display:none"><section class="manual" id="mktPanel"><h2>📊 Рынок Roblox — чужие игры <span class="muted">(публичные API Roblox через /rbx, кэш 5 мин, только чтение)</span></h2>
 <div class="row"><select id="mktSort" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px"></select> <button id="mktLoad" class="btn" style="margin-top:0">🔄 загрузить топ</button> <span id="mktNote" class="muted"></span></div>
 <div class="muted" style="font-size:12px">DAU/WAU Roblox публично не отдаёт. Панель замеряет суммарный онлайн (CCU) топа каждые 60с и хранит сэмплы 7 дней в localStorage — тренд и min/max/avg за 24ч/7д ниже.</div>
 <div id="mktCcu" class="muted" style="margin:6px 0"></div>
 <h4>Жанры: где сейчас игроки — ΣCCU и визиты по жанрам</h4><div id="mktGenres"></div>
 <h4>Топ игр выбранного списка</h4><div id="mktTable" class="muted">открой вкладку и нажми «🔄 загрузить топ»</div>
 </section>
+</div>
+</div>
 <footer>⏱ сборка $STAMP · build <b id="buildBtn" class="buildbtn" data-tip="клик — последние 10 коммитов (git log)">$VER</b><div id="buildHist" class="buildhist">$builds_html</div> · игр $n_games · PR $n_pr · CI <b style="color:$cicol">$n_ci_ok/$n_games</b> (падений $n_ci_fail) · issues $n_issues · алертов $n_alerts · api $GH_SRC · данные: GitHub API + локальный git ($ROOT) · sh tools/studio.sh · если build не сменился — Ctrl+F5 / «🔄 Обновить»</footer>
 <script>
 (function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
@@ -603,19 +609,25 @@ fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=fals
 .catch(function(e){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})();
 </script>
 <script>
-(function(){var b=document.getElementById('mktBtn'),p=document.getElementById('mktPanel');if(!b||!p)return;
-b.onclick=function(){var show=p.style.display==='none';p.style.display=show?'block':'none';if(show){loadSorts();sampleLoop()}};
+(function(){var tm=document.getElementById('mktBtn'),tg=document.getElementById('tabGames'),vg=document.getElementById('viewGames'),vm=document.getElementById('viewMkt');if(!tm||!vm)return;
+function show(mkt){vm.style.display=mkt?'block':'none';if(vg)vg.style.display=mkt?'none':'block';tm.classList.toggle('on',mkt);if(tg)tg.classList.toggle('on',!mkt);if(mkt){loadSorts();sampleLoop()}}
+tm.onclick=function(){show(vm.style.display==='none')};
+if(tg)tg.onclick=function(){show(false)};
 var SESS='';var tmpl='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx';for(var i=0;i<36;i++){var c=tmpl[i];SESS+=(c==='x'?(Math.random()*16|0).toString(16):(c==='y'?(Math.random()*16&0x3|0x8).toString(16):c))}
 function rbx(h,u){return fetch('/rbx?h='+h+'&u='+encodeURIComponent(u)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
 function fmt(n){n=+n||0;if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return ''+n}
 function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-var sortsLoaded=false;
-function loadSorts(){if(sortsLoaded)return;sortsLoaded=true;var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
+function loadSorts(){var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
+if(!sel||!note)return;
+if(sel.options.length)return;
 if(location.protocol!=='http:'){note.textContent='нужен сервер (start.bat) — /rbx прокси к публичным API Roblox';return}
 note.textContent='загружаю списки Roblox...';
-rbx('explore','v1/get-sorts?sessionId='+SESS).then(function(d){var list=(d.sorts||[]).filter(function(s){return s.sortId&&(s.gameSetTypeId||0)>0});
+rbx('explore','v1/get-sorts?sessionId='+SESS).then(function(d){var all=d.sorts||[];
+var list=all.filter(function(s){return s.sortId&&s.contentType==='Games'});
+if(!list.length)list=all.filter(function(s){return s.sortId&&s.sortId.indexOf('filters')!==0});
 list.slice(0,40).forEach(function(s){var o=document.createElement('option');o.value=s.sortId;o.textContent=s.sortDisplayName||s.sortId;sel.appendChild(o)});
-note.textContent='списков: '+list.length+' — выбери и жми «загрузить топ»'}).catch(function(e){note.textContent='ошибка get-sorts: '+e.message})}
+note.textContent='списков: '+list.length+' — грузим «'+(list.length?list[0].sortDisplayName||list[0].sortId:'')+'»...';
+if(list.length){sel.selectedIndex=0;loadTop()}}).catch(function(e){note.textContent='ошибка get-sorts: '+e.message+' — закрой и открой вкладку ещё раз'})}
 function loadTop(){var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
 if(location.protocol!=='http:'){note.textContent='нужен сервер (start.bat)';return}
 if(!sel.value){note.textContent='сначала выбери список';return}
@@ -638,7 +650,7 @@ var mx=arr.length?arr[0].ccu:1;
 gn.innerHTML=arr.map(function(a){return '<div class="gbar"><span class="gl" title="'+esc(a.g)+'">'+esc(a.g)+'</span><span class="gt"><span class="gf" style="width:'+Math.max(2,Math.round(100*a.ccu/mx))+'%"></span></span><span class="gv">CCU '+fmt(a.ccu)+' · визиты '+fmt(a.visits)+' · игр '+a.n+'</span></div>'}).join('')}
 var sampled=false;
 function sampleLoop(){if(sampled||location.protocol!=='http:')return;sampled=true;
-function one(){var sid=(document.getElementById('mktSort').value)||'top_rated';
+function one(){var sel=document.getElementById('mktSort');var sid=(sel&&sel.value)||'top-trending';
 rbx('explore','v1/get-sort-content?sessionId='+SESS+'&sortId='+encodeURIComponent(sid)+'&limit=30').then(function(d){var raw=d.games||d.content||[];if(raw.length&&raw[0].game)raw=raw.map(function(x){return x.game});store(raw.reduce(function(s,g){return s+(+g.playerCount||0)},0))}).catch(function(){})}
 function store(ccu){try{var k='drm-ccu-hist',h=JSON.parse(localStorage.getItem(k)||'[]');h.push([Date.now(),ccu]);h=h.filter(function(x){return x[0]>Date.now()-7*86400000});localStorage.setItem(k,JSON.stringify(h));paintCcu(h)}catch(e){}}
 function st(a){if(!a.length)return '—';var m=a.map(function(x){return x[1]});return 'min '+fmt(Math.min.apply(null,m))+' · max '+fmt(Math.max.apply(null,m))+' · avg '+fmt(Math.round(m.reduce(function(s,v){return s+v},0)/m.length))}
@@ -756,6 +768,9 @@ input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border
 .srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
 .srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
 #autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#mktBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#tabGames{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#mktBtn.on,#tabGames.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .card.alert{border-color:#dc2626;animation:alertPulse 1.6s infinite}
 @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 3px rgba(220,38,38,.5)}}
 #ciBadge.pulse{animation:badgePulse 1.5s infinite}
