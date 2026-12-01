@@ -203,8 +203,13 @@ def main():
         gen()
     LAST["sha"] = sha()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    try:
+        with open(os.path.join(ROOT, ".drm-serve.pid"), "w") as f:
+            f.write(str(os.getpid()))
+    except OSError:
+        pass
     log("drmAIcu Studio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
-    log("root=%s  log=%s" % (ROOT, LOGF))
+    log("root=%s  log=%s  pid=.drm-serve.pid" % (ROOT, LOGF))
     srv.serve_forever()
 
 

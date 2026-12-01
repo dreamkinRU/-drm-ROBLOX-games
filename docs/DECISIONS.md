@@ -288,3 +288,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D62 — Волна 44 (фикс стиля pub-кнопок + тултипы с результатами)
 - Баг стиля: pub-кнопки `<button class="btn pub-btn">` — .btn дал accent-фон, а длинный текст «Снять с публикации» без white-space:nowrap рос в высоту и ломал flex-ряд карточки. Fix: `button{font:inherit}` + `.pub-btn` outline (background var(--bg), border var(--border), nowrap, hover accent, :disabled opacity) — объявлен после .btn, выигрывает по порядку при равной специфичности.
 - Тултипы: начальный title у pub-кнопок и QA = «что делает»; после клика JS пишет результат в b.title (видно при наведении) и в #updNote. QA: title = состав qa-all.sh (lua_check + secret-scan + структура, ~10-30с) + где смотреть результат.
+
+## D63 — Волна 45 (один файл: update + restart сервера без окон)
+- start.bat стал единой точкой входа (паттерн из drmMoneyMaker): self-copy в %TEMP%\drm_start_run.bat и re-exec (git pull перезаписывает запущенный .bat на диске) → `git fetch --prune origin "+refs/heads/*:refs/remotes/origin/*"` + `git pull --ff-only` (двойные кавычки в cmd!) → генерация панели → `:findpy` → стоп старого сервера по `.drm-serve.pid` (taskkill /F), фолбэк — powershell Get-CimInstance по CommandLine LIKE '%serve.py%' → `start /b "" python -u tools\serve.py >nul 2>&1` (без окна; serve.py сам пишет logs\serve.log и .drm-serve.pid) → wait-serve (/ping) → `start "" http://127.0.0.1:%PORT%/`.
+- Fallback: нет python или сервер не поднялся → открывается studio-v<build>.html, лог печатается. watch-режим сохранён: `start.bat watch 60`.
+- serve.py: пишет pid в <ROOT>/.drm-serve.pid после bind; .gitignore += .drm-serve.pid. serve.bat — отладочный вариант с видимым окном.
