@@ -57,8 +57,21 @@ if errorlevel 1 (
 for /f "skip=3 delims=" %%f in ('dir /b /o:-d studio-v*.html 2^>nul') do del "%%f" 2>nul
 if exist studio.html (
   copy /y studio.html "studio-v%VER%.html" >nul
-  echo Открываю studio-v%VER%.html в браузере... build %VER%
-  start "" "studio-v%VER%.html"
+  set "PY="
+  where python3 >nul 2>&1 && set "PY=python3"
+  if not defined PY where python >nul 2>&1 && set "PY=python"
+  if not defined DRM_PORT set "DRM_PORT=8377"
+  if defined PY (
+    echo Запускаю локальный сервер панели 127.0.0.1:%DRM_PORT% ...
+    start /min "" "%PY%" tools\serve.py
+    timeout /t 3 >nul
+    echo Открываю http://127.0.0.1:%DRM_PORT%/ в браузере... build %VER%
+    start "" "http://127.0.0.1:%DRM_PORT%/"
+  ) else (
+    echo Python не найден — открываю файл напрямую; кнопка Обновить в шапке неактивна
+    echo Открываю studio-v%VER%.html в браузере... build %VER%
+    start "" "studio-v%VER%.html"
+  )
 ) else (
   echo studio.html не создался - смотри вывод выше.
   exit /b 1

@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+# serve.py — локальный loopback-сервер панели (только 127.0.0.1, порт DRM_PORT, по умолчанию 8377).
+#   GET /            — панель studio.html (перегенерируется при смене build)
+#   GET /ping        — {"ok":true,"build":...}
+#   GET /update      — git fetch --prune + pull --ff-only (как tools\update.bat) → {"updated":bool,"old":...,"new":...}
+#   GET /regen       — перегенерировать панель: sh tools/studio.sh studio.html
+#   GET /<file>      — статика из корня репо (game-*.html и т.п.), без выхода за пределы корня
+# Запуск: tools\start.bat поднимает автоматически; вручную: python tools\serve.py
+import json, os, shutil, socket, subprocess, sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.environ.get("DRM_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = int(os.environ.get("DRM_PORT", "8377"))
+OUT = os.path.join(ROOT, "studio.html")
+LAST = {"sha": None}
+
+
+def sh_cmd():
+    cands = [os.environ.get("DRM_SH"), shutil.which("sh")]
+    for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
+        if base:
+            cands.append(os.path.join(base, "Git", "bin", "sh.exe"))
+            cands.append(os.path.join(base, "Git", "usr", "bin", "sh.exe"))
+    la = os.environ.get("LOCALAPPDATA")
+    if la:
+        cands.append(os.path.join(la, "Programs", "Git", "bin", "sh.exe"))
+    for c in cands:
+        if c and os.path.isfile(c):
+            return c
+    return None
+
+
+def git(*args, timeout=90):
+    return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, timeout=timeout)
+
+
+def sha():
+    try:
+        return git("rev-parse", "--short", "HEAD").stdout.strip() or "local"
+    except Exception:
+        return "local"
+
+
+def gen():
+    sh = sh_cmd()
+    if not sh:
+        return False
+    env = dict(os.environ)
+    env["DRM_ROOT"] = ROOT
+    try:
+        r = subprocess.run([sh, os.path.join("tools", "studio.sh"), "studio.html"],
+                           cwd=ROOT, capture_output=True, text=True, env=env, timeout=240)
+        LAST["sha"] = sha()
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
+def do_update():
+    old = sha()
+    git("fetch", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=120)
+    git("pull", "--ff-only", timeout=120)
+    new = sha()
+    LAST["sha"] = None
+    return {"ok": True, "updated": new != old, "old": old, "new": new}
+
+
+CT = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+      ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+      ".png": "image/png", ".svg": "image/svg+xml", ".md": "text/markdown; charset=utf-8"}
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _file(self, f):
+        if not os.path.isfile(f):
+            self._json({"ok": False, "error": "not found"}, 404)
+            return
+        b = open(f, "rb").read()
+        self.send_response(200)
+        self.send_header("Content-Type", CT.get(os.path.splitext(f)[1].lower(), "application/octet-stream"))
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        p = self.path.split("?")[0]
+        if p == "/ping":
+            self._json({"ok": True, "build": sha(), "root": ROOT})
+        elif p == "/update":
+            try:
+                self._json(do_update())
+            except Exception as e:
+                self._json({"ok": False, "error": str(e)}, 500)
+        elif p == "/regen":
+            self._json({"ok": gen(), "build": sha()})
+        elif p in ("/", "", "/studio.html"):
+            if LAST["sha"] != sha():
+                gen()
+            self._file(OUT)
+        else:
+            f = os.path.normpath(os.path.join(ROOT, p.lstrip("/")))
+            if f.startswith(ROOT) and os.path.isfile(f):
+                self._file(f)
+            else:
+                self._json({"ok": False, "error": "not found"}, 404)
+
+
+def main():
+    s = socket.socket()
+    s.settimeout(1)
+    try:
+        s.connect(("127.0.0.1", PORT))
+        busy = True
+    except OSError:
+        busy = False
+    finally:
+        s.close()
+    if busy:
+        try:
+            import urllib.request
+            urllib.request.urlopen("http://127.0.0.1:%d/ping" % PORT, timeout=2)
+            print("serve.py: сервер уже запущен — http://127.0.0.1:%d/" % PORT)
+            return
+        except Exception:
+            print("serve.py: порт %d занят чужим процессом — выход" % PORT)
+            sys.exit(1)
+    gen()
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    print("drmAIcu Studio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
+    print("root=%s" % ROOT)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

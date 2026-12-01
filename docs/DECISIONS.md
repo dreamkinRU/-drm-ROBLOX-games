@@ -243,3 +243,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - tools/merge-ready.sh + merge-ready.bat [--do]: список PR (open + последний run ветки success + mergeable=true) или squash-merge каждого; ветки опрашиваются per-branch (как в export-data.sh). Mutating-вызов — новый apip() в ghapi.sh (gh: `gh api --method PUT --input -`; curl: -X PUT -d с PAT-кандидатами, 401 → следующий токен; токен только в памяти).
 - .github/workflows/ci-alert.yml: webhook-шаг теперь format-aware — Telegram (api.telegram.org, chat_id из secret DRM_ALERT_CHAT_ID), Discord ({"content":...}), прочее — Slack-формат ({"text":...}); secret не в `if` (через env), URL не логируется.
 - Замороженная ветка PR #11 не тронута; схема panel-data.tsv не менялась.
+
+## D54 — Волна 36 (кнопка «Обновить» в шапке + локальный loopback-сервер)
+- tools/serve.py (stdlib only, ThreadingHTTPServer на 127.0.0.1:DRM_PORT=8377): /ping, /update (git fetch --prune origin +refs/heads/*:refs/remotes/origin/* + pull --ff-only — строго pull-only, push не делаем никогда), /regen (sh tools/studio.sh studio.html), / и статика файлов из корня репо с guard normpath().startswith(ROOT) от path traversal. Никаких внешних интерфейсов — только loopback.
+- studio.sh: кнопка «🔄 Обновить» в шапке главной панели и game-страниц; JS: fetch /update → если updated → fetch /regen → location.reload(); иначе «уже свежая версия, build …»; при file:// (без сервера) — подсказка «открой через tools\start.bat». GET / регенерирует панель при смене sha.
+- start.bat: при наличии python поднимает `start /min python tools\serve.py` и открывает http://127.0.0.1:%DRM_PORT%/; без python — прежнее открытие studio-v<build>.html.
+- serve.py при занятом порте проверяет /ping: свой сервер — печатает URL и выходит; чужой процесс — выход с ошибкой.

@@ -301,6 +301,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #ciBadge{color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
 .kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:140px}
@@ -321,7 +322,8 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
 <header>
   <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
   <div style="display:flex;gap:8px">
-    <button id="ciBtn" title="Последние запуски CI + открытые issues">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button>
+    <button id="updBtn" title="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
+    <button id="ciBtn" title="Последние запуски CI + открытые issues">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
     <button id="themeBtn">🌙 тёмная</button>
   </div>
 </header>
@@ -478,6 +480,16 @@ sel.onchange=apply;apply()})();
 (function(){document.querySelectorAll('.pubck-info').forEach(function(el){var s=el.getAttribute('data-slug'),t=el.getAttribute('data-total');
 try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='чек-лист: '+st.length+'/'+(t||'?')}catch(e){el.textContent='чек-лист: —'}})})();
 </script>
+<script>
+(function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
+function note(t){if(n)n.textContent=t}
+b.onclick=function(){b.disabled=true;note('проверяю обновления...');
+fetch('/update').then(function(r){return r.json()}).then(function(d){
+if(d.updated){note('обновлено: '+d.old+' → '+d.new+'; перегенерирую панель...');
+fetch('/regen').then(function(){location.reload()});return}
+note('уже свежая версия, build '+d.new);b.disabled=false
+}).catch(function(){note('сервер не отвечает — открой панель через tools\\start.bat, http://127.0.0.1');b.disabled=false})}})();
+</script>
 </body>
 </html>
 HTML
@@ -556,12 +568,13 @@ main{padding:18px 22px;max-width:860px}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px}
 input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:130px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+#updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 li{font-size:13px;margin:3px 0}
 </style></head>
 <body>
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
 <div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver · build: $VER ($STAMP)</div></div>
-<button id="themeBtn">🌙 тёмная</button></header>
+<div style="display:flex;gap:8px;align-items:center"><button id="updBtn" title="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button> <button id="themeBtn">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>
@@ -600,6 +613,16 @@ function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++});if(prog)prog
 try{var st=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b){if(st.indexOf(b.getAttribute('data-n'))>=0)b.checked=true})}catch(e){}
 boxes.forEach(function(b){b.onchange=function(){var st=[];boxes.forEach(function(x){if(x.checked)st.push(x.getAttribute('data-n'))});try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}upd()}});
 upd()})();
+</script>
+<script>
+(function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
+function note(t){if(n)n.textContent=t}
+b.onclick=function(){b.disabled=true;note('проверяю обновления...');
+fetch('/update').then(function(r){return r.json()}).then(function(d){
+if(d.updated){note('обновлено: '+d.old+' → '+d.new+'; перегенерирую панель...');
+fetch('/regen').then(function(){location.reload()});return}
+note('уже свежая версия, build '+d.new);b.disabled=false
+}).catch(function(){note('сервер не отвечает — открой панель через tools\\start.bat, http://127.0.0.1');b.disabled=false})}})();
 </script>
 </body></html>
 HTML2
