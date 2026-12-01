@@ -44,4 +44,9 @@ apic() {
   if [ -n "$out" ]; then mkdir -p "$DRM_CACHE" 2>/dev/null; printf '%s' "$out" > "$cf" 2>/dev/null; fi
   printf '%s' "$out"
 }
-py() { c=$1; shift; python3 -c "$c" "$@" 2>/dev/null; }
+py() {
+  c=$1; shift
+  if command -v python3 >/dev/null 2>&1; then python3 -c "$c" "$@" 2>/dev/null
+  elif command -v python >/dev/null 2>&1; then python -c "$c" "$@" 2>/dev/null
+  fi
+}

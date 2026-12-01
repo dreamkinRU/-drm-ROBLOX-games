@@ -38,14 +38,21 @@ lsremote=$(git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 ls-remo
 branches=$(printf '%s\n' "$lsremote" | awk '{print $2}' | sed 's|refs/heads/||' | sort)
 [ -n "$branches" ] || branches=$(apic 'branches?per_page=100' | py 'import sys,json
 for b in json.load(sys.stdin): print(b["name"])' | grep '^vibe/g' | sort)
-gdates=""
+gdates=""; gdtime=""; gdfresh=0
 gd=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.json" 2>/dev/null)
-if [ -z "$gd" ]; then
+gdt=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.tsv" 2>/dev/null)
+if [ -z "$gd" ] && [ -z "$gdt" ]; then
   git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages:refs/remotes/origin/gh-pages 2>/dev/null
   gd=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.json" 2>/dev/null)
-  [ -n "$gd" ] && echo "gh-pages panel-data.json подтянут через git fetch (API не нужен)"
+  gdt=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.tsv" 2>/dev/null)
+  [ -n "$gd$gdt" ] && echo "gh-pages panel-data подтянут через git fetch (API не нужен)"
 fi
-if [ -n "$gd" ]; then
+if [ -n "$gdt" ]; then
+  gdtime=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="meta"{print $3; exit}')
+  gde=$(date -d "$gdtime" +%s 2>/dev/null)
+  if [ -n "$gde" ] && [ $(( $(date +%s) - gde )) -lt 86400 ]; then gdfresh=1; fi
+  gdates=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="branch"{print $2 "\t" substr($4,1,10)}')
+elif [ -n "$gd" ]; then
   gdates=$(printf '%s' "$gd" | py 'import sys,json
 try:
     for b in json.load(sys.stdin).get("branches", []): print(b["name"] + "\t" + (b.get("date") or "")[:10])
@@ -54,35 +61,46 @@ fi
 NET_OK=0
 [ -n "$lsremote" ] && NET_OK=1
 [ -z "$lsremote" ] && [ -n "$branches" ] && NET_OK=1
-[ -n "$gd" ] && NET_OK=1
+[ -n "$gd$gdt" ] && NET_OK=1
 for b in $branches; do
   slug=${b#vibe/}; slug=${slug%-adb8c0}
   case "$GAMES" in *"$slug|"*) continue ;; esac
   GAMES="$GAMES
 $slug|$slug|игра"
 done
-prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
+if [ "$gdfresh" = "1" ] && [ -n "$gdt" ]; then
+  prs=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="pr"{print $2 "\t" $3 "\t" $4}')
+  runs=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="run"{print $2 "\t" $3 "\t" $4}')
+  echo "PR/CI из gh-pages panel-data.tsv (сборка $gdtime) — API пропущен, панель из git"
+else
+  prs=$(apic 'pulls?state=open&per_page=100' | py 'import sys,json
 for p in json.load(sys.stdin): print(p["head"]["ref"] + "\t" + str(p["number"]) + "\t" + p["title"])')
-runs=$(apic 'actions/runs?per_page=100' | py 'import sys,json
+  runs=$(apic 'actions/runs?per_page=100' | py 'import sys,json
 for w in json.load(sys.stdin).get("workflow_runs", []): print(w["head_branch"] + "\t" + str(w["conclusion"]) + "\t" + w["html_url"])')
-if [ -n "$gd" ]; then
-  [ -z "$branches" ] && branches=$(printf '%s' "$gd" | py 'import sys,json
+  if [ -n "$gdt" ]; then
+    [ -z "$branches" ] && branches=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="branch"{print $2}' | grep '^vibe/g' | sort)
+    [ -z "$prs" ] && prs=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="pr"{print $2 "\t" $3 "\t" $4}')
+    [ -z "$runs" ] && runs=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="run"{print $2 "\t" $3 "\t" $4}')
+  elif [ -n "$gd" ]; then
+    [ -z "$branches" ] && branches=$(printf '%s' "$gd" | py 'import sys,json
 try:
     for b in json.load(sys.stdin).get("branches", []): print(b["name"])
 except Exception: pass' | grep '^vibe/g' | sort)
-  [ -z "$prs" ] && prs=$(printf '%s' "$gd" | py 'import sys,json
+    [ -z "$prs" ] && prs=$(printf '%s' "$gd" | py 'import sys,json
 try:
     for p in json.load(sys.stdin).get("prs", []): print(p["head"] + "\t" + str(p["number"]) + "\t" + p["title"])
 except Exception: pass')
-  [ -z "$runs" ] && runs=$(printf '%s' "$gd" | py 'import sys,json
+    [ -z "$runs" ] && runs=$(printf '%s' "$gd" | py 'import sys,json
 try:
     for w in json.load(sys.stdin).get("runs", []): print(w["branch"] + "\t" + str(w.get("conclusion")) + "\t" + w.get("url", ""))
 except Exception: pass')
+  fi
 fi
 
 echo "API: $GH_SRC · кэш: $DRM_CACHE"
 GH_NOTE=""
 if [ "$GH_OK" = "0" ]; then GH_NOTE="нет доступа к GitHub API (ни gh, ни curl) — PR/CI пустые"; fi
+if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then GH_NOTE="${GH_NOTE:+$GH_NOTE · }нет python в PATH — установи Python 3 (python.org, галка Add to PATH); TSV-данные gh-pages работают и без него"; fi
 if [ -z "$branches" ]; then
   branches=$(git -C "$ROOT" for-each-ref --format='%(refname:short)' 'refs/remotes/origin/vibe/g*' 2>/dev/null | sed 's|^origin/||' | sort)
   [ -n "$branches" ] || branches=$(git -C "$ROOT" for-each-ref --format='%(refname:short)' 'refs/heads/vibe/g*' 2>/dev/null | sort)
@@ -90,7 +108,7 @@ if [ -z "$branches" ]; then
 fi
 BANNER=""
 if [ -n "$GH_NOTE" ]; then BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"; fi
-if [ "$GH_SRC" = "curl" ]; then
+if [ "$GH_SRC" = "curl" ] && [ "$gdfresh" != "1" ]; then
   rl=$(apic 'root/rate_limit' | py 'import sys,json
 try: r=json.load(sys.stdin)["resources"]["core"]; print(str(r["remaining"]) + "/" + str(r["limit"]))
 except Exception: print("?")')
@@ -99,11 +117,8 @@ except Exception: print("?")')
   if [ -z "$runs" ] || [ -z "$prs" ]; then
     GH_NOTE="${GH_NOTE:+$GH_NOTE · }curl: PR/CI пустые — HTTP-коды выше (403 = rate limit, 401 = PAT невалидный, 000 = api.github.com недоступен). Либо PAT: tools\setenv-token.bat; либо данные из gh-pages: проверь, что update.bat стянул ветку gh-pages (fetch +refs/heads/*)"
     BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"
-  elif [ -n "$gd" ]; then
-    gdtime=$(printf '%s' "$gd" | py 'import sys,json
-try: print(json.load(sys.stdin).get("generated_at","?"))
-except Exception: print("?")')
-    echo "PR/CI/даты взяты из gh-pages panel-data.json (сборка $gdtime, обновляется nightly 03:00 UTC) — API не нужен"
+  elif [ -n "$gdt" ] || [ -n "$gd" ]; then
+    echo "PR/CI/даты взяты из gh-pages panel-data (сборка ${gdtime:-?}, обновляется nightly 03:00 UTC) — API не нужен"
   fi
 fi
 
@@ -221,14 +236,20 @@ $GAMES
 EOF
 
 runs_html=$(printf '%s\n' "$runs" | awk -F'\t' 'NR<=12 && NF>=3 {c="#9ca3af"; if($2=="success")c="#16a34a"; if($2=="failure")c="#dc2626"; printf "<tr><td><a href=\"%s\">%s</a></td><td style=\"color:%s\">%s</td></tr>\n", $3, $1, c, $2}')
-issues_html=$(apic 'issues?state=open&per_page=20' | py 'import sys,json
+if [ "$gdfresh" = "1" ] && [ -n "$gdt" ]; then
+  issues_html=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="issue"{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $4, $2, $3}')
+else
+  issues_html=$(apic 'issues?state=open&per_page=20' | py 'import sys,json
 for i in json.load(sys.stdin):
     if "pull_request" not in i: print(str(i["number"]) + "\t" + i["title"] + "\t" + i["html_url"])' | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
-if [ -n "$gd" ] && [ -z "$issues_html" ]; then
-  issues_html=$(printf '%s' "$gd" | py 'import sys,json
+  if [ -z "$issues_html" ] && [ -n "$gdt" ]; then
+    issues_html=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="issue"{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $4, $2, $3}')
+  elif [ -z "$issues_html" ] && [ -n "$gd" ]; then
+    issues_html=$(printf '%s' "$gd" | py 'import sys,json
 try:
     for i in json.load(sys.stdin).get("issues", []): print(str(i["number"]) + "\t" + i["title"] + "\t" + i["url"])
 except Exception: pass' | awk -F'\t' '{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $3, $1, $2}')
+  fi
 fi
 [ -n "$issues_html" ] || issues_html="<li>нет открытых issues</li>"
 

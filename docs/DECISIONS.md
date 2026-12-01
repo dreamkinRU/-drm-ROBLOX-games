@@ -203,3 +203,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - studio.sh: если `refs/remotes/origin/gh-pages:panel-data.json` не найден локально — сам делает `git fetch origin gh-pages:refs/remotes/origin/gh-pages` (lowSpeed abort 8с) и читает снова; в консоли «gh-pages panel-data.json подтянут через git fetch».
 - ghapi.sh: HTTP 401 → «токен DRM_GH_TOKEN невалидный», 403 → «rate limit, нужен PAT», остальное как есть. 000 = api.github.com недоступен — тогда gh-pages основной источник.
 - Баннер при пустых PR/CI после фолбэка подсказывает: PAT (setenv-token.bat) или update.bat (fetch всех веток incl. gh-pages).
+
+## D46 — Волна 27 (панель без python и без API: TSV из gh-pages)
+- Корень прошлых «PR 0/CI 0»: разбор JSON шёл через python3, которого нет в PATH на машине пользователя; чисто-git части (даты, GO?) при этом работали.
+- gh-pages теперь содержит panel-data.tsv (строки meta/branch/pr/run/issue с табами) — парсится через awk, без python. export-data.sh files пишет оба файла; nightly кладёт оба.
+- studio.sh: если panel-data.tsv свежее 24ч (meta.generated_at) — API-запросы pulls/runs/issues/rate_limit вообще пропускаются, генерация ~2с; иначе API (gh/PAT/curl) с фолбэком на tsv/json. py() пробует python3, затем python. Без python в PATH — баннер с подсказкой установки; start.bat тоже проверяет.

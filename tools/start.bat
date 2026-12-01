@@ -38,6 +38,7 @@ where gh >nul 2>&1 || where curl >nul 2>&1 || echo ПРЕДУПРЕЖДЕНИЕ:
 set "VER=local"
 for /f "delims=" %%v in ('git rev-parse --short HEAD 2^>nul') do set "VER=%%v"
 gh auth status >nul 2>&1 || echo INFO: gh не авторизован — панель использует curl к публичному репо; для полного доступа пройди авторизацию gh
+where python3 >nul 2>&1 || where python >nul 2>&1 || echo ВНИМАНИЕ: нет python в PATH — установи Python 3 с python.org (галка Add to PATH); без него lua QA и часть данных панели не работают
 
 if /i "%~1"=="watch" (
   set "W=%~2"
