@@ -70,3 +70,33 @@ py() {
   elif command -v python >/dev/null 2>&1; then python -c "$c" "$@" 2>/dev/null
   fi
 }
+
+apip() {
+  # apip <endpoint> <METHOD> <json-body> — mutating API (merge PR и т.п.).
+  # gh: --method + --input; curl: -X + -d с PAT-кандидатами (401 → следующий). Токен только в памяти.
+  ep=$1; m=$2; body=$3
+  if [ "$GH_SRC" = "gh" ]; then printf '%s' "$body" | gh api --method "$m" "repos/$REPO/$ep" --input - 2>/dev/null; return; fi
+  [ "$GH_SRC" != "curl" ] && return 1
+  case "$ep" in
+    root/*) url="https://api.github.com/${ep#root/}" ;;
+    *) url="https://api.github.com/repos/$REPO/$ep" ;;
+  esac
+  tmp=$(mktemp 2>/dev/null || echo /tmp/drm-api-body.$$)
+  try_put() {
+    t=$1
+    if [ -n "$t" ]; then
+      curl -s --connect-timeout 3 --max-time 15 -X "$m" -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $t" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$body" "$url" 2>/dev/null
+    else
+      curl -s --connect-timeout 3 --max-time 15 -X "$m" -o "$tmp" -w '%{http_code}' -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$body" "$url" 2>/dev/null
+    fi
+  }
+  t1=$(gh_tok_n 1)
+  code=$(try_put "$t1")
+  if [ "$code" = "401" ]; then
+    t2=$(gh_tok_n 2)
+    if [ -n "$t2" ] && [ "$t2" != "$t1" ]; then code=$(try_put "$t2"); fi
+  fi
+  [ -z "$code" ] && code=000
+  if [ "$code" = "200" ] || [ "$code" = "201" ]; then cat "$tmp"; else echo "apip $ep → HTTP $code" >&2; fi
+  rm -f "$tmp"
+}

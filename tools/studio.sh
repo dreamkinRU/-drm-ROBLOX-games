@@ -13,6 +13,7 @@ while [ $# -gt 0 ]; do
 done
 OUT=${OUT:-studio.html}
 REPO="dreamkinRU/-drm-ROBLOX-games"
+P0_LIST="g01-star-forge g10-lucky-chests g03-egg-hatch"  # приоритет публикации (P0) — эти карточки сверху
 ROOT=${DRM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
 ROOT=$(printf '%s' "$ROOT" | tr '\\' '/')
 VER=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
@@ -151,6 +152,20 @@ pub_of() {
 try: print("1" if json.load(sys.stdin).get("sha") else "")
 except Exception: print("")'
 }
+pubmd_of() {
+  if git -C "$ROOT" cat-file -e "refs/remotes/origin/vibe/$1-adb8c0:docs/PUBLISH.md" 2>/dev/null; then
+    git -C "$ROOT" show "refs/remotes/origin/vibe/$1-adb8c0:docs/PUBLISH.md" 2>/dev/null; return
+  fi
+  sha=$(sha_of "$1")
+  if [ -n "$sha" ] && git -C "$ROOT" cat-file -e "$sha:docs/PUBLISH.md" 2>/dev/null; then
+    git -C "$ROOT" show "$sha:docs/PUBLISH.md" 2>/dev/null; return
+  fi
+  if [ "$NET_OK" = "1" ]; then
+    apic "contents/docs/PUBLISH.md?ref=vibe/$1-adb8c0" | py 'import sys,json,base64
+try: sys.stdout.write(base64.b64decode(json.load(sys.stdin)["content"]).decode("utf-8","replace"))
+except Exception: pass'
+  fi
+}
 pr_of() { printf '%s\n' "$prs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
 sync_of() {
   [ -d "$ROOT" ] || { echo "нет папки"; return; }
@@ -182,9 +197,11 @@ ROWS=""
 while IFS='|' read -r slug name genre; do
   [ -n "$slug" ] || continue
   br="vibe/$slug-adb8c0"
+  case " $P0_LIST " in *" $slug "*) p0=1;; *) p0=0;; esac
   if printf '%s\n' "$branches" | grep -qx "$br"; then inrepo="да"; else inrepo="нет"; fi
   ci=$(ci_of "$slug"); [ -n "$ci" ] || ci="—"
   [ "$ci" = "failure" ] && n_ci_fail=$((n_ci_fail + 1))
+  mready=""
   [ "$ci" = "success" ] && n_ci_ok=$((n_ci_ok + 1))
   pr=$(pr_of "$slug"); [ -n "$pr" ] || pr="—"
   [ "$pr" != "—" ] && n_pr=$((n_pr + 1))
@@ -205,12 +222,14 @@ except Exception: pass' | grep -cE 'PassId = 0|PROD_[A-Z]+ = 0')
     if [ "${ids0:-0}" -gt 0 ]; then hint="ID монетизации = 0 → заведи в Creator Dashboard"
     elif [ "$pr" != "—" ] && [ "$ci" = "success" ]; then
       mg=$(apic "pulls/$pr" | py 'import sys,json
-try: print(json.load(sys.stdin).get("mergeable"))
+try: print(str(json.load(sys.stdin).get("mergeable")).lower())
 except Exception: print("")')
-      if [ "$mg" = "true" ]; then hint="PR #$pr green+mergeable → merge (или auto-merge)"; else hint="PR #$pr green → review/merge"; fi
+      if [ "$mg" = "true" ]; then hint="PR #$pr green+mergeable → merge (или auto-merge)"; mready="готов"; else hint="PR #$pr green → review/merge"; fi
     fi
   fi
   pubmd=$(pub_of "$slug")
+  pubfull=$(pubmd_of "$slug")
+  pubn=$(printf '%s\n' "$pubfull" | grep -c '^## [0-9]' || true)
   if [ "$ci" = "—" ]; then
     if [ -n "$pubmd" ]; then pub="GO?"; pubc="#d97706"; else pub="—"; pubc="#9ca3af"; fi
   elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
@@ -232,11 +251,11 @@ except Exception: print("")')
   ciu=$(ciu_of "$slug"); if [ -n "$ciu" ]; then cil="<a href=\"$ciu\">$ci</a>"; else cil="$ci"; fi
   if [ "$pr" != "—" ]; then prl="<a href=\"https://github.com/$REPO/pull/$pr\">#$pr</a>"; else prl="$pr"; fi
   ROWS="$ROWS
-    <div class=\"card\">
+    <div class=\"card\" data-slug=\"$slug\" data-ci=\"$ci\" data-pub=\"$pub\" data-p0=\"$p0\" data-date=\"$ld\">
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo · коммит: $ld</div>
-      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
-      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st}</div>
+      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>merge: <b>$mready</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
+      <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st} · <span class=\"pubck-info\" data-slug=\"$slug\" data-total=\"$pubn\">чек-лист: —</span></div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class="muted">публикация: <code>tools\\publish.bat $slug</code> · unpublish: <code>tools\\publish.bat $slug unpublish</code> · place version: <code>sh tools/opencloud.sh ver $slug</code></div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div>
@@ -319,7 +338,7 @@ $BANNER
 <div style="flex:1;min-width:340px"><b>Последние запуски CI</b><table>$runs_html</table></div>
 <div style="flex:1;min-width:340px"><b>Открытые issues (ci-alert / stale)</b><ul>$issues_html</ul></div>
 </div></section>
-<div style="padding:0 24px 12px"><input id="filter" placeholder="поиск по играм..." style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:280px"></div>
+<div style="padding:0 24px 12px"><input id="filter" placeholder="поиск по играм..." style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:280px"> <select id="sortSel" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px"><option value="p0">сортировка: P0 + алерты сверху</option><option value="name">по имени</option><option value="date">по дате коммита</option></select></div>
 <div class="grid">$ROWS
 </div>
 <section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI» · эксперименты и журнал: <a href="https://github.com/$REPO/blob/main/docs/MONETIZATION.md">docs/MONETIZATION.md</a></div></section>
@@ -388,6 +407,7 @@ $BANNER
       <li><code>sh tools/publish-check.sh</code> — на ветке игры: GO/NO-GO перед публикацией</li>
       <li><code>sh tools/publish-status.sh [--fast]</code> — GO/NO-GO сразу по всем играм; в карточках панели бейдж «публикация»</li>
       <li><code>tools\\status.bat</code> — одним кликом: PR-таблица + GO/NO-GO по всем играм (Git Bash: <code>sh tools/status.sh</code>)</li>
+      <li><code>tools\merge-ready.bat [--do]</code> — все PR с CI green + mergeable: список или merge --squash (--do); gh auth или PAT (DRM_GH_TOKEN / ~/.ghrules.txt)</li>
       <li><code>sh tools/prs.sh [--ready-green]</code> — таблица PR #1–#10 + CI; --ready-green снимает draft у зелёных mergeable</li>
       <li><code>sh tools/opencloud.sh frenzy g01 60</code> — ServerFrenzy через Open Cloud MessagingService (ключ в env ROBLOX_CLOUD_KEY, universe в ROBLOX_UNIVERSE_MAP, не в репо)</li>
       <li><code>sh tools/opencloud.sh lb g01</code> — топ лидерборда LB_g01 (при наличии ключа попадает в карточку)</li>
@@ -446,6 +466,18 @@ var k=document.getElementById('kpi-roi'); if(k) k.textContent=(ad>0?(ed/ad).toFi
 (function(){var f=document.getElementById('filter');if(!f)return;
 f.oninput=function(){var q=f.value.toLowerCase();document.querySelectorAll('.card').forEach(function(c){c.style.display=c.textContent.toLowerCase().indexOf(q)>=0?'':'none'})}})();
 </script>
+<script>
+(function(){var sel=document.getElementById('sortSel'),grid=document.querySelector('.grid');if(!sel||!grid)return;
+function rank(c){var r=(+c.getAttribute('data-p0'))*100000;if(c.getAttribute('data-ci')==='failure')r-=10000;if(c.getAttribute('data-pub')==='NO-GO')r-=1000;return r}
+function apply(){var cs=Array.prototype.slice.call(grid.querySelectorAll('.card')),m=sel.value;
+if(m==='name')cs.sort(function(a,b){return (a.getAttribute('data-slug')||'').localeCompare(b.getAttribute('data-slug')||'')});
+else if(m==='date')cs.sort(function(a,b){return (b.getAttribute('data-date')||'').localeCompare(a.getAttribute('data-date')||'')});
+else cs.sort(function(a,b){return rank(b)-rank(a)});
+cs.forEach(function(c){grid.appendChild(c)})}
+sel.onchange=apply;apply()})();
+(function(){document.querySelectorAll('.pubck-info').forEach(function(el){var s=el.getAttribute('data-slug'),t=el.getAttribute('data-total');
+try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='чек-лист: '+st.length+'/'+(t||'?')}catch(e){el.textContent='чек-лист: —'}})})();
+</script>
 </body>
 </html>
 HTML
@@ -459,6 +491,10 @@ while IFS='|' read -r gslug gname ggenre; do
   gpr=$(pr_of "$gslug"); [ -n "$gpr" ] || gpr="—"
   gsy=$(sync_of "$gslug")
   gpubmd=$(pub_of "$gslug")
+  gpubfull=$(pubmd_of "$gslug")
+  gcheck_html=$(printf '%s\n' "$gpubfull" | sed -n 's/^## \([0-9][0-9]*\)\.[ \t]*\(.*\)$/\1|\2/p' | sed 's/[`*<>]//g' | awk -F'|' '{printf "<li><label><input type=\"checkbox\" class=\"pubck\" data-n=\"%s\"> <b>%s.</b> %s</label></li>\n", $1, $1, $2}')
+  gcheck_n=$(printf '%s\n' "$gcheck_html" | grep -c '<li>' || true)
+  [ -n "$gcheck_html" ] || gcheck_html='<li>в PUBLISH.md нет секций вида «## N.» — см. файл целиком по кнопке ниже</li>' 
   if [ "$gci" = "—" ]; then
     if [ -n "$gpubmd" ]; then gpub="GO?"; else gpub="—"; fi
   elif [ "$gci" = "failure" ] || [ -z "$gpubmd" ]; then gpub="NO-GO"
@@ -535,15 +571,8 @@ li{font-size:13px;margin:3px 0}
 <div class="row">Реклама R$: <input id="sp" type="number" min="0"> · Earned Robux: <input id="ea" type="number" min="0"> <button class="btn" id="sv">Сохранить</button></div>
 <div class="row" id="roi" style="margin-top:8px"></div>
 <div class="muted">Ad$: 1000 R$ ≈ 3.5$ · DevEx: 1 Earned Robux ≈ 0.0038$ · ROI = Earned$ / Ad$ · <a href="https://github.com/$REPO/blob/main/docs/MONETIZATION.md">MONETIZATION.md</a></div></div>
-<div class="card"><h2>Чек-лист публикации (docs/PUBLISH.md на ветке)</h2>
-<ul><li>ID Game Pass → Core.PassId; Dev Products → PROD_*; значки → BADGES</li>
-<li>Studio: Core.lua→ReplicatedStorage, ClientUI.lua→StarterPlayerScripts, Game.lua→ServerScriptService</li>
-<li>Play Solo: без ошибок, pcall вокруг покупок, save/load</li>
-<li>Publish to Roblox: Playable, 0 R$, uncopylocked; Icon + 3 превью</li>
-<li>Реклама 100–500 R$; метрики D1≥30–40%, D7≥20%, конверсия 2–5%</li>
-<li>DevEx при 30 000+ Earned Robux (18+, W-9/W-8)</li>
-<li>Апдейт после первой публикации, per-game: <code>sh tools/opencloud.sh publish $gslug</code> или <code>tools\\publish.bat $gslug</code> — нужен place-$gslug.rbxl в корне ветки; расписание: <code>schedule-update.bat publish $gslug 04:30</code></li>
-<li>Снять игру с публикации: <code>sh tools/opencloud.sh unpublish $gslug</code> / <code>tools\\publish.bat $gslug unpublish</code> — Published-версия → Saved, страница станет приватной</li></ul>
+<div class="card"><h2>Чек-лист публикации — <span id="pubprog">0/$gcheck_n</span> (секции «## N.» из docs/PUBLISH.md ветки; галочки хранятся в localStorage)</h2>
+<ul id="publist">$gcheck_html</ul>
 <p><a class="btn" href="https://github.com/$REPO/blob/$gbr/docs/PUBLISH.md">PUBLISH.md на GitHub</a> <a class="btn" href="$MAINPAGE">← все игры</a></p></div>
 </main>
 <script>
@@ -564,6 +593,13 @@ function spark(vals){var w=280,h=56,mx=Math.max.apply(null,vals)||1;
 var p=vals.map(function(v,i){return (i/(vals.length-1)*w).toFixed(1)+','+(h-2-(v/mx*(h-4))).toFixed(1)}).join(' ');
 return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+p+'" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'}
 el.innerHTML='<div class="muted">joins</div>'+spark(H.map(function(p){return p[1]}))+'<div class="muted">coins_online</div>'+spark(H.map(function(p){return p[2]}))+'<div class="muted">flags (анти-cheat)</div>'+spark(H.map(function(p){return p[3]}))})();
+</script>
+<script>
+(function(){var key='drm-pub-$gslug',boxes=document.querySelectorAll('.pubck'),prog=document.getElementById('pubprog');
+function upd(){var n=0;boxes.forEach(function(b){if(b.checked)n++});if(prog)prog.textContent=n+'/'+boxes.length}
+try{var st=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b){if(st.indexOf(b.getAttribute('data-n'))>=0)b.checked=true})}catch(e){}
+boxes.forEach(function(b){b.onchange=function(){var st=[];boxes.forEach(function(x){if(x.checked)st.push(x.getAttribute('data-n'))});try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}upd()}});
+upd()})();
 </script>
 </body></html>
 HTML2

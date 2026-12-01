@@ -237,3 +237,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D52 — Волна 34 (CI/алерты — за кнопкой в шапке)
 - studio.sh: секция «CI и алерты» (последние 12 run + открытые issues) теперь `display:none` и открывается кнопкой «CI · алерты» в header главной панели; бейдж `n_alerts = n_ci_fail + n_issues` (красный #dc2626 если >0, зелёный #16a34a если 0). KPI «CI зелёных» остаётся в ряду KPI. Тоггл — отдельный script-блок без зависимостей.
 - Принцип: по умолчанию видны только KPI + карточки игр; детали CI/issues — по клику.
+
+## D53 — Волна 35 (4 улучшения разом: P0-сортировка, чек-лист публикации, merge-ready, webhook-алерты)
+- studio.sh: карточки получили data-атрибуты (slug/ci/pub/p0/date) + select сортировки (P0+алерты по умолчанию; P0_LIST = g01-star-forge g10-lucky-chests g03-egg-hatch); чек-лист публикации per game: секции «## N.» из docs/PUBLISH.md ветки (pub_of) → чекбоксы на game-<slug>.html, состояние в localStorage `drm-pub-<slug>`, прогресс «x/N» также в карточке главной (span.pubck-info); бейдж «merge: готов» когда PR green + mergeable.
+- tools/merge-ready.sh + merge-ready.bat [--do]: список PR (open + последний run ветки success + mergeable=true) или squash-merge каждого; ветки опрашиваются per-branch (как в export-data.sh). Mutating-вызов — новый apip() в ghapi.sh (gh: `gh api --method PUT --input -`; curl: -X PUT -d с PAT-кандидатами, 401 → следующий токен; токен только в памяти).
+- .github/workflows/ci-alert.yml: webhook-шаг теперь format-aware — Telegram (api.telegram.org, chat_id из secret DRM_ALERT_CHAT_ID), Discord ({"content":...}), прочее — Slack-формат ({"text":...}); secret не в `if` (через env), URL не логируется.
+- Замороженная ветка PR #11 не тронута; схема panel-data.tsv не менялась.

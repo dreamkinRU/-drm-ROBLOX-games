@@ -28,8 +28,14 @@ jobs:
       - name: webhook-алерт (secret DRM_ALERT_WEBHOOK, опционально)
         env:
           DRM_ALERT_WEBHOOK: ${{ secrets.DRM_ALERT_WEBHOOK }}
+          DRM_ALERT_CHAT_ID: ${{ secrets.DRM_ALERT_CHAT_ID }}
         run: |
           b="${{ github.event.workflow_run.head_branch }}"
-          if [ -z "$DRM_ALERT_WEBHOOK" ]; then echo "webhook не задан (secret DRM_ALERT_WEBHOOK) — пропуск"; exit 0; fi
-          curl -s -X POST "$DRM_ALERT_WEBHOOK" -H "Content-Type: application/json" \
-            -d "{\"text\":\"CI red: $b — ${{ github.event.workflow_run.html_url }}\"}" >/dev/null || true
+          u="${{ github.event.workflow_run.html_url }}"
+          if [ -z "$DRM_ALERT_WEBHOOK" ]; then echo "webhook не задан (secrets: DRM_ALERT_WEBHOOK, опц. DRM_ALERT_CHAT_ID для Telegram) — пропуск"; exit 0; fi
+          msg="CI red: $b — $u"
+          case "$DRM_ALERT_WEBHOOK" in
+            *api.telegram.org*) cid="${DRM_ALERT_CHAT_ID:-}"; curl -s -X POST "$DRM_ALERT_WEBHOOK" -H "Content-Type: application/json" -d "{\"chat_id\":\"$cid\",\"text\":\"$msg\"}" >/dev/null || true ;;
+            *discord.com/api/webhooks*) curl -s -X POST "$DRM_ALERT_WEBHOOK" -H "Content-Type: application/json" -d "{\"content\":\"$msg\"}" >/dev/null || true ;;
+            *) curl -s -X POST "$DRM_ALERT_WEBHOOK" -H "Content-Type: application/json" -d "{\"text\":\"$msg\"}" >/dev/null || true ;;
+          esac
