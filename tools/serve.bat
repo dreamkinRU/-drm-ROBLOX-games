@@ -27,9 +27,9 @@ echo Найден python: %PY%
 
 if not exist logs mkdir logs
 REM окно сервера остаётся открытым и показывает лог; тот же лог пишется в logs\serve.log
-start "" cmd /c ""%PY%" tools\serve.py >> logs\serve.log 2>&1 & type logs\serve.log & pause"
+start "drm-serve" cmd /c ""%PY%" -u tools\serve.py >> logs\serve.log 2>&1 & type logs\serve.log & pause"
 echo Панель: http://127.0.0.1:%PORT%/   лог: logs\serve.log
-"%PY%" tools\wait-serve.bat "%PY%" %PORT%
+call tools\wait-serve.bat "%PY%" %PORT%
 if not errorlevel 1 (
   start "" "http://127.0.0.1:%PORT%/"
 ) else (

@@ -1,5 +1,6 @@
 @echo off
-REM wait-serve.bat <python> <port> — ждёт, пока serve.py ответит на /ping (до 10 попыток по 1с). exit 0 = поднят.
+chcp 65001 >nul
+REM wait-serve.bat <python> <port> - waits until serve.py answers /ping (10 tries x 1s). exit 0 = up.
 set "PY=%~1"
 set "PORT=%~2"
 set "UP="
