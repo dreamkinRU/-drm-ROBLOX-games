@@ -6,12 +6,14 @@ command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 && GH_SRC="gh"
 if [ "$GH_SRC" != "gh" ] && command -v curl >/dev/null 2>&1; then GH_SRC="curl"; fi
 GH_OK=0; [ "$GH_SRC" != "none" ] && GH_OK=1
 DRM_CACHE=${DRM_CACHE:-${TMPDIR:-/tmp}/drm-api-cache}
-# PAT: env DRM_GH_TOKEN или файл ~/.ghrules.txt (токен оттуда только в память, никогда не печатается и не коммитится)
-if [ -z "${DRM_GH_TOKEN:-}" ]; then
-  for tf in "$HOME/.ghrules.txt" "$USERPROFILE/.ghrules.txt"; do
-    if [ -f "$tf" ]; then DRM_GH_TOKEN=$(tr -d '\r\n \t' < "$tf"); break; fi
-  done
-fi
+# PAT-кандидаты: env DRM_GH_TOKEN, затем ~/.ghrules.txt. При 401 (отозванный токен) api() пробует следующего.
+# Токен идёт только в память (Authorization header), никогда не печатается и не коммитится.
+GH_TOKENS=""
+[ -n "${DRM_GH_TOKEN:-}" ] && GH_TOKENS="$DRM_GH_TOKEN"
+for tf in "$HOME/.ghrules.txt" "$USERPROFILE/.ghrules.txt"; do
+  if [ -f "$tf" ]; then ft=$(tr -d '\r\n \t' < "$tf"); [ -n "$ft" ] && GH_TOKENS="$GH_TOKENS $ft"; break; fi
+done
+gh_tok_n() { printf '%s\n' $GH_TOKENS | sed -n "$1p"; }
 api() {
   if [ "$GH_SRC" = "gh" ]; then gh api "repos/$REPO/$1" 2>/dev/null; return; fi
   [ "$GH_SRC" != "curl" ] && return 0
@@ -20,18 +22,30 @@ api() {
     *) url="https://api.github.com/repos/$REPO/$1" ;;
   esac
   tmp=$(mktemp 2>/dev/null || echo /tmp/drm-api-body.$$)
-  if [ -n "${DRM_GH_TOKEN:-}" ]; then
-    code=$(curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $DRM_GH_TOKEN" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null)
-  else
-    code=$(curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null)
+  try_curl() {
+    t=$1
+    if [ -n "$t" ]; then
+      curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $t" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+    else
+      curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+    fi
+  }
+  t1=$(gh_tok_n 1)
+  code=$(try_curl "$t1")
+  if [ "$code" = "401" ]; then
+    t2=$(gh_tok_n 2)
+    if [ -n "$t2" ] && [ "$t2" != "$t1" ]; then
+      echo "api $1 → HTTP 401, пробую PAT из файла (старый, видимо, отозван перевыпуском)" >&2
+      code=$(try_curl "$t2")
+    fi
   fi
   [ -z "$code" ] && code=000
   if [ "$code" = "200" ]; then
     cat "$tmp"
   else
     case "$code" in
-      401) echo "api $1 → HTTP 401 (PAT невалидный/отозван перевыпуском — после setenv-token.bat открой НОВОЕ окно терминала)" >&2 ;;
-      403) echo "api $1 → HTTP 403 (rate limit; нужен валидный PAT: tools/setenv-token.bat)" >&2 ;;
+      401) echo "api $1 → HTTP 401 (все PAT невалидны/отозваны — перевыпусти и обнови ~/.ghrules.txt или env; или работаем через gh-pages)" >&2 ;;
+      403) echo "api $1 → HTTP 403 (rate limit; нужен валидный PAT)" >&2 ;;
       *) echo "api $1 → HTTP $code" >&2 ;;
     esac
   fi

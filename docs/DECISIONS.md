@@ -213,3 +213,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - ghapi.sh: если DRM_GH_TOKEN не задан в env — читается из `$HOME/.ghrules.txt` (или `$USERPROFILE/.ghrules.txt`), обрезка CR/LF/пробелов. Токен идёт только в память процесса (Authorization header), никогда не выводится в логи и не попадает в репо (файл вне репо; CI secret-scan сканирует только файлы репо).
 - setenv-token.bat: set + setx (текущее окно и новые); предупреждение, что перевыпуск PAT отзывает старый (401 в старом окне).
 - Rulesets: на репо снят default-owner-approval (required_approving_review_count=0) — PR можно ready/merge без review; auto-ready.yml теперь отрабатывает; для squash auto-merge нужна галка Allow auto-merge в Settings → General → Pull requests.
+
+## D48 — Волна 30 (панель не падает ни от 401, ни от отсутствия API)
+- ghapi.sh: список PAT-кандидатов (env DRM_GH_TOKEN, затем ~/.ghrules.txt); при HTTP 401 api() один раз повторяет запрос со следующим кандидатом ("пробую PAT из файла"). Токен — только в память, в логах маскируется.
+- studio.sh: self-fetch gh-pages сначала в refs/remotes/origin/gh-pages, при неудаче — через FETCH_HEAD (`git fetch origin gh-pages`).
+- Итог: панель заполняется либо живым API (валидный PAT), либо gh-pages через git — без gh, без python (TSV), даже при отозванном токене.

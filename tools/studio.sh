@@ -45,6 +45,11 @@ if [ -z "$gd" ] && [ -z "$gdt" ]; then
   git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages:refs/remotes/origin/gh-pages 2>/dev/null
   gd=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.json" 2>/dev/null)
   gdt=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.tsv" 2>/dev/null)
+  if [ -z "$gd" ] && [ -z "$gdt" ]; then
+    git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages 2>/dev/null
+    gd=$(git -C "$ROOT" show "FETCH_HEAD:panel-data.json" 2>/dev/null)
+    gdt=$(git -C "$ROOT" show "FETCH_HEAD:panel-data.tsv" 2>/dev/null)
+  fi
   [ -n "$gd$gdt" ] && echo "gh-pages panel-data подтянут через git fetch (API не нужен)"
 fi
 if [ -n "$gdt" ]; then
