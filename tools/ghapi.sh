@@ -24,7 +24,7 @@ api() {
     cat "$tmp"
   else
     case "$code" in
-      401) echo "api $1 → HTTP 401 (токен DRM_GH_TOKEN невалидный — перевыпусти PAT)" >&2 ;;
+      401) echo "api $1 → HTTP 401 (PAT невалидный/отозван перевыпуском — после setenv-token.bat открой НОВОЕ окно терминала)" >&2 ;;
       403) echo "api $1 → HTTP 403 (rate limit; нужен валидный PAT: tools/setenv-token.bat)" >&2 ;;
       *) echo "api $1 → HTTP $code" >&2 ;;
     esac

@@ -8,6 +8,8 @@ REM   → Repository access: Only select / All public → Permissions: Metadata 
 REM Токен живёт только в env машины, никогда не попадает в репо.
 set /p TOK=Вставь PAT и нажми Enter:
 if not defined TOK (echo Отмена & exit /b 2)
-setx DRM_GH_TOKEN "%TOK%" >nul && echo OK: DRM_GH_TOKEN сохранён в user env. Открой НОВОЕ окно терминала и проверь: echo %%DRM_GH_TOKEN%%
+set "DRM_GH_TOKEN=%TOK%"
+setx DRM_GH_TOKEN "%TOK%" >nul && echo OK: DRM_GH_TOKEN сохранён (текущее окно + user env для новых). Проверка: echo %%DRM_GH_TOKEN%%
+echo ВАЖНО: перевыпуск PAT отзывает старый — если видишь HTTP 401, открой НОВОЕ окно терминала после setenv-token.bat
 endlocal
 exit /b 0
