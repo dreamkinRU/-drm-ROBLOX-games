@@ -326,3 +326,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Модалка по игре: hover (200мс) или клик по названию → overlay с `.gdata` из карточки: статусы, Описание (README.md ветки, первые 25 строк), Идеи (docs/IDEAS.md, 15 строк), ссылки. Чтение — local git → sha → API (`md_of`), HTML-escape в `md_html`. Закрытие: ✕, клик по фону, Esc.
 - Подвал: build стал кнопкой `#buildBtn`, клик → `#buildHist` (последние 10 коммитов `git log`, server-side, экранировано).
 - Живые алерты: `n_ci_fail>0` → карточки с failure получают класс `alert` (пульс красной рамкой), бейдж CI — класс `pulse` (пульс scale).
+
+## D70 — Волна 52 (вкладка «Рынок Roblox»: чужие игры, жанры, CCU/визиты)
+- Источники (публичные, без ключа): `apis.roblox.com/explore-api/v1/get-sorts` + `get-sort-content` (топ-списки: universeId, rootPlaceId, name, playerCount, голоса, genreL1) и `games.roblox.com/v1/games?universeIds=` (visits — всего визитов, playing, favoritedCount, genre).
+- Прокси в serve.py: `GET /rbx?h=explore|games&u=<path>` — whitelist путей, запрет `..`, кэш 300с в памяти, timeout 15с, лог. Сервер по-прежнему только 127.0.0.1 — наружу ничего не торчит.
+- DAU/WAU Roblox не публикует → панель сама семплит ΣCCU топа раз в 60с в localStorage (`drm-ccu-hist`, хранение 7 дней) и рисует тренд + min/max/avg за 24ч/7д. Честная оговорка прямо во вкладке.
+- Рынок считается по топ-списку Discover (выбор сорта в селекте), жанры агрегируются по `genreL1` с барами ΣCCU и Σvisits.

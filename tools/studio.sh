@@ -343,6 +343,11 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #gmodalX{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--muted);font-size:16px}
 .gname{cursor:pointer}.gname:hover{color:var(--accent)}
 h4{font-size:13px;margin:10px 0 4px}
+.gbar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}
+.gbar .gl{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbar .gt{flex:1;background:var(--bg);border-radius:6px;height:14px;overflow:hidden}
+.gbar .gf{display:block;height:100%;background:var(--accent)}
+.gbar .gv{width:230px;flex:none;text-align:right;color:var(--muted)}
 .chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}
@@ -376,7 +381,7 @@ footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px
   <div style="display:flex;gap:8px">
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
-    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
+    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <button id="mktBtn" data-tip="Рынок Roblox (чужие игры): топ-списки, жанры, онлайн CCU, визиты всего, рейтинг. DAU/WAU Roblox не отдаёт — панель замеряет ΣCCU каждые 60с (сэмплы 7д). Нужен сервер start.bat (/rbx прокси к публичным API).">📊 рынок</button> <span id="updNote" class="muted" style="font-size:12px"></span>
     <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
   </div>
 </header>
@@ -503,6 +508,13 @@ $BANNER
     </ul>
   </details>
 </section>
+<section class="manual" id="mktPanel" style="display:none"><h2>📊 Рынок Roblox — чужие игры <span class="muted">(публичные API Roblox через /rbx, кэш 5 мин, только чтение)</span></h2>
+<div class="row"><select id="mktSort" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px"></select> <button id="mktLoad" class="btn" style="margin-top:0">🔄 загрузить топ</button> <span id="mktNote" class="muted"></span></div>
+<div class="muted" style="font-size:12px">DAU/WAU Roblox публично не отдаёт. Панель замеряет суммарный онлайн (CCU) топа каждые 60с и хранит сэмплы 7 дней в localStorage — тренд и min/max/avg за 24ч/7д ниже.</div>
+<div id="mktCcu" class="muted" style="margin:6px 0"></div>
+<h4>Жанры: где сейчас игроки — ΣCCU и визиты по жанрам</h4><div id="mktGenres"></div>
+<h4>Топ игр выбранного списка</h4><div id="mktTable" class="muted">открой вкладку и нажми «🔄 загрузить топ»</div>
+</section>
 <footer>⏱ сборка $STAMP · build <b id="buildBtn" class="buildbtn" data-tip="клик — последние 10 коммитов (git log)">$VER</b><div id="buildHist" class="buildhist">$builds_html</div> · игр $n_games · PR $n_pr · CI <b style="color:$cicol">$n_ci_ok/$n_games</b> (падений $n_ci_fail) · issues $n_issues · алертов $n_alerts · api $GH_SRC · данные: GitHub API + локальный git ($ROOT) · sh tools/studio.sh · если build не сменился — Ctrl+F5 / «🔄 Обновить»</footer>
 <script>
 (function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
@@ -589,6 +601,55 @@ b.onclick=function(){b.disabled=true;b.textContent='QA...';
 fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):''));
 })
 .catch(function(e){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})();
+</script>
+<script>
+(function(){var b=document.getElementById('mktBtn'),p=document.getElementById('mktPanel');if(!b||!p)return;
+b.onclick=function(){var show=p.style.display==='none';p.style.display=show?'block':'none';if(show){loadSorts();sampleLoop()}};
+var SESS='';var tmpl='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx';for(var i=0;i<36;i++){var c=tmpl[i];SESS+=(c==='x'?(Math.random()*16|0).toString(16):(c==='y'?(Math.random()*16&0x3|0x8).toString(16):c))}
+function rbx(h,u){return fetch('/rbx?h='+h+'&u='+encodeURIComponent(u)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+function fmt(n){n=+n||0;if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return ''+n}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+var sortsLoaded=false;
+function loadSorts(){if(sortsLoaded)return;sortsLoaded=true;var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
+if(location.protocol!=='http:'){note.textContent='нужен сервер (start.bat) — /rbx прокси к публичным API Roblox';return}
+note.textContent='загружаю списки Roblox...';
+rbx('explore','v1/get-sorts?sessionId='+SESS).then(function(d){var list=(d.sorts||[]).filter(function(s){return s.sortId&&(s.gameSetTypeId||0)>0});
+list.slice(0,40).forEach(function(s){var o=document.createElement('option');o.value=s.sortId;o.textContent=s.sortDisplayName||s.sortId;sel.appendChild(o)});
+note.textContent='списков: '+list.length+' — выбери и жми «загрузить топ»'}).catch(function(e){note.textContent='ошибка get-sorts: '+e.message})}
+function loadTop(){var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
+if(location.protocol!=='http:'){note.textContent='нужен сервер (start.bat)';return}
+if(!sel.value){note.textContent='сначала выбери список';return}
+note.textContent='топ по «'+sel.options[sel.selectedIndex].text+'»...';
+rbx('explore','v1/get-sort-content?sessionId='+SESS+'&sortId='+encodeURIComponent(sel.value)+'&limit=40').then(function(d){
+var raw=d.games||d.content||d.gameList||d.sortGames||[];if(raw.length&&raw[0].game)raw=raw.map(function(x){return x.game});
+var games=raw.slice(0,40);var ids=games.map(function(g){return g.universeId}).filter(function(x){return x});
+note.textContent='игр: '+games.length+' — тяну визиты/онлайн...';
+rbx('games','v1/games?universeIds='+ids.join(',')).then(function(g){var det={};(g.data||[]).forEach(function(x){det[x.id]=x});render(games,det);note.textContent='готово: '+games.length+' игр · '+new Date().toLocaleTimeString()}).catch(function(){render(games,{});note.textContent='готово (без визитов): '+games.length+' игр'})}).catch(function(e){note.textContent='ошибка sort-content: '+e.message})}
+function render(games,det){var tb=document.getElementById('mktTable'),gn=document.getElementById('mktGenres');
+var rows=games.map(function(g){var d=det[g.universeId]||{};var up=+g.totalUpVotes||0,dn=+g.totalDownVotes||0;
+return {name:g.name,pid:g.rootPlaceId,g:g.genreL1||d.genre||'?',ccu:+g.playerCount||+d.playing||0,visits:+d.visits||0,fav:+d.favoritedCount||0,pr:(up+dn>0?Math.round(100*up/(up+dn)):null)}});
+rows.sort(function(a,b){return b.ccu-a.ccu});
+var h='<table><tr><td><b>игра</b></td><td>жанр</td><td>онлайн</td><td>визиты всего</td><td>фавориты</td><td>рейтинг</td></tr>';
+rows.forEach(function(r){h+='<tr><td><a href="https://www.roblox.com/games/'+r.pid+'" target="_blank" rel="noopener">'+esc(r.name)+'</a></td><td>'+esc(r.g)+'</td><td>'+fmt(r.ccu)+'</td><td>'+fmt(r.visits)+'</td><td>'+fmt(r.fav)+'</td><td>'+(r.pr===null?'—':r.pr+'%')+'</td></tr>'});
+h+='</table>';tb.innerHTML=h;
+var agg={};rows.forEach(function(r){var a=agg[r.g]||(agg[r.g]={ccu:0,visits:0,n:0});a.ccu+=r.ccu;a.visits+=r.visits;a.n++});
+var arr=Object.keys(agg).map(function(k){return {g:k,ccu:agg[k].ccu,visits:agg[k].visits,n:agg[k].n}}).sort(function(a,b){return b.ccu-a.ccu});
+var mx=arr.length?arr[0].ccu:1;
+gn.innerHTML=arr.map(function(a){return '<div class="gbar"><span class="gl" title="'+esc(a.g)+'">'+esc(a.g)+'</span><span class="gt"><span class="gf" style="width:'+Math.max(2,Math.round(100*a.ccu/mx))+'%"></span></span><span class="gv">CCU '+fmt(a.ccu)+' · визиты '+fmt(a.visits)+' · игр '+a.n+'</span></div>'}).join('')}
+var sampled=false;
+function sampleLoop(){if(sampled||location.protocol!=='http:')return;sampled=true;
+function one(){var sid=(document.getElementById('mktSort').value)||'top_rated';
+rbx('explore','v1/get-sort-content?sessionId='+SESS+'&sortId='+encodeURIComponent(sid)+'&limit=30').then(function(d){var raw=d.games||d.content||[];if(raw.length&&raw[0].game)raw=raw.map(function(x){return x.game});store(raw.reduce(function(s,g){return s+(+g.playerCount||0)},0))}).catch(function(){})}
+function store(ccu){try{var k='drm-ccu-hist',h=JSON.parse(localStorage.getItem(k)||'[]');h.push([Date.now(),ccu]);h=h.filter(function(x){return x[0]>Date.now()-7*86400000});localStorage.setItem(k,JSON.stringify(h));paintCcu(h)}catch(e){}}
+function st(a){if(!a.length)return '—';var m=a.map(function(x){return x[1]});return 'min '+fmt(Math.min.apply(null,m))+' · max '+fmt(Math.max.apply(null,m))+' · avg '+fmt(Math.round(m.reduce(function(s,v){return s+v},0)/m.length))}
+function paintCcu(h){var el=document.getElementById('mktCcu');if(!el||!h.length)return;var now=Date.now();
+var d1=h.filter(function(x){return x[0]>now-86400000});
+var w=260,hh=40,mx=Math.max.apply(null,h.map(function(x){return x[1]}))||1;
+var pts=h.map(function(x,i){return (i/(h.length-1)*w).toFixed(1)+','+(hh-2-(x[1]/mx*(hh-4))).toFixed(1)}).join(' ');
+el.innerHTML='Σ CCU топа: сейчас <b>'+fmt(h[h.length-1][1])+'</b> · за 24ч: '+st(d1)+' · за 7д: '+st(h)+' <svg width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'"><polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'}
+try{paintCcu(JSON.parse(localStorage.getItem('drm-ccu-hist')||'[]'))}catch(e){}
+one();setInterval(one,60000)}
+document.getElementById('mktLoad').onclick=loadTop})();
 </script>
 <div id="gmodal" class="gmodal"><div class="gmodal-box"><span id="gmodalX">✕</span><div id="gmodalBody"></div></div></div>
 <script>
@@ -704,6 +765,11 @@ input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border
 #gmodalX{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--muted);font-size:16px}
 .gname{cursor:pointer}.gname:hover{color:var(--accent)}
 h4{font-size:13px;margin:10px 0 4px}
+.gbar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}
+.gbar .gl{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbar .gt{flex:1;background:var(--bg);border-radius:6px;height:14px;overflow:hidden}
+.gbar .gf{display:block;height:100%;background:var(--accent)}
+.gbar .gv{width:230px;flex:none;text-align:right;color:var(--muted)}
 .chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}

@@ -15,6 +15,7 @@ ROOT = os.environ.get("DRM_ROOT") or os.path.dirname(os.path.dirname(os.path.abs
 PORT = int(os.environ.get("DRM_PORT", "8377"))
 OUT = os.path.join(ROOT, "studio.html")
 LAST = {"sha": None}
+RBX_CACHE = {}
 LOGF = os.path.join(ROOT, "logs", "serve.log")
 
 def log(msg):
@@ -164,6 +165,33 @@ class H(BaseHTTPRequestHandler):
             r.update({"ok": r["ok"], "game": g, "op": op})
             log("/publish %s %s -> ok=%s %s" % (op, g, r["ok"], r.get("out", "")[-200:]))
             self._json(r)
+        elif p == "/rbx":
+            q = parse_qs(urlparse(self.path).query)
+            h = q.get("h", [""])[0]
+            u = q.get("u", [""])[0]
+            hosts = {"explore": "https://apis.roblox.com/explore-api/",
+                     "games": "https://games.roblox.com/"}
+            allowed = ("v1/get-sorts", "v1/get-sort-content", "v1/games", "v1/games/votes")
+            if h not in hosts or ".." in u or not any(u == a or u.startswith(a + "?") for a in allowed):
+                self._json({"ok": False, "error": "bad rbx params"}, 400)
+                return
+            url = hosts[h] + u
+            now = time.time()
+            c = RBX_CACHE.get(url)
+            if c and now - c[0] < 300:
+                self._json(c[1])
+                return
+            try:
+                import urllib.request
+                req = urllib.request.Request(url, headers={"User-Agent": "drmAIcu-studio-panel/1.0", "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    data = json.loads(r.read().decode("utf-8", "replace"))
+                RBX_CACHE[url] = (now, data)
+                log("/rbx %s ok" % u[:90])
+                self._json(data)
+            except Exception as e:
+                log("/rbx %s ERROR %s" % (u[:90], e))
+                self._json({"ok": False, "error": str(e)}, 502)
         elif p == "/qa":
             r = run_tool(["qa-all.sh"], 180)
             log("/qa -> ok=%s %s" % (r["ok"], r.get("out", "")[-200:]))
