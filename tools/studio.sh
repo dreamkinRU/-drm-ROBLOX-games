@@ -272,7 +272,7 @@ except Exception: print("")')
   if [ "$pr" != "—" ]; then prl="<a href=\"https://github.com/$REPO/pull/$pr\" data-tip=\"ветка $br · в репо: $inrepo · коммит: $ld · PR #$pr\">#$pr</a>"; else prl="$pr"; fi
   ROWS="$ROWS
     <div class=\"$cc\" data-slug=\"$slug\" data-ci=\"$ci\" data-pub=\"$pub\" data-p0=\"$p0\" data-date=\"$ld\">
-      <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b class=\"gname\">$name</b><span class=\"genre\">$genre</span></div>
+      <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor;color:$cicolor\"></span><b class=\"gname\">$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>merge: <b>$mready</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" data-tip=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st} · <span class=\"pubck-info\" data-slug=\"$slug\" data-total=\"$pubn\">чек-лист: —</span></div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
@@ -312,15 +312,16 @@ builds_html=$(git -C "$ROOT" log --format='%h|%s' -10 2>/dev/null | awk -F'|' '{
 
 cat > "$OUT" <<HTML
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>drmAIcu Studio — управление играми</title>
 <style>
-:root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
-[data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
+:root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--accent2:#8b5cf6;--border:#e5e7eb}
+[data-theme="dark"]{--bg:#07090f;--card:#0e1220;--fg:#e8ecf5;--muted:#8b93a7;--accent:#22d3ee;--accent2:#a78bfa;--border:#1c2336}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+[data-theme="dark"] body{background:radial-gradient(1200px 500px at 70% -10%,rgba(167,139,250,.15),transparent),radial-gradient(900px 400px at 10% -10%,rgba(34,211,238,.12),transparent),var(--bg)}
 #viewGames,#viewMkt{flex:1 0 auto;width:100%}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
 .toast{background:#111827;color:#f9fafb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;overflow-wrap:anywhere}
@@ -332,6 +333,18 @@ cat > "$OUT" <<HTML
 .grid{grid-template-columns:1fr;padding:0 16px 16px}section.manual{margin:0 16px 16px;padding:12px 14px}
 .gbar .gl{width:110px}.gbar .gv{width:150px;font-size:11px}footer{padding:8px 16px;font-size:11px}
 .gmodal-box{width:96%;padding:14px 16px}}
+[data-theme="dark"] header{background:rgba(14,18,32,.85);backdrop-filter:blur(10px)}
+[data-theme="dark"] .logo{background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="dark"] .kpi{border-radius:14px;box-shadow:0 0 24px rgba(34,211,238,.06)}
+[data-theme="dark"] .kpi b{background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="dark"] .card{border-radius:14px;transition:transform .15s,border-color .15s,box-shadow .15s}
+[data-theme="dark"] .card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 0 24px rgba(34,211,238,.12)}
+[data-theme="dark"] .btn{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#06121a;font-weight:600}
+[data-theme="dark"] .gbar .gt{background:#141a2c}
+[data-theme="dark"] .gbar .gf{background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.dot{box-shadow:0 0 8px currentColor}
+#tabGames,#mktBtn{border-radius:20px}
+#mktBtn.on,#tabGames.on{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#06121a;border-color:transparent;font-weight:600}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -347,7 +360,6 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #mktBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #tabGames{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
-#mktBtn.on,#tabGames.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .card.alert{border-color:#dc2626;animation:alertPulse 1.6s infinite}
 @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 3px rgba(220,38,38,.5)}}
 #ciBadge.pulse{animation:badgePulse 1.5s infinite}
@@ -391,12 +403,12 @@ footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px
 </head>
 <body>
 <header>
-  <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
+  <div><h1 class="logo">drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
   <div style="display:flex;gap:8px">
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
     <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" class="$badgecls" style="background:$alertc">$n_alerts</span></button> <button id="tabGames" class="on" data-tip="Вкладка «Игры» — карточки g01–g10, CI, PR, публикации">🎮 игры</button> <button id="mktBtn" data-tip="Рынок Roblox (чужие игры): топ-списки, жанры, онлайн CCU, визиты всего, рейтинг. DAU/WAU Roblox не отдаёт — панель замеряет ΣCCU каждые 60с (сэмплы 7д). Нужен сервер start.bat (/rbx прокси к публичным API).">📊 рынок</button> <span id="updNote" class="muted" style="font-size:12px"></span>
-    <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
+    <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">☀️ светлая</button>
   </div>
 </header>
 <div id="viewGames">
@@ -762,13 +774,14 @@ print(json.dumps(pts))
   gpage="game-$gslug.html"
   cat > "$gpage" <<HTML2
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$gslug — $gname</title>
 <style>
-:root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#fff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
-[data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
+:root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#fff;--muted:#6b7280;--accent:#2563eb;--accent2:#8b5cf6;--border:#e5e7eb}
+[data-theme="dark"]{--bg:#07090f;--card:#0e1220;--fg:#e8ecf5;--muted:#8b93a7;--accent:#22d3ee;--accent2:#a78bfa;--border:#1c2336}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+[data-theme="dark"] body{background:radial-gradient(1200px 500px at 70% -10%,rgba(167,139,250,.15),transparent),radial-gradient(900px 400px at 10% -10%,rgba(34,211,238,.12),transparent),var(--bg)}
 #viewGames,#viewMkt{flex:1 0 auto;width:100%}
 #toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(380px,90vw)}
 .toast{background:#111827;color:#f9fafb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:1;transform:translateY(0);transition:opacity .5s ease,transform .5s ease;overflow-wrap:anywhere}
@@ -780,6 +793,18 @@ print(json.dumps(pts))
 .grid{grid-template-columns:1fr;padding:0 16px 16px}section.manual{margin:0 16px 16px;padding:12px 14px}
 .gbar .gl{width:110px}.gbar .gv{width:150px;font-size:11px}footer{padding:8px 16px;font-size:11px}
 .gmodal-box{width:96%;padding:14px 16px}}
+[data-theme="dark"] header{background:rgba(14,18,32,.85);backdrop-filter:blur(10px)}
+[data-theme="dark"] .logo{background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="dark"] .kpi{border-radius:14px;box-shadow:0 0 24px rgba(34,211,238,.06)}
+[data-theme="dark"] .kpi b{background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="dark"] .card{border-radius:14px;transition:transform .15s,border-color .15s,box-shadow .15s}
+[data-theme="dark"] .card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 0 24px rgba(34,211,238,.12)}
+[data-theme="dark"] .btn{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#06121a;font-weight:600}
+[data-theme="dark"] .gbar .gt{background:#141a2c}
+[data-theme="dark"] .gbar .gf{background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.dot{box-shadow:0 0 8px currentColor}
+#tabGames,#mktBtn{border-radius:20px}
+#mktBtn.on,#tabGames.on{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#06121a;border-color:transparent;font-weight:600}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:18px;margin:0} .muted{color:var(--muted);font-size:13px}
 main{padding:18px 22px;max-width:860px}
@@ -800,7 +825,6 @@ input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border
 #autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #mktBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #tabGames{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
-#mktBtn.on,#tabGames.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .card.alert{border-color:#dc2626;animation:alertPulse 1.6s infinite}
 @keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 3px rgba(220,38,38,.5)}}
 #ciBadge.pulse{animation:badgePulse 1.5s infinite}
@@ -828,7 +852,7 @@ li{font-size:13px;margin:3px 0}
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
 <div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver · build: $VER ($STAMP)</div></div>
 <div style="display:flex;gap:8px;align-items:center"><span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button>
-    <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
+    <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">☀️ светлая</button> <span id="updNote" class="muted"></span></div></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>

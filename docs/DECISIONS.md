@@ -343,3 +343,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Адаптив: `@media (max-width:860px)` — шапка переносится, карточки в 1 колонку, KPI компактнее, #updNote скрыт, таблицы (#mktTable/#ciPanel) со скроллом по X. Футер sticky + body flex-column — всегда прижат к низу.
 - SSL на Windows: CERTIFICATE_VERIFY_FAILED приходил завёрнутым в URLError, поэтому except ssl.SSLError не ловил. Теперь цепочка контекстов: certifi.where() → create_default_context() → unverified; каждый фейл логируется (`ctx#N fail`).
 - 3 варианта интерфейса — живые HTML в `docs/design/`: v1 «Неон-аркада» (dark + градиенты), v2 «Светлый SaaS» (airy light), v3 «Компактный дашборд» (плотный моноширинный). Картинки в чат вставлять нельзя — макеты открываются в браузере.
+
+## D73 — Волна 58 (тема «Неон-аркада» по умолчанию)
+- Выбран вариант 1 из docs/design. Дефолт `data-theme="dark"` на main и game-страницах; светлая тема доступна переключателем (localStorage `studio-theme` имеет приоритет).
+- Неоновая тёмная палитра: bg #07090f, card #0e1220, accent #22d3ee, accent2 #a78bfa; фон — два радиальных градиента (фиолет/циан); шапка — полупрозрачная + backdrop blur; логотип и KPI-числа — градиентный текст (background-clip); карточки hover: подъём + cyan glow; .btn — градиент; вкладки-пилюли; genre-бары — градиентная заливка; статус-точки светятся (box-shadow currentColor).
