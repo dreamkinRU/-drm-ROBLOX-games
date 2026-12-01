@@ -512,6 +512,7 @@ $BANNER
     </ul>
   </details>
 </section>
+</div>
 <div id="viewMkt" style="display:none"><section class="manual" id="mktPanel"><h2>📊 Рынок Roblox — чужие игры <span class="muted">(публичные API Roblox через /rbx, кэш 5 мин, только чтение)</span></h2>
 <div class="row"><select id="mktSort" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px"></select> <button id="mktLoad" class="btn" style="margin-top:0">🔄 загрузить топ</button> <span id="mktNote" class="muted"></span></div>
 <div class="muted" style="font-size:12px">DAU/WAU Roblox публично не отдаёт. Панель замеряет суммарный онлайн (CCU) топа каждые 60с и хранит сэмплы 7 дней в localStorage — тренд и min/max/avg за 24ч/7д ниже.</div>
@@ -519,7 +520,6 @@ $BANNER
 <h4>Жанры: где сейчас игроки — ΣCCU и визиты по жанрам</h4><div id="mktGenres"></div>
 <h4>Топ игр выбранного списка</h4><div id="mktTable" class="muted">открой вкладку и нажми «🔄 загрузить топ»</div>
 </section>
-</div>
 </div>
 <footer>⏱ сборка $STAMP · build <b id="buildBtn" class="buildbtn" data-tip="клик — последние 10 коммитов (git log)">$VER</b><div id="buildHist" class="buildhist">$builds_html</div> · игр $n_games · PR $n_pr · CI <b style="color:$cicol">$n_ci_ok/$n_games</b> (падений $n_ci_fail) · issues $n_issues · алертов $n_alerts · api $GH_SRC · данные: GitHub API + локальный git ($ROOT) · sh tools/studio.sh · если build не сменился — Ctrl+F5 / «🔄 Обновить»</footer>
 <script>
