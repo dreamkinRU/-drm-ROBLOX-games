@@ -128,6 +128,7 @@ except Exception: print("?")')
 fi
 
 ci_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $2; exit}'; }
+ciu_of() { printf '%s\n' "$runs" | awk -F'\t' -v b="vibe/$1-adb8c0" '$1==b{print $3; exit}'; }
 sha_of() {
   sha=$(printf '%s\n' "$lsremote" | awk -v b="refs/heads/vibe/$1-adb8c0" '$2==b{print $1; exit}')
   [ -n "$sha" ] || sha=$(git -C "$ROOT" rev-parse --verify "refs/remotes/origin/vibe/$1-adb8c0" 2>/dev/null)
@@ -176,7 +177,7 @@ sync_of() {
   else echo "ветки нет на remote"; fi
 }
 
-n_games=0; n_pr=0; n_ci_ok=0; n_go=0
+n_games=0; n_pr=0; n_ci_ok=0; n_go=0; GO_LIST=""
 ROWS=""
 while IFS='|' read -r slug name genre; do
   [ -n "$slug" ] || continue
@@ -213,7 +214,7 @@ except Exception: print("")')
     if [ -n "$pubmd" ]; then pub="GO?"; pubc="#d97706"; else pub="—"; pubc="#9ca3af"; fi
   elif [ "$ci" = "failure" ] || [ -z "$pubmd" ]; then pub="NO-GO"; pubc="#dc2626"
   else pub="GO"; pubc="#16a34a"; fi
-  [ "$pub" = "GO" ] && n_go=$((n_go + 1))
+  [ "$pub" = "GO" ] && { n_go=$((n_go + 1)); GO_LIST="$GO_LIST $slug"; }
   ld=$(date_of "$slug"); [ -n "$ld" ] || ld="—"
   if [ "$ci" = "failure" ]; then hp="CI красный"; hpc="#dc2626"
   elif [ "$pub" = "NO-GO" ]; then hp="публикация NO-GO"; hpc="#dc2626"
@@ -227,19 +228,23 @@ except Exception: print("")')
   fi
   [ "$inrepo" = "да" ] && n_games=$((n_games + 1))
   cicolor="#9ca3af"; [ "$ci" = "success" ] && cicolor="#16a34a"; [ "$ci" = "failure" ] && cicolor="#dc2626"
+  ciu=$(ciu_of "$slug"); if [ -n "$ciu" ]; then cil="<a href=\"$ciu\">$ci</a>"; else cil="$ci"; fi
+  if [ "$pr" != "—" ]; then prl="<a href=\"https://github.com/$REPO/pull/$pr\">#$pr</a>"; else prl="$pr"; fi
   ROWS="$ROWS
     <div class=\"card\">
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo · коммит: $ld</div>
-      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$pr</b></span><span>CI: <b style=\"color:$cicolor\">$ci</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
+      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st}</div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
+      <div class="muted">публикация: <code>tools\\publish.bat $slug</code> · unpublish: <code>tools\\publish.bat $slug unpublish</code> · place version: <code>sh tools/opencloud.sh ver $slug</code></div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div>
     </div>"
 done <<EOF
 $GAMES
 EOF
 
+  [ -n "$GO_LIST" ] || GO_LIST=" — (нет GO, см. бейджи в карточках)"
 runs_html=$(printf '%s\n' "$runs" | awk -F'\t' 'NR<=12 && NF>=3 {c="#9ca3af"; if($2=="success")c="#16a34a"; if($2=="failure")c="#dc2626"; printf "<tr><td><a href=\"%s\">%s</a></td><td style=\"color:%s\">%s</td></tr>\n", $3, $1, c, $2}')
 if [ "$gdfresh" = "1" ] && [ -n "$gdt" ]; then
   issues_html=$(printf '%s\n' "$gdt" | awk -F'\t' '$1=="issue"{printf "<li><a href=\"%s\">#%s</a> %s</li>\n", $4, $2, $3}')
@@ -391,7 +396,18 @@ $BANNER
     </ul>
   </details>
   <details>
-    <summary>7. Ссылки на настройки репо</summary>
+    <summary>7. Публикация игр и монетизация (ручной publish + Open Cloud)</summary>
+    <ul>
+      <li>Publish в Roblox — только руками (ToS): <a href="https://rojo.space/docs" target="_blank" rel="noopener">Rojo Sync</a> → Studio → Publish. Cookie-автоматизация = бан аккаунта.</li>
+      <li>Ключи: <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener">Open Cloud API keys</a> → <code>tools\setenv-universe.bat</code> (Universe ID) + <code>ROBLOX_CLOUD_KEY</code> в env/secret store. Игры: <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener">Creator Dashboard → Creations</a>. Open Cloud docs: <a href="https://create.roblox.com/docs/cloud/open-cloud" target="_blank" rel="noopener">create.roblox.com/docs/cloud/open-cloud</a></li>
+      <li>После ручного publish: <code>tools\publish.bat g01</code> / <code>tools\publish.bat g01 unpublish</code> (Published↔Saved), версия плейса: <code>sh tools/opencloud.sh ver g01</code>; расписание: <code>tools\schedule-update.bat publish g01 10:00</code></li>
+      <li>Монетизация — только Game Pass + Dev Products + Premium Payouts (436-ФЗ, без лутбоксов): <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener">Creator Dashboard</a> → игра → Monetization, ID — в код. DevEx-вывод: <a href="https://create.roblox.com/devex" target="_blank" rel="noopener">DevEx</a> (только владелец 18+, W-8/W-9).</li>
+      <li>Live-операции: <code>sh tools/opencloud.sh frenzy g01 60</code> · <code>notice</code> · <code>config</code> · <code>lb g01</code> · <code>backup g01</code> · <code>stats g01</code> — см. per-game страницу «Игра →».</li>
+      <li>Сейчас GO (публиковать в первую очередь): <b>$GO_LIST</b> — бейдж «публикация» в карточках, чек-лист: кнопка «Чек-лист публикации».</li>
+    </ul>
+  </details>
+  <details>
+    <summary>8. Ссылки на настройки репо</summary>
     <ul>
       <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/settings" target="_blank" rel="noopener">Settings → General</a> — галка «Allow auto-merge» (раздел Pull requests): auto-ready.yml мержит зелёные PR сам</li>
       <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/rules" target="_blank" rel="noopener">Rulesets</a> — default-owner-approval, required reviews = 0</li>

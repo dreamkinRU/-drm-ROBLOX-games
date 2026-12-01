@@ -228,3 +228,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - studio.sh: новый раздел панели «7. Ссылки на настройки репо» — [Settings / Allow auto-merge](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings), [Rulesets](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/rules), [Actions secrets](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/secrets/actions), [Pages](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/pages), [nightly.yml](https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/workflows/nightly.yml), [PR](https://github.com/dreamkinRU/-drm-ROBLOX-games/pulls).
 - gh-pages: panel-data.json + panel-data.tsv перегенерированы вручную (`sh tools/export-data.sh files`) и запушены — панель сразу показывает CI 10/10. Nightly (03:00 UTC) теперь тоже собирает полный снапшот.
 - STEPS.md / DECISIONS.md: все упоминания настроек репо — со ссылками.
+
+## D51 — Волна 33 (панель: публикация/монетизация, ссылки в карточках)
+- studio.sh: в карточке PR → ссылка /pull/N, CI → ссылка на последний run (ciu_of; формат runs branch/conclusion/url общий для live API и gh-pages tsv); в карточке команда публикации `tools\publish.bat <slug> [unpublish]` + `opencloud.sh ver <slug>`; новый раздел «7. Публикация игр и монетизация» (ручной publish по ToS + Open Cloud-автоматика) со списком GO-игр (GO_LIST) и ссылками: Rojo docs, Open Cloud keys, Creator Dashboard, DevEx, Open Cloud docs; раздел «Ссылки на настройки репо» перенумерован в «8».
+- Без изменений: схема panel-data.tsv (gh-pages не трогаем), замороженная ветка PR #11 (add0d18).
+- Ручной publish в Roblox остаётся ручным всегда (ToS); автоматика — только Open Cloud после publish (publish/unpublish place, ver, LB/meta/backup, frenzy/notice/config).
