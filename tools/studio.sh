@@ -302,7 +302,10 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
-button.btn{border:0;cursor:pointer;font-family:inherit}
+button{font:inherit}
+.pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
+.pub-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pub-btn:disabled{opacity:.6;cursor:wait}
 #ciBadge{color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
 .kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:140px}
@@ -503,16 +506,19 @@ b.disabled=false
 </script>
 <script>
 (function(){var bs=document.querySelectorAll('.pub-btn'),n=document.getElementById('updNote');if(!bs.length)return;
-bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;
+bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;b.title='Open Cloud '+op+' ('+g+') — ТОЛЬКО по клику; нужен ROBLOX_CLOUD_KEY в env сервера (иначе подсказка, ничего не выполнится)';
 b.disabled=true;b.textContent=(op==='publish'?'публикую...':'снимаю...');
 fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(function(d){
-b.disabled=false;b.textContent=old;
-if(n)n.textContent=(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):'')})
-.catch(function(e){b.disabled=false;b.textContent=old;if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, tools/serve.bat'})}})})();
+b.disabled=false;b.textContent=old;b.title=(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):'');
+if(n)n.textContent=b.title;
+})
+.catch(function(e){b.disabled=false;b.textContent=old;b.title='ошибка: '+e.message+' — нужен сервер (tools/serve.bat)';if(n)n.textContent=b.title})}})})();
 (function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
+b.title='QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи) и в строке статуса.';
 b.onclick=function(){b.disabled=true;b.textContent='QA...';
-fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';
-if(n)n.textContent='QA всех веток: '+(d.ok?'OK':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):'')})
+fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.title='QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):'');
+if(n)n.textContent=b.title;
+})
 .catch(function(e){b.disabled=false;b.textContent='QA';if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, tools/serve.bat'})}})();
 </script>
 </body>
@@ -594,7 +600,10 @@ main{padding:18px 22px;max-width:860px}
 input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:130px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
-button.btn{border:0;cursor:pointer;font-family:inherit}
+button{font:inherit}
+.pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
+.pub-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pub-btn:disabled{opacity:.6;cursor:wait}
 li{font-size:13px;margin:3px 0}
 </style></head>
 <body>
