@@ -1,0 +1,123 @@
+meta	generated_at	2026-12-01T00:32:37Z
+branch	vibe/g01-star-forge-adb8c0	ad56199f80e103ccdeea2e162bab513c1edead0a	2026-11-30T20:17:20Z
+branch	vibe/g02-lava-obby-adb8c0	440c4f52e084979e9ad2d2166d9016e3651a536c	2026-11-30T20:17:24Z
+branch	vibe/g03-egg-hatch-adb8c0	8ee11a4d14c2f8ef7fa3b5761a13073c9246a3c2	2026-11-30T20:17:27Z
+branch	vibe/g04-factory-adb8c0	f4c8d38e6e0aae93224cbe0c9b13733434004c28	2026-11-30T20:17:31Z
+branch	vibe/g05-tower-defense-adb8c0	6465f31113cef0836e3526cd89a63239da34e99f	2026-11-30T20:17:34Z
+branch	vibe/g06-pizza-sim-adb8c0	0e23bf40fdee072ac17ec7c27a37481acbfec84f	2026-11-30T20:17:38Z
+branch	vibe/g07-prison-escape-adb8c0	ca7ab04c80329a2d2136c986fe51f66dac70579d	2026-11-30T20:17:41Z
+branch	vibe/g08-arena-pvp-adb8c0	73a5fadddabf24922473f522eb9c593676d14d55	2026-11-30T20:17:45Z
+branch	vibe/g09-race-adb8c0	6d08c55961435d85d99a9ec788187fb258250e1d	2026-11-30T20:17:50Z
+branch	vibe/g10-lucky-chests-adb8c0	d10ad4b177c032d065bdba592f2b04f86bab0503	2026-11-30T20:17:55Z
+pr	dependabot/github_actions/actions/checkout-7	15	chore(deps): bump actions/checkout from 4 to 7
+pr	dependabot/github_actions/actions/upload-artifact-7	14	chore(deps): bump actions/upload-artifact from 4 to 7
+pr	vibe/g10-lucky-chests-adb8c0	10	feat(g10-lucky-chests): Сундуки удачи — казуал (pity x5) — Roblox MVP + premium layer
+pr	vibe/g09-race-adb8c0	9	feat(g09-race): Неоновый гран-при — гонки (рекорды PB) — Roblox MVP + premium layer
+pr	vibe/g08-arena-pvp-adb8c0	8	feat(g08-arena-pvp): Арена — PvP (killstreak) — Roblox MVP + premium layer
+pr	vibe/g07-prison-escape-adb8c0	7	feat(g07-prison-escape): Побег из Серой башни — escape — Roblox MVP + premium layer
+pr	vibe/g06-pizza-sim-adb8c0	6	feat(g06-pizza-sim): Пиццерия — симулятор (VIP-заказы) — Roblox MVP + premium layer
+pr	vibe/g05-tower-defense-adb8c0	5	feat(g05-tower-defense): Башни звёздного фронта — TD (боссы) — Roblox MVP + premium layer
+pr	vibe/g04-factory-adb8c0	4	feat(g04-factory): Фабрика звёзд — тайкун (tiers 4–5) — Roblox MVP + premium layer
+pr	vibe/g03-egg-hatch-adb8c0	3	feat(g03-egg-hatch): Яйцеклад — питомцы (таймеры вылупления) — Roblox MVP + premium layer
+pr	vibe/g02-lava-obby-adb8c0	2	feat(g02-lava-obby): Лавовый подъём — обби (skip-чекпоинт) — Roblox MVP + premium layer
+pr	vibe/g01-star-forge-adb8c0	1	feat(g01-star-forge): Звёздная кузня — кликер (ребирт, золотой ливень) — Roblox MVP + premium layer
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544245860
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544242864
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544224010
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46544218952
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542235561
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542235445
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542209225
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46542204694
+run	gh-pages	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541936956
+run	gh-pages	cancelled	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541868986
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541116602
+run	dependabot/github_actions/actions/upload-artifact-7	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541092035
+run	dependabot/github_actions/actions/upload-artifact-7	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541092024
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46541013575
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540856439
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540843307
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540820569
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46540816250
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539094445
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539094001
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539069534
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46539064669
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536065423
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536055233
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536030024
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46536021708
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534050932
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534047756
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534028478
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534022675
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534022476
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46534016177
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46533993788
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46533989139
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531302004
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531290627
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531267791
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46531262473
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528084896
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528056330
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528031892
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46528026760
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527185544
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527180534
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527149960
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46527146718
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524927403
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524910537
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524879072
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46524874720
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522068269
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522063611
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522036166
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46522030825
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521291476
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521284921
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521262316
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46521256394
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519490658
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519488873
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519463334
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46519457274
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517164807
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517161010
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517135981
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46517130809
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514296163
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514277830
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514253030
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46514249899
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509176373
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509176227
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509144234
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46509139775
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508243183
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508229185
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508206034
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46508203367
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506991160
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506976023
+run	main	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506947607
+run	vibe/studio-panel-2fbc9b	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46506942812
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504642881
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504622871
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504607080
+run	vibe/g10-lucky-chests-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504594388
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504592248
+run	vibe/g09-race-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504584417
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504576089
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504574787
+run	vibe/g08-arena-pvp-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504568964
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504559730
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504559656
+run	vibe/g07-prison-escape-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504554823
+run	vibe/g06-pizza-sim-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504541077
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504536476
+run	main	skipped	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504532620
+run	vibe/g05-tower-defense-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504530928
+run	vibe/g04-factory-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504519978
+run	vibe/g03-egg-hatch-adb8c0	success	https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/runs/46504510392
