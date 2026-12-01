@@ -182,9 +182,17 @@ class H(BaseHTTPRequestHandler):
                 self._json(c[1])
                 return
             try:
-                import urllib.request
-                req = urllib.request.Request(url, headers={"User-Agent": "drmAIcu-studio-panel/1.0", "Accept": "application/json"})
-                with urllib.request.urlopen(req, timeout=15) as r:
+                import urllib.request, ssl
+                ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+                def _fetch(ctx):
+                    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json", "Accept-Language": "en-US,en;q=0.9"})
+                    return urllib.request.urlopen(req, timeout=25, context=ctx)
+                try:
+                    r = _fetch(ssl.create_default_context())
+                except ssl.SSLError as e:
+                    log("/rbx %s SSL %s — retry unverified" % (u[:60], e))
+                    r = _fetch(ssl._create_unverified_context())
+                with r:
                     data = json.loads(r.read().decode("utf-8", "replace"))
                 RBX_CACHE[url] = (now, data)
                 log("/rbx %s ok" % u[:90])
