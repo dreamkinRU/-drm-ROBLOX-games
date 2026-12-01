@@ -302,6 +302,9 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#qaBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#updNote{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 button{font:inherit}
 .pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
 .pub-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -499,8 +502,8 @@ if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
 fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
 if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
-setBtn('🔄 '+d.new);
-note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
+setBtn(label);b.title='уже свежая версия, build '+(d.new||'?');
+b.title+=(d.log?(' · '+d.log.split('\n').pop()):'');note(b.title);
 b.disabled=false
 }).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
 </script>
@@ -510,16 +513,14 @@ bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op
 b.disabled=true;b.textContent=(op==='publish'?'публикую...':'снимаю...');
 fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(function(d){
 b.disabled=false;b.textContent=old;b.title=(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):'');
-if(n)n.textContent=b.title;
 })
-.catch(function(e){b.disabled=false;b.textContent=old;b.title='ошибка: '+e.message+' — нужен сервер (start.bat)';if(n)n.textContent=b.title})}})})();
+.catch(function(e){b.disabled=false;b.textContent=old;b.title='ошибка: '+e.message+' — нужен сервер (start.bat)'})}})})();
 (function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
 b.title='QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи) и в строке статуса.';
 b.onclick=function(){b.disabled=true;b.textContent='QA...';
 fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.title='QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):'');
-if(n)n.textContent=b.title;
 })
-.catch(function(e){b.disabled=false;b.textContent='QA';if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, start.bat'})}})();
+.catch(function(e){b.disabled=false;b.textContent='QA';b.title='ошибка: '+e.message+' — нужен сервер (start.bat)'})}})();
 </script>
 </body>
 </html>
@@ -600,6 +601,9 @@ main{padding:18px 22px;max-width:860px}
 input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:130px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#qaBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+#updNote{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 button{font:inherit}
 .pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
 .pub-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -663,8 +667,8 @@ if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
 fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
 if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
-setBtn('🔄 '+d.new);
-note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
+setBtn(label);b.title='уже свежая версия, build '+(d.new||'?');
+b.title+=(d.log?(' · '+d.log.split('\n').pop()):'');note(b.title);
 b.disabled=false
 }).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
 </script>
