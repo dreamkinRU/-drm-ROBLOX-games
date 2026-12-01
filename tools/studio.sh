@@ -320,7 +320,8 @@ cat > "$OUT" <<HTML
 <style>
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
 [data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
-*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+#viewGames,#viewMkt{flex:1 0 auto;width:100%}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -622,12 +623,13 @@ if(!sel||!note)return;
 if(sel.options.length)return;
 if(location.protocol!=='http:'){note.textContent='нужен сервер (start.bat) — /rbx прокси к публичным API Roblox';return}
 note.textContent='загружаю списки Roblox...';
-rbx('explore','v1/get-sorts?sessionId='+SESS).then(function(d){var all=d.sorts||[];
+rbx('explore','v1/get-sorts?sessionId='+SESS).then(function(d){var all=(d.sorts||[]).concat((d.header&&d.header.sorts)||[]);
 var list=all.filter(function(s){return s.sortId&&s.contentType==='Games'});
 if(!list.length)list=all.filter(function(s){return s.sortId&&s.sortId.indexOf('filters')!==0});
+if(!list.length){note.textContent='списков: 0 (ключи ответа: '+Object.keys(d).join(',')+') — нажми «🔄 загрузить топ» ещё раз';return}
 list.slice(0,40).forEach(function(s){var o=document.createElement('option');o.value=s.sortId;o.textContent=s.sortDisplayName||s.sortId;sel.appendChild(o)});
-note.textContent='списков: '+list.length+' — грузим «'+(list.length?list[0].sortDisplayName||list[0].sortId:'')+'»...';
-if(list.length){sel.selectedIndex=0;loadTop()}}).catch(function(e){note.textContent='ошибка get-sorts: '+e.message+' — закрой и открой вкладку ещё раз'})}
+note.textContent='списков: '+list.length+' — грузим «'+(list[0].sortDisplayName||list[0].sortId)+'»...';
+sel.selectedIndex=0;loadTop()}).catch(function(e){note.textContent='ошибка get-sorts: '+e.message+' — нажми «🔄 загрузить топ» ещё раз'})}
 function loadTop(){var sel=document.getElementById('mktSort'),note=document.getElementById('mktNote');
 if(location.protocol!=='http:'){note.textContent='нужен сервер (start.bat)';return}
 if(!sel.value){note.textContent='сначала выбери список';return}
@@ -661,7 +663,7 @@ var pts=h.map(function(x,i){return (i/(h.length-1)*w).toFixed(1)+','+(hh-2-(x[1]
 el.innerHTML='Σ CCU топа: сейчас <b>'+fmt(h[h.length-1][1])+'</b> · за 24ч: '+st(d1)+' · за 7д: '+st(h)+' <svg width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'"><polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'}
 try{paintCcu(JSON.parse(localStorage.getItem('drm-ccu-hist')||'[]'))}catch(e){}
 one();setInterval(one,60000)}
-document.getElementById('mktLoad').onclick=loadTop})();
+document.getElementById('mktLoad').onclick=function(){var sel=document.getElementById('mktSort');if(!sel.options.length){loadSorts()}else{loadTop()}}})();
 </script>
 <div id="gmodal" class="gmodal"><div class="gmodal-box"><span id="gmodalX">✕</span><div id="gmodalBody"></div></div></div>
 <script>
@@ -749,7 +751,8 @@ print(json.dumps(pts))
 <style>
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#fff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
 [data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
-*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+#viewGames,#viewMkt{flex:1 0 auto;width:100%}
 header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:18px;margin:0} .muted{color:var(--muted);font-size:13px}
 main{padding:18px 22px;max-width:860px}
