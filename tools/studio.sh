@@ -42,11 +42,11 @@ gdates=""; gdtime=""; gdfresh=0
 gd=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.json" 2>/dev/null)
 gdt=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.tsv" 2>/dev/null)
 if [ -z "$gd" ] && [ -z "$gdt" ]; then
-  git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages:refs/remotes/origin/gh-pages 2>/dev/null
+  git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages:refs/remotes/origin/gh-pages 2>/dev/null || echo "gh-pages fetch (refspec) не удался — пробую FETCH_HEAD" >&2
   gd=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.json" 2>/dev/null)
   gdt=$(git -C "$ROOT" show "refs/remotes/origin/gh-pages:panel-data.tsv" 2>/dev/null)
   if [ -z "$gd" ] && [ -z "$gdt" ]; then
-    git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages 2>/dev/null
+    git -C "$ROOT" -c http.lowSpeedLimit=1 -c http.lowSpeedTime=8 fetch -q origin gh-pages 2>/dev/null || echo "gh-pages fetch (FETCH_HEAD) тоже не удался — git-сеть до github.com не ходит; работаем по API/PAT" >&2
     gd=$(git -C "$ROOT" show "FETCH_HEAD:panel-data.json" 2>/dev/null)
     gdt=$(git -C "$ROOT" show "FETCH_HEAD:panel-data.tsv" 2>/dev/null)
   fi

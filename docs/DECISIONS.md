@@ -218,3 +218,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - ghapi.sh: список PAT-кандидатов (env DRM_GH_TOKEN, затем ~/.ghrules.txt); при HTTP 401 api() один раз повторяет запрос со следующим кандидатом ("пробую PAT из файла"). Токен — только в память, в логах маскируется.
 - studio.sh: self-fetch gh-pages сначала в refs/remotes/origin/gh-pages, при неудаче — через FETCH_HEAD (`git fetch origin gh-pages`).
 - Итог: панель заполняется либо живым API (валидный PAT), либо gh-pages через git — без gh, без python (TSV), даже при отозванном токене.
+
+## D49 — Волна 31 (cmd-кавычки ломали fetch всех веток)
+- В .bat одинарные кавычки — не группировка: git получал `'+refs/heads/*:refs/remotes/origin/*'` буквально, refspec не применялся, fetch тянул только main из конфига клона → локально не было ни vibe/g*, ни gh-pages → фолбэк данных не работал. Fix: двойные кавычки в update.bat. for /f in ('...') — ок, там одинарные правильные.
+- studio.sh: self-fetch gh-pages теперь с echo результата (refspec → FETCH_HEAD фолбэк, при неудаче — явное сообщение про git-сеть).
