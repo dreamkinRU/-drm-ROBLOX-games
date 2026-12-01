@@ -258,7 +258,7 @@ except Exception: print("")')
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st} · <span class=\"pubck-info\" data-slug=\"$slug\" data-total=\"$pubn\">чек-лист: —</span></div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
       <div class="muted">публикация: <code>tools\\publish.bat $slug</code> · unpublish: <code>tools\\publish.bat $slug unpublish</code> · place version: <code>sh tools/opencloud.sh ver $slug</code></div>
-      <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a></div>
+      <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"publish\">Опубликовать</button><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"unpublish\">Снять с публикации</button></div>
     </div>"
 done <<EOF
 $GAMES
@@ -302,6 +302,7 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+button.btn{border:0;cursor:pointer;font-family:inherit}
 #ciBadge{color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
 .kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:140px}
@@ -323,6 +324,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
   <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
   <div style="display:flex;gap:8px">
     <button id="updBtn" title="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
+    <button id="qaBtn" title="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
     <button id="ciBtn" title="Последние запуски CI + открытые issues">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
     <button id="themeBtn">🌙 тёмная</button>
   </div>
@@ -434,6 +436,7 @@ $BANNER
       <li>После ручного publish: <code>tools\publish.bat g01</code> / <code>tools\publish.bat g01 unpublish</code> (Published↔Saved), версия плейса: <code>sh tools/opencloud.sh ver g01</code>; расписание: <code>tools\schedule-update.bat publish g01 10:00</code></li>
       <li>Монетизация — только Game Pass + Dev Products + Premium Payouts (436-ФЗ, без лутбоксов): <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener">Creator Dashboard</a> → игра → Monetization, ID — в код. DevEx-вывод: <a href="https://create.roblox.com/devex" target="_blank" rel="noopener">DevEx</a> (только владелец 18+, W-8/W-9).</li>
       <li>Live-операции: <code>sh tools/opencloud.sh frenzy g01 60</code> · <code>notice</code> · <code>config</code> · <code>lb g01</code> · <code>backup g01</code> · <code>stats g01</code> — см. per-game страницу «Игра →».</li>
+      <li><b>Ничего не публикуется автоматически</b> — только по кнопке «Опубликовать» в карточке игры (или вручную: tools\publish.bat g01). В CI/nightly публикации нет; schedule-update.bat publish — только если сам запланируешь.</li>
       <li>Сейчас GO (публиковать в первую очередь): <b>$GO_LIST</b> — бейдж «публикация» в карточках, чек-лист: кнопка «Чек-лист публикации».</li>
     </ul>
   </details>
@@ -497,6 +500,20 @@ setBtn('🔄 '+d.new);
 note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
 }).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти tools/serve.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
+</script>
+<script>
+(function(){var bs=document.querySelectorAll('.pub-btn'),n=document.getElementById('updNote');if(!bs.length)return;
+bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;
+b.disabled=true;b.textContent=(op==='publish'?'публикую...':'снимаю...');
+fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(function(d){
+b.disabled=false;b.textContent=old;
+if(n)n.textContent=(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):'')})
+.catch(function(e){b.disabled=false;b.textContent=old;if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, tools/serve.bat'})}})})();
+(function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
+b.onclick=function(){b.disabled=true;b.textContent='QA...';
+fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';
+if(n)n.textContent='QA всех веток: '+(d.ok?'OK':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):'')})
+.catch(function(e){b.disabled=false;b.textContent='QA';if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, tools/serve.bat'})}})();
 </script>
 </body>
 </html>
@@ -577,12 +594,14 @@ main{padding:18px 22px;max-width:860px}
 input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;width:130px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #updBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+button.btn{border:0;cursor:pointer;font-family:inherit}
 li{font-size:13px;margin:3px 0}
 </style></head>
 <body>
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
 <div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver · build: $VER ($STAMP)</div></div>
-<div style="display:flex;gap:8px;align-items:center"><button id="updBtn" title="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button> <button id="themeBtn">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
+<div style="display:flex;gap:8px;align-items:center"><button id="updBtn" title="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button>
+    <button id="qaBtn" title="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="themeBtn">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>

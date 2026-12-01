@@ -6,7 +6,9 @@
 #   GET /regen       — перегенерировать панель: sh tools/studio.sh studio.html
 #   GET /<file>      — статика из корня репо (game-*.html и т.п.), без выхода за пределы корня
 # Запуск: tools\start.bat поднимает автоматически; вручную: python tools\serve.py
-import json, os, shutil, socket, subprocess, sys, time
+import json, os, re, shutil, socket, subprocess, sys, time
+from urllib.parse import urlparse, parse_qs
+SLUG_RE = re.compile(r'^g\d{2}-[a-z0-9-]+$')
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.environ.get("DRM_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,6 +72,21 @@ def gen():
         return False
 
 
+def run_tool(args, timeout):
+    sh = sh_cmd()
+    if not sh:
+        return {"ok": False, "error": "нет sh (Git for Windows)", "out": ""}
+    env = dict(os.environ)
+    env["DRM_ROOT"] = ROOT
+    try:
+        r = subprocess.run([sh, os.path.join("tools", args[0])] + args[1:],
+                           cwd=ROOT, capture_output=True, text=True, env=env, timeout=timeout)
+        out = (r.stdout + r.stderr).strip()
+        return {"ok": r.returncode == 0, "out": out[-1500:]}
+    except Exception as e:
+        return {"ok": False, "error": str(e), "out": ""}
+
+
 def do_update():
     old = sha()
     log = []
@@ -130,6 +147,27 @@ class H(BaseHTTPRequestHandler):
             ok = gen()
             log("/regen ok=%s build=%s" % (ok, sha()))
             self._json({"ok": ok, "build": sha()})
+        elif p == "/publish":
+            q = parse_qs(urlparse(self.path).query)
+            g = q.get("g", [""])[0]
+            op = q.get("op", [""])[0]
+            if not SLUG_RE.match(g) or op not in ("publish", "unpublish", "ver"):
+                self._json({"ok": False, "error": "bad params"}, 400)
+                return
+            if not os.environ.get("ROBLOX_CLOUD_KEY"):
+                log("/publish %s %s -> нет ROBLOX_CLOUD_KEY" % (op, g))
+                self._json({"ok": False, "game": g, "op": op,
+                            "error": "нет ROBLOX_CLOUD_KEY в env сервера — задай в окне перед запуском serve.bat, либо tools\setenv-universe.bat + set ROBLOX_CLOUD_KEY",
+                            "out": ""})
+                return
+            r = run_tool(["opencloud.sh", op, g], 60)
+            r.update({"ok": r["ok"], "game": g, "op": op})
+            log("/publish %s %s -> ok=%s %s" % (op, g, r["ok"], r.get("out", "")[-200:]))
+            self._json(r)
+        elif p == "/qa":
+            r = run_tool(["qa-all.sh"], 180)
+            log("/qa -> ok=%s %s" % (r["ok"], r.get("out", "")[-200:]))
+            self._json(r)
         elif p in ("/", "", "/studio.html"):
             if LAST["sha"] != sha():
                 gen()

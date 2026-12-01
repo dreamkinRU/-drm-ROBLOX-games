@@ -279,3 +279,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Причина пустого окна: `start "drm-serve" cmd /c ""%PY%" -u tools\serve.py >> logs\serve.log ..."` — кавычки+redirect в cmd /c ломали команду, redirect не срабатывал. Fix: serve.py получил log() — print(flush=True) + append в <ROOT>/logs/serve.log; .bat запускают `start "drm-serve" "%PY%" -u tools\serve.py` напрямую (окно живое, лог дублируется в файл). /update и /regen тоже логируются, падения — с traceback в лог.
 - Панель: в шапке при http-режиме note «сервер <host>» (location.protocol), при file:// кнопка сразу подсказывает про serve.bat.
 - Путь лога всегда <корень репо>/logs/serve.log (serve.bat делает cd /d %~dp0..).
+
+## D61 — Волна 43 (публикация только по кнопке + QA-кнопка)
+- Принцип зафиксирован: публикация/снятие — ТОЛЬКО по явному действию пользователя. В панели per-card кнопки «Опубликовать»/«Снять с публикации» → fetch /publish?g=<slug>&op=... на serve.py → run_tool(["opencloud.sh", op, slug]). Гварды: SLUG_RE ^g\d{2}-[a-z0-9-]+$, op ∈ {publish, unpublish, ver}, обязателен ROBLOX_CLOUD_KEY в env процесса сервера (иначе ok=false с подсказкой, ничего не выполняется), timeout 60с, вывод в ответе и в logs/serve.log. В file://-режиме кнопки пишут «нужен сервер, tools/serve.bat».
+- Авто-публикации нет нигде: CI/nightly только считают GO/NO-GO и данные; schedule-update.bat publish — ручной opt-in. В панели раздел 7: «Ничего не публикуется автоматически».
+- Кнопка «QA» в шапке → /qa → qa-all.sh (timeout 180с), результат — последняя строка вывода в updNote.
