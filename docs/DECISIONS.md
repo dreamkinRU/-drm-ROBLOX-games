@@ -249,3 +249,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - studio.sh: кнопка «🔄 Обновить» в шапке главной панели и game-страниц; JS: fetch /update → если updated → fetch /regen → location.reload(); иначе «уже свежая версия, build …»; при file:// (без сервера) — подсказка «открой через tools\start.bat». GET / регенерирует панель при смене sha.
 - start.bat: при наличии python поднимает `start /min python tools\serve.py` и открывает http://127.0.0.1:%DRM_PORT%/; без python — прежнее открытие studio-v<build>.html.
 - serve.py при занятом порте проверяет /ping: свой сервер — печатает URL и выходит; чужой процесс — выход с ошибкой.
+
+## D55 — Волна 37 (фикс w36: cmd parse-time expansion + pyc в репо)
+- start.bat: `%VAR%` внутри блока `if (...)` раскрывается при парсинге блока, а не при выполнении — `set "DRM_PORT=8377"` внутри блока не помогал, и браузер получал `http://127.0.0.1:/`. Fix: `PORT`/`DRM_PORT` считаются на верхнем уровне до всех блоков; внутри блоков используем `%PORT%`. Поднятие сервера ждём явно: `tools\wait-serve.bat` → `tools\ping_port.py` (/ping, 10×1с); успех → открываем URL, неудача → фолбэк на файл `studio-v<build>.html`. Без python — сразу файл.
+- serve.py: env `DRM_SKIP_GEN=1` пропускает генерацию при старте (start.bat уже сгенерировал studio.html); LAST["sha"] инициализируется всегда.
+- Репозиторий: удалён `tools/__pycache__/serve.cpython-312.pyc` (артефакт локального py_compile), `.gitignore` += `__pycache__/` + `*.pyc`. Правило: python-проверку в этом репо делать через `ast.parse`, не `py_compile`.

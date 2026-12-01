@@ -135,7 +135,9 @@ def main():
         except Exception:
             print("serve.py: порт %d занят чужим процессом — выход" % PORT)
             sys.exit(1)
-    gen()
+    if os.environ.get("DRM_SKIP_GEN") != "1":
+        gen()
+    LAST["sha"] = sha()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
     print("drmAIcu Studio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
     print("root=%s" % ROOT)

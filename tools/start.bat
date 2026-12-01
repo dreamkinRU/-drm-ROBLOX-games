@@ -10,6 +10,10 @@ if not exist "tools\studio.sh" (
   exit /b 1
 )
 if "%DRM_ROOT%"=="" set "DRM_ROOT=%CD%"
+REM порт сервера панели: из env DRM_PORT или 8377 (на верхнем уровне, чтобы %PORT% раскрывался в блоках ниже)
+set "PORT=%DRM_PORT%"
+if not defined PORT set "PORT=8377"
+set "DRM_PORT=%PORT%"
 
 REM --- ищем sh.exe: сначала PATH, потом стандартные пути Git for Windows ---
 set "SH="
@@ -60,16 +64,20 @@ if exist studio.html (
   set "PY="
   where python3 >nul 2>&1 && set "PY=python3"
   if not defined PY where python >nul 2>&1 && set "PY=python"
-  if not defined DRM_PORT set "DRM_PORT=8377"
   if defined PY (
-    echo Запускаю локальный сервер панели 127.0.0.1:%DRM_PORT% ...
+    echo Запускаю локальный сервер панели 127.0.0.1:%PORT% ...
+    set "DRM_SKIP_GEN=1"
     start /min "" "%PY%" tools\serve.py
-    timeout /t 3 >nul
-    echo Открываю http://127.0.0.1:%DRM_PORT%/ в браузере... build %VER%
-    start "" "http://127.0.0.1:%DRM_PORT%/"
+    "%PY%" tools\wait-serve.bat "%PY%" %PORT%
+    if not errorlevel 1 (
+      echo Открываю http://127.0.0.1:%PORT%/ в браузере... build %VER%
+      start "" "http://127.0.0.1:%PORT%/"
+    ) else (
+      echo Сервер не поднялся — открываю файл напрямую
+      start "" "studio-v%VER%.html"
+    )
   ) else (
     echo Python не найден — открываю файл напрямую; кнопка Обновить в шапке неактивна
-    echo Открываю studio-v%VER%.html в браузере... build %VER%
     start "" "studio-v%VER%.html"
   )
 ) else (
