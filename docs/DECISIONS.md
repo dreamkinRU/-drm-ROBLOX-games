@@ -265,3 +265,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Симптом: кнопка «Обновить» → «ошибка: Failed to fetch». fetch падает на file:// (или если сервер умер после открытия страницы). Fix: в note ошибки добавлен location.href — сразу видно, откуда открыта панель.
 - start.bat: сервер стартует через `cmd /c "... serve.py >> logs\serve.log 2>&1"` (лог в logs/, уже в .gitignore); при фейле wait-serve.bat лог печатается в консоль перед фолбэком на файл. Поиск python расширен: %LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe/python.exe (Microsoft Store) — в start.bat и serve.bat.
 - serve.py: main() обёрнут в try/except с traceback → попадает в serve.log.
+
+## D58 — Волна 40 (настоящий python vs заглушка Store + лог в serve.bat)
+- Симптом: serve.bat печатал «Python» и «Сервер не поднялся», окна serve.py не было, logs\serve.log не создавался. Причина: `where python3` находил заглушку `%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe` (Microsoft Store alias), которая открывает Store вместо запуска скрипта; serve.bat не вёл лог вовсе.
+- Fix: в start.bat и serve.bat подпрограмма `:findpy` — кандидат принимается только если `"%~1" -c "import sys; print('OKPY')"` выводит OKPY (заглушка отсекается). serve.bat: сервер стартует в отдельном окне через `cmd /c "... serve.py >> logs\serve.log 2>&1 & type logs\serve.log & pause"` — окно не исчезает, лог и в окне, и в файле.
+- start.bat: та же :findpy; при фейле wait-serve лог из logs\serve.log печатается в консоль.

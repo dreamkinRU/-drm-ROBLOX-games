@@ -62,13 +62,13 @@ for /f "skip=3 delims=" %%f in ('dir /b /o:-d studio-v*.html 2^>nul') do del "%%
 if exist studio.html (
   copy /y studio.html "studio-v%VER%.html" >nul
   set "PY="
-  where python3 >nul 2>&1 && set "PY=python3"
-  if not defined PY where python >nul 2>&1 && set "PY=python"
-  if not defined PY for /d %%d in ("%LOCALAPPDATA%\Programs\Python\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
-  if not defined PY for /d %%d in ("%ProgramFiles%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
-  if not defined PY for /d %%d in ("%ProgramFiles(x86)%\Python3*") do if not defined PY if exist "%%d\python.exe" set "PY=%%d\python.exe"
-  if not defined PY if exist "%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe" set "PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe"
-  if not defined PY if exist "%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe" set "PY=%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe"
+  call :findpy python3
+  call :findpy python
+  if not defined PY for /d %%d in ("%LOCALAPPDATA%\Programs\Python\Python3*") do call :findpy "%%d\python.exe"
+  if not defined PY for /d %%d in ("%ProgramFiles%\Python3*") do call :findpy "%%d\python.exe"
+  if not defined PY for /d %%d in ("%ProgramFiles(x86)%\Python3*") do call :findpy "%%d\python.exe"
+  if not defined PY call :findpy "%LOCALAPPDATA%\Microsoft\WindowsApps\python3.exe"
+  if not defined PY call :findpy "%LOCALAPPDATA%\Microsoft\WindowsApps\python.exe"
   if defined PY (
     if not exist logs mkdir logs
     echo Запускаю локальный сервер панели 127.0.0.1:%PORT% ... лог: logs\serve.log
@@ -92,4 +92,13 @@ if exist studio.html (
   exit /b 1
 )
 endlocal
+exit /b 0
+
+:findpy
+REM ищет настоящий python: кандидат должен выполнить -c "import sys; print('OKPY')" и выдать OKPY
+REM заглушка Microsoft Store (WindowsApps) при этом просто открывает Store и отсекается
+if defined PY exit /b 0
+where "%~1" >nul 2>&1 || if not exist "%~1" exit /b 0
+"%~1" -c "import sys; print('OKPY')" 2>nul | findstr /c:"OKPY" >nul || exit /b 0
+set "PY=%~1"
 exit /b 0
