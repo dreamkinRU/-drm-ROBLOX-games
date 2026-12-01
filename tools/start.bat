@@ -73,7 +73,7 @@ if exist studio.html (
     if not exist logs mkdir logs
     echo Запускаю локальный сервер панели 127.0.0.1:%PORT% ... лог: logs\serve.log
     set "DRM_SKIP_GEN=1"
-    start /min "drm-serve" cmd /c ""%PY%" -u tools\serve.py >> logs\serve.log 2>&1"
+    start /min "drm-serve" "%PY%" -u tools\serve.py
     call tools\wait-serve.bat "%PY%" %PORT%
     if not errorlevel 1 (
       echo Открываю http://127.0.0.1:%PORT%/ в браузере... build %VER%

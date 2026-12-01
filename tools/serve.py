@@ -6,13 +6,24 @@
 #   GET /regen       — перегенерировать панель: sh tools/studio.sh studio.html
 #   GET /<file>      — статика из корня репо (game-*.html и т.п.), без выхода за пределы корня
 # Запуск: tools\start.bat поднимает автоматически; вручную: python tools\serve.py
-import json, os, shutil, socket, subprocess, sys
+import json, os, shutil, socket, subprocess, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.environ.get("DRM_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get("DRM_PORT", "8377"))
 OUT = os.path.join(ROOT, "studio.html")
 LAST = {"sha": None}
+LOGF = os.path.join(ROOT, "logs", "serve.log")
+
+def log(msg):
+    line = "%s %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg)
+    print(line, flush=True)
+    try:
+        os.makedirs(os.path.dirname(LOGF), exist_ok=True)
+        with open(LOGF, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError:
+        pass
 
 
 def sh_cmd():
@@ -109,11 +120,16 @@ class H(BaseHTTPRequestHandler):
             self._json({"ok": True, "build": sha(), "root": ROOT})
         elif p == "/update":
             try:
-                self._json(do_update())
+                r = do_update()
+                log("/update -> " + json.dumps(r, ensure_ascii=False)[:400])
+                self._json(r)
             except Exception as e:
+                log("/update ERROR " + str(e))
                 self._json({"ok": False, "error": str(e)}, 500)
         elif p == "/regen":
-            self._json({"ok": gen(), "build": sha()})
+            ok = gen()
+            log("/regen ok=%s build=%s" % (ok, sha()))
+            self._json({"ok": ok, "build": sha()})
         elif p in ("/", "", "/studio.html"):
             if LAST["sha"] != sha():
                 gen()
@@ -140,17 +156,17 @@ def main():
         try:
             import urllib.request
             urllib.request.urlopen("http://127.0.0.1:%d/ping" % PORT, timeout=2)
-            print("serve.py: сервер уже запущен — http://127.0.0.1:%d/" % PORT)
+            log("serve.py: уже запущен — http://127.0.0.1:%d/" % PORT)
             return
         except Exception:
-            print("serve.py: порт %d занят чужим процессом — выход" % PORT)
+            log("порт %d занят чужим процессом — выход" % PORT)
             sys.exit(1)
     if os.environ.get("DRM_SKIP_GEN") != "1":
         gen()
     LAST["sha"] = sha()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
-    print("drmAIcu Studio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
-    print("root=%s" % ROOT)
+    log("drmAIcu Studio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
+    log("root=%s  log=%s" % (ROOT, LOGF))
     srv.serve_forever()
 
 
@@ -159,5 +175,5 @@ if __name__ == "__main__":
         main()
     except Exception:
         import traceback
-        traceback.print_exc()
+        log("CRASH:\n" + traceback.format_exc())
         sys.exit(1)

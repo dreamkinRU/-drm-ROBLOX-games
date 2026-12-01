@@ -484,6 +484,7 @@ try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
 function note(t){if(n)n.textContent=t}
+if(n&&location.protocol==='http:')note('сервер '+location.host)
 function setBtn(t){b.textContent=t}
 b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -625,6 +626,7 @@ upd()})();
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
 function note(t){if(n)n.textContent=t}
+if(n&&location.protocol==='http:')note('сервер '+location.host)
 function setBtn(t){b.textContent=t}
 b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;

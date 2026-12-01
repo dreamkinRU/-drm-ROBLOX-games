@@ -274,3 +274,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D59 — Волна 41 (фикс: wait-serve.bat запускался через python)
 - Баг: в start.bat/serve.bat было `"%PY%" tools\wait-serve.bat ...` — .bat уходил в python как скрипт (SyntaxError на U+2014 в REM-строке), wait-serve всегда падал, сервер казался «не поднявшимся». Fix: `call tools\wait-serve.bat "%PY%" %PORT%`.
 - Заодно: serve.py стартует с `-u` (окно drm-serve сразу показывает вывод, без буферизации при redirect); окну start дан титул «drm-serve»; wait-serve.bat получил `chcp 65001`; путь лога — logs\serve.log в корне репо (cd /d %~dp0..), а не в tools\.
+
+## D60 — Волна 42 (окно drm-serve пустое / нет logs: serve.py сам пишет лог)
+- Причина пустого окна: `start "drm-serve" cmd /c ""%PY%" -u tools\serve.py >> logs\serve.log ..."` — кавычки+redirect в cmd /c ломали команду, redirect не срабатывал. Fix: serve.py получил log() — print(flush=True) + append в <ROOT>/logs/serve.log; .bat запускают `start "drm-serve" "%PY%" -u tools\serve.py` напрямую (окно живое, лог дублируется в файл). /update и /regen тоже логируются, падения — с traceback в лог.
+- Панель: в шапке при http-режиме note «сервер <host>» (location.protocol), при file:// кнопка сразу подсказывает про serve.bat.
+- Путь лога всегда <корень репо>/logs/serve.log (serve.bat делает cd /d %~dp0..).

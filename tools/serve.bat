@@ -27,13 +27,15 @@ echo Найден python: %PY%
 
 if not exist logs mkdir logs
 REM окно сервера остаётся открытым и показывает лог; тот же лог пишется в logs\serve.log
-start "drm-serve" cmd /c ""%PY%" -u tools\serve.py >> logs\serve.log 2>&1 & type logs\serve.log & pause"
-echo Панель: http://127.0.0.1:%PORT%/   лог: logs\serve.log
+start "drm-serve" "%PY%" -u tools\serve.py
+echo Панель: http://127.0.0.1:%PORT%/   лог: logs\serve.log   окно drm-serve не закрывай
 call tools\wait-serve.bat "%PY%" %PORT%
 if not errorlevel 1 (
+  echo OK — сервер поднят, открываю браузер
   start "" "http://127.0.0.1:%PORT%/"
 ) else (
-  echo Сервер не поднялся — лог выше и в logs\serve.log
+  echo Сервер не поднялся — смотри окно drm-serve и logs\serve.log
+  if exist logs\serve.log type logs\serve.log
   pause
 )
 exit /b 0
