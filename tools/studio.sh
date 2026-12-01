@@ -121,7 +121,7 @@ except Exception: print("?")')
   rl=${rl:-?}
   echo "rate limit (core): $rl · токен DRM_GH_TOKEN: ${DRM_GH_TOKEN:+задан}"
   if [ -z "$runs" ] || [ -z "$prs" ]; then
-    GH_NOTE="${GH_NOTE:+$GH_NOTE · }curl: PR/CI пустые — HTTP-коды выше (403 = rate limit, 401 = PAT невалидный, 000 = api.github.com недоступен). Либо PAT: tools\setenv-token.bat; либо данные из gh-pages: проверь, что update.bat стянул ветку gh-pages (fetch +refs/heads/*)"
+    GH_NOTE="${GH_NOTE:+$GH_NOTE · }curl: PR/CI пустые — HTTP-коды выше (403 = rate limit, 401 = PAT невалидный, 000 = api.github.com недоступен). Либо PAT: tools\setenv-token.bat; либо данные из gh-pages: проверь, что start.bat стянул ветку gh-pages (fetch +refs/heads/*)"
     BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"
   elif [ -n "$gdt" ] || [ -n "$gd" ]; then
     echo "PR/CI/даты взяты из gh-pages panel-data (сборка ${gdtime:-?}, обновляется nightly 03:00 UTC) — API не нужен"
@@ -257,7 +257,7 @@ except Exception: print("")')
       <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>merge: <b>$mready</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st} · <span class=\"pubck-info\" data-slug=\"$slug\" data-total=\"$pubn\">чек-лист: —</span></div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
-      <div class="muted">публикация: <code>tools\\publish.bat $slug</code> · unpublish: <code>tools\\publish.bat $slug unpublish</code> · place version: <code>sh tools/opencloud.sh ver $slug</code></div>
+      <div class="muted">публикация: <code>sh tools/opencloud.sh publish $slug</code> · unpublish: <code>sh tools/opencloud.sh unpublish $slug</code> (или кнопки в карточке) · place version: <code>sh tools/opencloud.sh ver $slug</code></div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"publish\">Опубликовать</button><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"unpublish\">Снять с публикации</button></div>
     </div>"
 done <<EOF
@@ -365,15 +365,15 @@ $BANNER
     <ul>
       <li><code>cd G:\Mega\git\-drm-ROBLOX-games</code></li>
       <li><code>git checkout vibe/studio-panel-2fbc9b</code></li>
-      <li><code>tools\update.bat</code> — fetch + pull --ff-only, ТОЛЬКО этот репо, без push</li>
-      <li><code>tools\start.bat</code> — генерирует studio.html и открывает в браузере</li>
+      <li><b>start.bat</b> (в корне репо) — обновление + перезапуск панели одним файлом: fetch + pull --ff-only, ТОЛЬКО этот репо, без push</li>
+      <li><b>start.bat</b> (в корне репо, двойной клик) — генерирует studio.html, поднимает сервер скрыто и открывает http://127.0.0.1:8377/ в браузере</li>
       <li>Быстрый статус в Git Bash: <code>sh tools/check.sh</code></li>
     </ul>
   </details>
   <details>
     <summary>2. Работа над игрой (пример: g01 — ветка vibe/g01-star-forge-adb8c0, PR #1)</summary>
     <ul>
-      <li><code>git fetch origin</code> → <code>git checkout vibe/gXX-...-adb8c0</code> → <code>tools\update.bat</code></li>
+      <li><code>git fetch origin</code> → <code>git checkout vibe/gXX-...-adb8c0</code> → <code>start.bat</code></li>
       <li>Правки: src/Game.lua (логика, магазин, ID), src/Core.lua, src/Pro.lua, src/Admin.lua, src/ClientUI.lua; docs/ROADMAP.md, docs/IDEAS.md</li>
       <li>QA перед пушем: <code>python3 tools/lua_check.py src/*.lua</code></li>
       <li><code>git add -A</code> → <code>git commit -m "feat(gXX): ..."</code> → <code>git push origin vibe/gXX-...-adb8c0</code></li>
@@ -395,7 +395,7 @@ $BANNER
   <details>
     <summary>4. Обновление</summary>
     <ul>
-      <li><code>tools\update.bat</code> — обновляет только этот репо (fetch + pull --ff-only); push никогда; соседние папки не трогает</li>
+      <li><code>start.bat</code> — обновляет только этот репо (fetch + pull --ff-only); push никогда; соседние папки не трогает</li>
     </ul>
   </details>
   <details>
@@ -413,20 +413,20 @@ $BANNER
       <li><code>sh tools/qa-all.sh</code> — QA всех 10 веток игр (lua + secret-scan) одной командой</li>
       <li><code>sh tools/publish-check.sh</code> — на ветке игры: GO/NO-GO перед публикацией</li>
       <li><code>sh tools/publish-status.sh [--fast]</code> — GO/NO-GO сразу по всем играм; в карточках панели бейдж «публикация»</li>
-      <li><code>tools\\status.bat</code> — одним кликом: PR-таблица + GO/NO-GO по всем играм (Git Bash: <code>sh tools/status.sh</code>)</li>
-      <li><code>tools\merge-ready.bat [--do]</code> — все PR с CI green + mergeable: список или merge --squash (--do); gh auth или PAT (DRM_GH_TOKEN / ~/.ghrules.txt)</li>
+      <li><code>sh tools/status.sh</code> — одним кликом: PR-таблица + GO/NO-GO по всем играм (Git Bash: <code>sh tools/status.sh</code>)</li>
+      <li><code>sh tools/merge-ready.sh [--do]</code> — все PR с CI green + mergeable: список или merge --squash (--do); gh auth или PAT (DRM_GH_TOKEN / ~/.ghrules.txt)</li>
       <li><code>sh tools/prs.sh [--ready-green]</code> — таблица PR #1–#10 + CI; --ready-green снимает draft у зелёных mergeable</li>
       <li><code>sh tools/opencloud.sh frenzy g01 60</code> — ServerFrenzy через Open Cloud MessagingService (ключ в env ROBLOX_CLOUD_KEY, universe в ROBLOX_UNIVERSE_MAP, не в репо)</li>
       <li><code>sh tools/opencloud.sh lb g01</code> — топ лидерборда LB_g01 (при наличии ключа попадает в карточку)</li>
       <li><code>start.bat watch 60</code> — панель сама перегенерируется каждые 60 сек</li>
-      <li><code>tools\schedule-update.bat</code> — планировщик: update.bat ежедневно в 09:00 (pull-only); <code>remove</code> — удалить; <code>panel 60</code> — панель watch при логине</li>
+      <li>Планировщика нет — все запуски ручные: <b>start.bat</b> (корень репо) и <code>sh tools/*.sh</code></li>
       <li><code>sh tools/ci-watch.sh 60</code> — мониторинг CI с toast-уведомлениями о падениях</li>
       <li><code>sh tools/lint-lua.sh src/*.lua</code> — анти-эксплойт линтер (то же в CI на игровых ветках)</li>
       <li><code>sh tools/new-game.sh g11 "Название" "жанр"</code> — новая игра из шаблона: ветка + draft PR одной командой</li>
       <li><code>sh tools/opencloud.sh stats g01</code> / <code>backup g01</code> / <code>ver g01</code> — мета-статы, бэкап LB+meta в JSON, последняя версия плейса; A/B — на странице игры в блоке «A/B покупки»</li>
-      <li><code>tools\all.bat</code> — один клик: update + qa-all + prs + publish-check + панель watch</li>
+      <li>одной командой: <code>sh tools/qa-all.sh + sh tools/prs.sh + sh tools/publish-status.sh --fast</code>, панель — <code>start.bat</code></li>
       <li>CI: auto-ready (зелёный PR → ready + auto-merge), nightly (QA + статус-страница gh-pages), ci-alert (issue при красном CI) — вкл. после merge ветки панели в main</li>
-      <li><code>tools\backup-all.bat</code> — бэкап LB+meta всех игр (Open Cloud) в G:\Mega\backups; расписание: <code>schedule-update.bat backup 04:00</code></li>
+      <li>бэкап LB+meta per game: <code>sh tools/opencloud.sh backup &lt;slug&gt;</code> (Open Cloud), в папку backups рядом с репо</li>
       <li><code>sh tools/changelog.sh g01</code> — release notes игры между тегами g01-vN (теги ставит CI при merge PR)</li>
       <li>Панель: KPI «ROI портфеля» + секция «Деньги по портфелю» (сумма из per-game страниц); CI: webhook-алерт (secret DRM_ALERT_WEBHOOK), теги gXX-vN при merge, nightly валидирует HTML</li>
     </ul>
@@ -436,10 +436,10 @@ $BANNER
     <ul>
       <li>Publish в Roblox — только руками (ToS): <a href="https://rojo.space/docs" target="_blank" rel="noopener">Rojo Sync</a> → Studio → Publish. Cookie-автоматизация = бан аккаунта.</li>
       <li>Ключи: <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener">Open Cloud API keys</a> → <code>tools\setenv-universe.bat</code> (Universe ID) + <code>ROBLOX_CLOUD_KEY</code> в env/secret store. Игры: <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener">Creator Dashboard → Creations</a>. Open Cloud docs: <a href="https://create.roblox.com/docs/cloud/open-cloud" target="_blank" rel="noopener">create.roblox.com/docs/cloud/open-cloud</a></li>
-      <li>После ручного publish: <code>tools\publish.bat g01</code> / <code>tools\publish.bat g01 unpublish</code> (Published↔Saved), версия плейса: <code>sh tools/opencloud.sh ver g01</code>; расписание: <code>tools\schedule-update.bat publish g01 10:00</code></li>
+      <li>После ручного publish — кнопка «Опубликовать»/«Снять» в карточке или <code>sh tools/opencloud.sh publish g01</code> / <code>unpublish g01</code> (Published↔Saved); версия плейса: <code>sh tools/opencloud.sh ver g01</code></li>
       <li>Монетизация — только Game Pass + Dev Products + Premium Payouts (436-ФЗ, без лутбоксов): <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener">Creator Dashboard</a> → игра → Monetization, ID — в код. DevEx-вывод: <a href="https://create.roblox.com/devex" target="_blank" rel="noopener">DevEx</a> (только владелец 18+, W-8/W-9).</li>
       <li>Live-операции: <code>sh tools/opencloud.sh frenzy g01 60</code> · <code>notice</code> · <code>config</code> · <code>lb g01</code> · <code>backup g01</code> · <code>stats g01</code> — см. per-game страницу «Игра →».</li>
-      <li><b>Ничего не публикуется автоматически</b> — только по кнопке «Опубликовать» в карточке игры (или вручную: tools\publish.bat g01). В CI/nightly публикации нет; schedule-update.bat publish — только если сам запланируешь.</li>
+      <li><b>Ничего не публикуется автоматически</b> — только по кнопке «Опубликовать» в карточке игры (или вручную: sh tools/opencloud.sh publish g01). В CI/nightly публикации нет; расписания тоже нет.</li>
       <li>Сейчас GO (публиковать в первую очередь): <b>$GO_LIST</b> — бейдж «публикация» в карточках, чек-лист: кнопка «Чек-лист публикации».</li>
     </ul>
   </details>
@@ -455,7 +455,7 @@ $BANNER
     </ul>
   </details>
 </section>
-<footer>Версия панели: <b>$VER</b> · сборка: $STAMP · sh tools/studio.sh · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT · если build не сменился после update.bat — Ctrl+F5</footer>
+<footer>Версия панели: <b>$VER</b> · сборка: $STAMP · sh tools/studio.sh · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT · если build не сменился после start.bat — Ctrl+F5 или кнопка «Обновить»</footer>
 <script>
 (function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
@@ -502,7 +502,7 @@ fetch('/regen').then(function(){location.reload()});return}
 setBtn('🔄 '+d.new);
 note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
-}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти tools/serve.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
+}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
 </script>
 <script>
 (function(){var bs=document.querySelectorAll('.pub-btn'),n=document.getElementById('updNote');if(!bs.length)return;
@@ -512,14 +512,14 @@ fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(functio
 b.disabled=false;b.textContent=old;b.title=(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):'');
 if(n)n.textContent=b.title;
 })
-.catch(function(e){b.disabled=false;b.textContent=old;b.title='ошибка: '+e.message+' — нужен сервер (tools/serve.bat)';if(n)n.textContent=b.title})}})})();
+.catch(function(e){b.disabled=false;b.textContent=old;b.title='ошибка: '+e.message+' — нужен сервер (start.bat)';if(n)n.textContent=b.title})}})})();
 (function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
 b.title='QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи) и в строке статуса.';
 b.onclick=function(){b.disabled=true;b.textContent='QA...';
 fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.title='QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):'');
 if(n)n.textContent=b.title;
 })
-.catch(function(e){b.disabled=false;b.textContent='QA';if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, tools/serve.bat'})}})();
+.catch(function(e){b.disabled=false;b.textContent='QA';if(n)n.textContent='ошибка: '+e.message+' — нужен сервер, start.bat'})}})();
 </script>
 </body>
 </html>
@@ -637,7 +637,7 @@ function load(){try{var m=JSON.parse(localStorage.getItem(k)||'{}');sp.value=m.s
 document.getElementById('sv').onclick=function(){try{localStorage.setItem(k,JSON.stringify({sp:sp.value,ea:ea.value}))}catch(e){}calc()};
 sp.oninput=calc;ea.oninput=calc;load()})();
 (function(){var H=window.HIST||[],el=document.getElementById('hist');if(!el)return;
-if(H.length<2){el.textContent='история появится после первых бэкапов (tools\\backup-all.bat)';return}
+if(H.length<2){el.textContent='история появится после первых бэкапов (sh tools/opencloud.sh backup)';return}
 function spark(vals){var w=280,h=56,mx=Math.max.apply(null,vals)||1;
 var p=vals.map(function(v,i){return (i/(vals.length-1)*w).toFixed(1)+','+(h-2-(v/mx*(h-4))).toFixed(1)}).join(' ');
 return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+p+'" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>'}
@@ -666,7 +666,7 @@ fetch('/regen').then(function(){location.reload()});return}
 setBtn('🔄 '+d.new);
 note('уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
-}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти tools/serve.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
+}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
 </script>
 </body></html>
 HTML2

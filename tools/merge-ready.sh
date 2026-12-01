@@ -35,6 +35,6 @@ except Exception: print("")')
     out=$(apip "pulls/$n/merge" PUT "{\"merge_method\":\"squash\",\"commit_title\":\"$title\"}")
     if [ -n "$out" ]; then echo "#$n $br — MERGED (squash)"; else echo "#$n $br — merge не удался (HTTP-код выше)"; fi
   else
-    echo "#$n $br — READY → gh pr merge $n --squash --repo $REPO   (или tools\\merge-ready.bat --do)"
+    echo "#$n $br — READY → gh pr merge $n --squash --repo $REPO   (или sh tools/merge-ready.sh --do)"
   fi
 done

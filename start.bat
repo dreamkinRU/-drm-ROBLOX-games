@@ -1,22 +1,29 @@
 @echo off
 chcp 65001 >nul
 setlocal
-REM start.bat — ОДИН файл: обновление + перезапуск сервера панели + открытие браузера.
+REM start.bat — ЕДИНСТВЕННЫЙ файл запуска, лежит в КОРНЕ репо, двойной клик.
+REM   [0] если tools\studio.sh нет — переключение на main + pull
 REM   [1/3] git fetch всех веток + pull --ff-only (только получение, push никогда)
 REM   [2/3] генерация панели: sh tools/studio.sh studio.html
 REM   [3/3] стоп старого serve.py по .drm-serve.pid, запуск нового СКРЫТО (start /b, без окна),
-REM         health-check /ping, открытие http://127.0.0.1:%PORT%/ ; лог logs\serve.log, pid .drm-serve.pid
-REM   watch-режим: start.bat watch 60 — только перегенерация панели каждые 60с, без сервера.
-REM ВАЖНО: git pull перезаписывает этот файл на диске, поэтому выполняется копия из TEMP.
+REM         health-check /ping, открытие браузера http://127.0.0.1:%PORT%/ ; лог logs\serve.log
+REM   watch: start.bat watch 60 — только перегенерация панели каждые 60с.
+REM ВАЖНО: git pull перезаписывает этот файл — выполняется копия из TEMP.
 if /i not "%~f0"=="%TEMP%\drm_start_run.bat" (
   copy /y "%~f0" "%TEMP%\drm_start_run.bat" >nul
   call "%TEMP%\drm_start_run.bat" %*
   exit /b
 )
-cd /d "%~dp0.."
+cd /d "%~dp0"
 
-if not exist "tools\studio.sh" (
-  echo tools\studio.sh не найден. Сначала: git checkout vibe/studio-panel-2fbc9b ^&^& tools\update.bat
+if not exist tools\studio.sh (
+  echo tools\studio.sh не найден — переключаюсь на main и обновляюсь...
+  git checkout main 2>nul
+  if not exist tools\studio.sh git checkout vibe/studio-panel-2fbc9b 2>nul
+  git pull --ff-only
+)
+if not exist tools\studio.sh (
+  echo ОШИБКА: tools\studio.sh всё ещё нет — проверь вручную: git branch  и  git pull
   exit /b 1
 )
 if "%DRM_ROOT%"=="" set "DRM_ROOT=%CD%"
@@ -52,7 +59,7 @@ if /i "%~1"=="watch" (
   exit /b 0
 )
 
-REM --- [1/3] обновление из GitHub ---
+REM --- [1/3] обновление ---
 echo [1/3] git fetch ВСЕХ веток + pull --ff-only ...
 git fetch --prune origin "+refs/heads/*:refs/remotes/origin/*" || echo fetch не удался — продолжаю с локальным состоянием
 git pull --ff-only || echo pull не удался — продолжаю с локальным состоянием
@@ -89,7 +96,7 @@ if not defined PY (
 )
 echo Python: %PY%
 
-REM стоп старого сервера: сначала pid-файл, затем по командной строке serve.py
+REM стоп старого сервера: pid-файл, затем по командной строке serve.py
 if exist .drm-serve.pid (
   for /f "usebackq delims=" %%p in (.drm-serve.pid) do taskkill /PID %%p /F >nul 2>&1
   del .drm-serve.pid >nul 2>&1
@@ -101,9 +108,17 @@ timeout /t 1 /nobreak >nul
 if not exist logs mkdir logs
 set "DRM_SKIP_GEN=1"
 echo [3/3] Сервер панели скрыто: 127.0.0.1:%PORT% ... лог logs\serve.log, pid .drm-serve.pid
-start /b "" "%PY%" -u tools\serve.py >nul 2>&1
-call tools\wait-serve.bat "%PY%" %PORT%
-if not errorlevel 1 (
+start /b "" "%PY%" -u tools/serve.py >nul 2>&1
+
+REM health-check: /ping до 15 попыток по 1с
+set "UP="
+for /l %%i in (1,1,15) do (
+  if not defined UP (
+    "%PY%" tools\ping_port.py %PORT% >nul 2>&1 && set "UP=1"
+    if not defined UP timeout /t 1 /nobreak >nul
+  )
+)
+if defined UP (
   echo OK: панель http://127.0.0.1:%PORT%/  build %VER%  лог logs\serve.log  pid .drm-serve.pid
   start "" "http://127.0.0.1:%PORT%/"
 ) else (
