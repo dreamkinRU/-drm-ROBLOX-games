@@ -360,3 +360,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Движущаяся cyber-сетка фона (background-position bgdrift 22с), анимация градиент-текста логотипа (ngflow 7с).
 - Свечение усилено всех элементов: header/footer inset-линия + glow, .btn hover glow до 50px, KPI 30px, card hover -3px, tooltips/toasts/modal с неоной рамкой, скроллбар градиентный, card.alert — вращающаяся красная рамка 3с.
 - Буст добавлен в оба CSS-блока генератора (панель + game-страницы), в конце каждого блока (перекрывает ранее правила). #viewSet включён в flex-правиле во всех видов (футер прилипает низу и на вкладке ␩етойки).
+
+## D76 — Волна 65 (скин «Референс» по вложению)
+- Вложение читается напрямую из sandbox (analyze_image), доп. скилл не понадобился — картинки-аплоады доступны по file:///mnt/vibefs/uploads/...
+- Новый скин `ref` (4-й): bg #121212, card #1a1a1a/#1e1e1e, border #2a2a2a, radius 6–10px, без сетки/glow; логотип через spans lg-a/lg-b/lg-c/lg-d (#8a2be2/#00bfff/#7cfc00/muted) — для других скинов градиент-текст .logo остаётся как был.
+- KPI: per-nth-child цветной border+glow (#9d4edd/#00ff88/#ff6b35/#ffd700) + цветные цифры 24px; активная вкладка #4b0082; кнопки шапки border:0 transparent; .btn #8a2be2 radius 4px; pub-btn ghost.
+- Дефолт data-skin=ref (оба html-тега); миграция: stored neon → ref один раз (флаг drm-skin65), ручной выбор пользователя сохраняется. SKINS=[ref,neon,light,compact]; кнопка в шапке циклически по 4. neon/light/compact — прежние карточки, не тронуты.
