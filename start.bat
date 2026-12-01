@@ -9,12 +9,14 @@ REM   [3/3] стоп старого serve.py по .drm-serve.pid, запуск �
 REM         health-check /ping, открытие браузера http://127.0.0.1:%PORT%/ ; лог logs\serve.log
 REM   watch: start.bat watch 60 — только перегенерация панели каждые 60с.
 REM ВАЖНО: git pull перезаписывает этот файл — выполняется копия из TEMP.
+REM DRM_ROOT запоминаем ДО self-copy: у копии в TEMP свой %~dp0, а переменные env наследуются
+if not defined DRM_ROOT set "DRM_ROOT=%~dp0"
 if /i not "%~f0"=="%TEMP%\drm_start_run.bat" (
   copy /y "%~f0" "%TEMP%\drm_start_run.bat" >nul
   call "%TEMP%\drm_start_run.bat" %*
   exit /b
 )
-cd /d "%~dp0"
+cd /d "%DRM_ROOT%"
 
 if not exist tools\studio.sh (
   echo tools\studio.sh не найден — переключаюсь на main и обновляюсь...

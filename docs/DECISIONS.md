@@ -298,3 +298,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Единый вход: `start.bat` в корне репо. Если tools\studio.sh отсутствует (чужая ветка) — сам `git checkout main` + `pull --ff-only`. Далее: self-copy в %TEMP%\drm_start_run.bat (pull перезаписывает запущенный .bat) → fetch +refs/heads/* + pull --ff-only → генерация панели → :findpy → taskkill старого serve.py по .drm-serve.pid (фолбэк powershell по CommandLine LIKE '%serve.py%') → `start /b "" python -u tools\serve.py >nul 2>&1` (без окна; лог и pid пишет сам serve.py) → ping-цикл через tools\ping_port.py → браузер http://127.0.0.1:%PORT%/. Фолбэк — studio-v<build>.html.
 - tools/: удалены все *.bat кроме setenv-token.bat и setenv-universe.bat (секреты вне репо). tools/*.sh, *.py НЕ тронуты — их используют .github/workflows (nightly: sh -n tools/*.sh, export-data.sh, qa-all.sh) и serve.py.
 - Тексты панели/README/STUDIO/STEPS: ссылки tools\*.bat заменены на start.bat (корень) / sh tools/*.sh.
+
+## D65 — Волна 47 (фикс self-copy в start.bat)
+- Баг: после re-exec копии из %TEMP% команда `cd /d "%~dp0"` вела в TEMP, а не в репо → git: "not a git repository". Fix: `set "DRM_ROOT=%~dp0"` выполняется ДО self-copy (переменные среды наследуются копией), `cd /d "%DRM_ROOT%"` — после.
+- tools\update.bat удаляется собственным `git pull` во время выполнения ("The batch file cannot be found") — ожидаемо, единственный вход теперь `start.bat` в корне репо.
