@@ -390,6 +390,17 @@ $BANNER
       <li>Панель: KPI «ROI портфеля» + секция «Деньги по портфелю» (сумма из per-game страниц); CI: webhook-алерт (secret DRM_ALERT_WEBHOOK), теги gXX-vN при merge, nightly валидирует HTML</li>
     </ul>
   </details>
+  <details>
+    <summary>7. Ссылки на настройки репо</summary>
+    <ul>
+      <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/settings" target="_blank" rel="noopener">Settings → General</a> — галка «Allow auto-merge» (раздел Pull requests): auto-ready.yml мержит зелёные PR сам</li>
+      <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/rules" target="_blank" rel="noopener">Rulesets</a> — default-owner-approval, required reviews = 0</li>
+      <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/secrets/actions" target="_blank" rel="noopener">Actions secrets</a> — ROBLOX_CLOUD_KEY, DRM_ALERT_WEBHOOK (никогда не в репо)</li>
+      <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/pages" target="_blank" rel="noopener">Pages</a> — ветка gh-pages → https://dreamkinRU.github.io/-drm-ROBLOX-games/</li>
+      <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/workflows/nightly.yml" target="_blank" rel="noopener">nightly.yml</a> — Run вручную обновляет panel-data в gh-pages (авто — 03:00 UTC)</li>
+      <li><a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/pulls" target="_blank" rel="noopener">PR #1–#10</a> · <a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/actions" target="_blank" rel="noopener">Actions</a> · <a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/branches" target="_blank" rel="noopener">Branches</a> · <a href="https://github.com/dreamkinRU/-drm-ROBLOX-games/tree/gh-pages" target="_blank" rel="noopener">gh-pages data</a></li>
+    </ul>
+  </details>
 </section>
 <footer>Версия панели: <b>$VER</b> · сборка: $STAMP · sh tools/studio.sh · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT · если build не сменился после update.bat — Ctrl+F5</footer>
 <script>

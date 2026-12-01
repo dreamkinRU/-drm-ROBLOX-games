@@ -212,7 +212,7 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D47 — Волна 29 (PAT из файла ~/.ghrules.txt + заметка про rulesets)
 - ghapi.sh: если DRM_GH_TOKEN не задан в env — читается из `$HOME/.ghrules.txt` (или `$USERPROFILE/.ghrules.txt`), обрезка CR/LF/пробелов. Токен идёт только в память процесса (Authorization header), никогда не выводится в логи и не попадает в репо (файл вне репо; CI secret-scan сканирует только файлы репо).
 - setenv-token.bat: set + setx (текущее окно и новые); предупреждение, что перевыпуск PAT отзывает старый (401 в старом окне).
-- Rulesets: на репо снят default-owner-approval (required_approving_review_count=0) — PR можно ready/merge без review; auto-ready.yml теперь отрабатывает; для squash auto-merge нужна галка Allow auto-merge в Settings → General → Pull requests.
+- Rulesets: на репо снят default-owner-approval (required_approving_review_count=0) — PR можно ready/merge без review; auto-ready.yml теперь отрабатывает; для squash auto-merge нужна галка [Allow auto-merge](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings) в Settings → General → Pull requests.
 
 ## D48 — Волна 30 (панель не падает ни от 401, ни от отсутствия API)
 - ghapi.sh: список PAT-кандидатов (env DRM_GH_TOKEN, затем ~/.ghrules.txt); при HTTP 401 api() один раз повторяет запрос со следующим кандидатом ("пробую PAT из файла"). Токен — только в память, в логах маскируется.
@@ -222,3 +222,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 ## D49 — Волна 31 (cmd-кавычки ломали fetch всех веток)
 - В .bat одинарные кавычки — не группировка: git получал `'+refs/heads/*:refs/remotes/origin/*'` буквально, refspec не применялся, fetch тянул только main из конфига клона → локально не было ни vibe/g*, ни gh-pages → фолбэк данных не работал. Fix: двойные кавычки в update.bat. for /f in ('...') — ок, там одинарные правильные.
 - studio.sh: self-fetch gh-pages теперь с echo результата (refspec → FETCH_HEAD фолбэк, при неудаче — явное сообщение про git-сеть).
+
+## D50 — Волна 32 (полный снапшот CI + ссылки на настройки)
+- export-data.sh: список игровых веток (GAMES) собирается один раз; после глобальной страницы runs (per_page=100) идут per-branch запросы `actions/runs?branch=$b&per_page=5` для каждой vibe/g* — в panel-data.tsv теперь run-строки для всех 10 игр. Раньше первая страница runs (main/gh-pages/dependabot) вытесняла g01/g02 → панель показывала «CI зелёных 8» при реальных 10/10 (live-проверка: у всех 10 веток последний run = success). ci_of (studio.sh) берёт первый = самый свежий run, дубли строк не влияют.
+- studio.sh: новый раздел панели «7. Ссылки на настройки репо» — [Settings / Allow auto-merge](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings), [Rulesets](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/rules), [Actions secrets](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/secrets/actions), [Pages](https://github.com/dreamkinRU/-drm-ROBLOX-games/settings/pages), [nightly.yml](https://github.com/dreamkinRU/-drm-ROBLOX-games/actions/workflows/nightly.yml), [PR](https://github.com/dreamkinRU/-drm-ROBLOX-games/pulls).
+- gh-pages: panel-data.json + panel-data.tsv перегенерированы вручную (`sh tools/export-data.sh files`) и запушены — панель сразу показывает CI 10/10. Nightly (03:00 UTC) теперь тоже собирает полный снапшот.
+- STEPS.md / DECISIONS.md: все упоминания настроек репо — со ссылками.

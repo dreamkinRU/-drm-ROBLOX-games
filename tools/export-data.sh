@@ -3,17 +3,20 @@
 #   без аргументов: panel-data.json в stdout
 #   files: пишет panel-data.json + panel-data.tsv в текущую папку (TSV парсится через awk — без python)
 # CI (nightly.yml) кладёт оба файла в ветку gh-pages; панель читает через git show refs/remotes/origin/gh-pages:panel-data.{json,tsv}
+# runs: глобальная страница per_page=100 + per-branch (actions/runs?branch=<ветка>&per_page=5)
+#        для каждой vibe/g* — полный снапшот CI (все игровые ветки, не только попавшие в первую страницу)
 REPO="dreamkinRU/-drm-ROBLOX-games"
 . "$(dirname "$0")/ghapi.sh"
 mode=${1:-stdout}
 tsv=$(mktemp 2>/dev/null || echo /tmp/panel-data.$$.tsv)
 {
   printf 'meta\tgenerated_at\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  for b in $(apic 'branches?per_page=100' | py 'import sys,json
+  GAMES=$(apic 'branches?per_page=100' | py 'import sys,json
 try:
     for b in json.load(sys.stdin):
         if b["name"].startswith("vibe/g"): print(b["name"])
-except Exception: pass'); do
+except Exception: pass')
+  for b in $GAMES; do
     info=$(apic "branches/$b" | py 'import sys,json
 try:
     c=json.load(sys.stdin)["commit"]; print(c["sha"] + "\t" + (c.get("commit",{}).get("committer",{}) or {}).get("date",""))
@@ -29,6 +32,12 @@ except Exception: pass'
 try:
     for w in json.load(sys.stdin).get("workflow_runs", []): print("run\t" + w["head_branch"] + "\t" + str(w.get("conclusion")) + "\t" + w["html_url"])
 except Exception: pass'
+  for b in $GAMES; do
+    apic "actions/runs?branch=$b&per_page=5" | py 'import sys,json
+try:
+    for w in json.load(sys.stdin).get("workflow_runs", []): print("run\t" + w["head_branch"] + "\t" + str(w.get("conclusion")) + "\t" + w["html_url"])
+except Exception: pass'
+  done
   apic 'issues?state=open&per_page=20' | py 'import sys,json
 try:
     for i in json.load(sys.stdin):
