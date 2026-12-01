@@ -254,10 +254,9 @@ except Exception: print("")')
     <div class=\"card\" data-slug=\"$slug\" data-ci=\"$ci\" data-pub=\"$pub\" data-p0=\"$p0\" data-date=\"$ld\">
       <div class=\"card-top\"><span class=\"dot\" style=\"background:$cicolor\"></span><b>$name</b><span class=\"genre\">$genre</span></div>
       <div class=\"muted\">ветка <code>$br</code> · в репо: $inrepo · коммит: $ld</div>
-      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>merge: <b>$mready</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" title=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
+      <div class=\"row\"><span>статус: <b style=\"color:$hpc\">$hp</b></span><span>PR: <b>$prl</b></span><span>CI: <b style=\"color:$cicolor\">$cil</b></span><span>merge: <b>$mready</b></span><span>синк: $sy</span><span>публикация: <b style=\"color:$pubc\" data-tip=\"ручной Publish в Studio по docs/PUBLISH.md, Rojo Sync\">$pub</b></span></div>
       <div class=\"muted\">D1: — · D7: — · конверсия: — · Earned: —${lb:+ · LB $lb}${st:+ · мета $st} · <span class=\"pubck-info\" data-slug=\"$slug\" data-total=\"$pubn\">чек-лист: —</span></div>
       <div class=\"row\"><b>следующий шаг:</b> $hint</div>
-      <div class="muted">публикация: <code>sh tools/opencloud.sh publish $slug</code> · unpublish: <code>sh tools/opencloud.sh unpublish $slug</code> (или кнопки в карточке) · place version: <code>sh tools/opencloud.sh ver $slug</code></div>
       <div class=\"row\"><a class=\"btn\" href=\"https://github.com/$REPO/blob/$br/docs/PUBLISH.md\">Чек-лист публикации</a><a class=\"btn\" href=\"https://github.com/$REPO/tree/$br\">Ветка</a><a class=\"btn\" href=\"game-$slug.html\">Игра →</a><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"publish\">Опубликовать</button><button class=\"btn pub-btn\" data-slug=\"$slug\" data-op=\"unpublish\">Снять с публикации</button></div>
     </div>"
 done <<EOF
@@ -286,6 +285,7 @@ n_issues=$(printf '%s\n' "$issues_html" | grep -c '<li><a' || true)
 n_alerts=$((n_ci_fail + n_issues))
 if [ "$n_alerts" -gt 0 ]; then alertc="#dc2626"; else alertc="#16a34a"; fi
 ci_tip="CI: зеленых $n_ci_ok/$n_games, падений $n_ci_fail, открытых issues $n_issues — клик раскроет панель алертов"
+cicol="#16a34a"; [ "$n_ci_fail" -gt 0 ] && cicol="#dc2626"
 
 cat > "$OUT" <<HTML
 <!DOCTYPE html>
@@ -298,7 +298,7 @@ cat > "$OUT" <<HTML
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
 [data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
+header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #themeBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
@@ -307,9 +307,13 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updNote{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 [data-tip]{position:relative}
-[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#f9fafb;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.45;max-width:320px;width:max-content;white-space:normal;text-align:left;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+[data-tip]:hover::after,[data-tip].pin::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#f9fafb;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.45;max-width:320px;width:max-content;white-space:normal;text-align:left;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 .srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
 .srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
+#autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}
 button{font:inherit}
 .pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
 .pub-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -327,7 +331,7 @@ button{font:inherit}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:5px 10px;font-size:12px;margin-top:8px;margin-right:6px}
 section.manual{margin:0 24px 24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px}
 section.manual h2{font-size:15px;margin:0 0 8px} section.manual li{font-size:13px;margin:4px 0} details{border:1px solid var(--border);border-radius:8px;margin:8px 0;padding:6px 12px;background:var(--bg)} summary{cursor:pointer;font-weight:600;font-size:13px} details ul{margin:6px 0;padding-left:18px} details li{font-size:13px;margin:4px 0} details code{background:var(--card);padding:1px 5px;border-radius:4px;font-size:12px}
-footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-collapse:collapse;font-size:12px;margin-top:6px} td{padding:2px 10px 2px 0;border-bottom:1px solid var(--border)} a{color:var(--accent)}
+footer{position:sticky;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--border);color:var(--muted);font-size:12px;padding:8px 24px} table{border-collapse:collapse;font-size:12px;margin-top:6px} td{padding:2px 10px 2px 0;border-bottom:1px solid var(--border)} a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -337,7 +341,7 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
     <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
     <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
     <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
-    <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
+    <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
   </div>
 </header>
 $BANNER
@@ -353,7 +357,7 @@ $BANNER
 <div style="flex:1;min-width:340px"><b>Последние запуски CI</b><table>$runs_html</table></div>
 <div style="flex:1;min-width:340px"><b>Открытые issues (ci-alert / stale)</b><ul>$issues_html</ul></div>
 </div></section>
-<div style="padding:0 24px 12px"><input id="filter" placeholder="поиск по играм..." style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:280px"> <select id="sortSel" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px"><option value="p0">сортировка: P0 + алерты сверху</option><option value="name">по имени</option><option value="date">по дате коммита</option></select></div>
+<div style="padding:0 24px 12px"><input id="filter" placeholder="поиск по играм..." style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:280px"> <select id="sortSel" style="background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 12px"><option value="p0">сортировка: P0 + алерты сверху</option><option value="name">по имени</option><option value="date">по дате коммита</option></select> <span class="chips" id="chips"><button class="chip on" data-f="all">все</button><button class="chip" data-f="p0">P0</button><button class="chip" data-f="cifail">CI красный</button><button class="chip" data-f="notgo">не GO</button></span></div>
 <div class="grid">$ROWS
 </div>
 <section class="manual" id="money"><h2>Деньги по портфелю (сумма из per-game страниц, localStorage)</h2><div class="row" id="portfolio-money">—</div><div class="muted">ввод: кнопка «Игра →» на карточке → блок «Деньги / ROI» · эксперименты и журнал: <a href="https://github.com/$REPO/blob/main/docs/MONETIZATION.md">docs/MONETIZATION.md</a></div></section>
@@ -463,7 +467,7 @@ $BANNER
     </ul>
   </details>
 </section>
-<footer>Версия панели: <b>$VER</b> · сборка: $STAMP · sh tools/studio.sh · данные: GitHub API (ветки/PR/CI) + локальный git в $ROOT · если build не сменился после start.bat — Ctrl+F5 или кнопка «Обновить»</footer>
+<footer>⏱ сборка $STAMP · build <b>$VER</b> · игр $n_games · PR $n_pr · CI <b style="color:$cicol">$n_ci_ok/$n_games</b> (падений $n_ci_fail) · issues $n_issues · алертов $n_alerts · api $GH_SRC · данные: GitHub API + локальный git ($ROOT) · sh tools/studio.sh · если build не сменился — Ctrl+F5 / «🔄 Обновить»</footer>
 <script>
 (function(){var b=document.getElementById('themeBtn'),h=document.documentElement;
 function set(t){h.setAttribute('data-theme',t);b.textContent=t==='dark'?'☀️ светлая':'🌙 тёмная';try{localStorage.setItem('studio-theme',t)}catch(e){}}
@@ -479,8 +483,12 @@ S.forEach(function(s){try{var m=JSON.parse(localStorage.getItem('drm-money-'+s)|
 var ad=sp*0.0035,ed=ea*0.0038;
 document.getElementById('portfolio-money').textContent='Реклама: '+sp+' R$ ('+ad.toFixed(2)+'$) · Earned: '+ea+' Robux ('+ed.toFixed(2)+'$) · ROI: '+(ad>0?(ed/ad).toFixed(2)+'x':'—');
 var k=document.getElementById('kpi-roi'); if(k) k.textContent=(ad>0?(ed/ad).toFixed(2)+'x':'—');})();
-(function(){var f=document.getElementById('filter');if(!f)return;
-f.oninput=function(){var q=f.value.toLowerCase();document.querySelectorAll('.card').forEach(function(c){c.style.display=c.textContent.toLowerCase().indexOf(q)>=0?'':'none'})}})();
+(function(){var f=document.getElementById('filter'),chips=document.querySelectorAll('.chip');if(!f)return;var cur='all';
+function apply(){var q=f.value.toLowerCase();document.querySelectorAll('.card').forEach(function(c){var ok=true;
+if(cur==='p0')ok=(+c.getAttribute('data-p0'))>0;else if(cur==='cifail')ok=c.getAttribute('data-ci')==='failure';else if(cur==='notgo')ok=c.getAttribute('data-pub')!=='GO';
+if(q)ok=ok&&c.textContent.toLowerCase().indexOf(q)>=0;c.style.display=ok?'':'none'})}
+chips.forEach(function(ch){ch.onclick=function(){chips.forEach(function(x){x.classList.remove('on')});ch.classList.add('on');cur=ch.getAttribute('data-f');apply()}});
+f.oninput=apply})();
 </script>
 <script>
 (function(){var sel=document.getElementById('sortSel'),grid=document.querySelector('.grid');if(!sel||!grid)return;
@@ -501,6 +509,18 @@ fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.
 else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
 </script>
 <script>
+(function(){var KEY='drm-autoref',b=document.getElementById('autoBtn'),on=true,timer=null;
+try{if(localStorage.getItem(KEY)==='0')on=false}catch(e){}
+function paint(){if(b)b.textContent=on?'⏱ авто вкл':'⏱ авто выкл'}
+function tick(){if(location.protocol!=='http:'||document.hidden)return;
+fetch('/update').then(function(r){return r.json()}).then(function(d){
+if(d.updated){fetch('/regen').then(function(){location.reload()});return}
+var sd=document.getElementById('srvDot');if(sd)sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.new||'?')+' · OK · автопроверка каждые 120с')}).catch(function(){})}
+function arm(){if(timer)clearInterval(timer);timer=null;if(on)timer=setInterval(tick,120000)}
+if(b)b.onclick=function(){on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint();arm()};
+paint();arm()})();
+</script>
+<script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
 function note(t){if(n)n.textContent=t}
@@ -517,13 +537,16 @@ b.disabled=false
 }).catch(function(e){setBtn(label);b.setAttribute('data-tip','ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');note('ошибка обновления — см. тултип кнопки');b.disabled=false})}})();
 </script>
 <script>
+document.addEventListener('click',function(e){var t=e.target;document.querySelectorAll('.pin').forEach(function(x){if(x!==t&&!(x.contains&&x.contains(t)))x.classList.remove('pin')})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.pin').forEach(function(x){x.classList.remove('pin')})});
+function pin(b){document.querySelectorAll('.pin').forEach(function(x){x.classList.remove('pin')});b.classList.add('pin')}
 (function(){var bs=document.querySelectorAll('.pub-btn'),n=document.getElementById('updNote');if(!bs.length)return;
 bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;b.setAttribute('data-tip','Open Cloud '+op+' ('+g+') — ТОЛЬКО по клику; нужен ROBLOX_CLOUD_KEY в env сервера (иначе подсказка, ничего не выполнится)');
 b.disabled=true;b.textContent=(op==='publish'?'публикую...':'снимаю...');
 fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(function(d){
-b.disabled=false;b.textContent=old;b.setAttribute('data-tip',(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):''));
+b.disabled=false;b.textContent=old;b.setAttribute('data-tip',(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):''));pin(b);
 })
-.catch(function(e){b.disabled=false;b.textContent=old;b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})})();
+.catch(function(e){b.disabled=false;b.textContent=old;b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)');pin(b)})}})})();
 (function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
 b.setAttribute('data-tip','QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи на кнопку).');
 b.onclick=function(){b.disabled=true;b.textContent='QA...';
@@ -600,7 +623,7 @@ print(json.dumps(pts))
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#fff;--muted:#6b7280;--accent:#2563eb;--border:#e5e7eb}
 [data-theme="dark"]{--bg:#0f1117;--fg:#e5e7eb;--card:#1a1d27;--muted:#9ca3af;--accent:#60a5fa;--border:#2a2e3a}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
+header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--border)}
 h1{font-size:18px;margin:0} .muted{color:var(--muted);font-size:13px}
 main{padding:18px 22px;max-width:860px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px}
@@ -614,9 +637,13 @@ input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updNote{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 [data-tip]{position:relative}
-[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#f9fafb;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.45;max-width:320px;width:max-content;white-space:normal;text-align:left;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+[data-tip]:hover::after,[data-tip].pin::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#f9fafb;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.45;max-width:320px;width:max-content;white-space:normal;text-align:left;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 .srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
 .srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
+#autoBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}
 button{font:inherit}
 .pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
 .pub-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -627,7 +654,7 @@ li{font-size:13px;margin:3px 0}
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
 <div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver · build: $VER ($STAMP)</div></div>
 <div style="display:flex;gap:8px;align-items:center"><span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button>
-    <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
+    <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="autoBtn" data-tip="автообновление панели каждые 120с (только http-режим start.bat): /update (fetch+pull --ff-only) → при новом build /regen + reload. Клик — вкл/выкл, сохраняется в localStorage. Публикация игр — ТОЛЬКО по кнопке в карточке.">⏱ авто вкл</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>
@@ -672,6 +699,18 @@ upd()})();
 if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
 fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка'))}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
 else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
+</script>
+<script>
+(function(){var KEY='drm-autoref',b=document.getElementById('autoBtn'),on=true,timer=null;
+try{if(localStorage.getItem(KEY)==='0')on=false}catch(e){}
+function paint(){if(b)b.textContent=on?'⏱ авто вкл':'⏱ авто выкл'}
+function tick(){if(location.protocol!=='http:'||document.hidden)return;
+fetch('/update').then(function(r){return r.json()}).then(function(d){
+if(d.updated){fetch('/regen').then(function(){location.reload()});return}
+var sd=document.getElementById('srvDot');if(sd)sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.new||'?')+' · OK · автопроверка каждые 120с')}).catch(function(){})}
+function arm(){if(timer)clearInterval(timer);timer=null;if(on)timer=setInterval(tick,120000)}
+if(b)b.onclick=function(){on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint();arm()};
+paint();arm()})();
 </script>
 <script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
