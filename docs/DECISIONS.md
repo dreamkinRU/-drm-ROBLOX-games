@@ -198,3 +198,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - export-data.sh не выставлял REPO → дамп был пустой; починено, перегенерирован panel-data.json с реальными данными (10 веток+даты, 12 PR, 100 runs, issues) и запушен в ветку gh-pages (ветка создана; nightly будет обновлять её в 03:00 UTC).
 - studio.sh: в curl-режиме, если PR/CI пришли из gh-pages, в консоли печатается «PR/CI/даты взяты из gh-pages panel-data.json (сборка <generated_at>)» вместо красного баннера.
 - Панель теперь не зависит от api.github.com: ветки/даты/PUBLISH — локальный git; PR/CI/issues — API (gh/PAT/curl) или gh-pages через git show.
+
+## D45 — Волна 26 (self-healing gh-pages + подсказки по HTTP-кодам)
+- studio.sh: если `refs/remotes/origin/gh-pages:panel-data.json` не найден локально — сам делает `git fetch origin gh-pages:refs/remotes/origin/gh-pages` (lowSpeed abort 8с) и читает снова; в консоли «gh-pages panel-data.json подтянут через git fetch».
+- ghapi.sh: HTTP 401 → «токен DRM_GH_TOKEN невалидный», 403 → «rate limit, нужен PAT», остальное как есть. 000 = api.github.com недоступен — тогда gh-pages основной источник.
+- Баннер при пустых PR/CI после фолбэка подсказывает: PAT (setenv-token.bat) или update.bat (fetch всех веток incl. gh-pages).
