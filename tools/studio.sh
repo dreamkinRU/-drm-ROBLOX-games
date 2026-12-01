@@ -94,6 +94,11 @@ except Exception: print("?")')
   if [ -z "$runs" ] || [ -z "$prs" ]; then
     GH_NOTE="${GH_NOTE:+$GH_NOTE · }curl: PR/CI пустые — смотри HTTP-коды выше (403 = rate limit 60/ч, 000 = api.github.com недоступен); задай PAT: tools\setenv-token.bat, или gh auth"
     BANNER="<div style=\"background:#dc2626;color:#fff;padding:8px 24px;font-size:13px\">⚠ $GH_NOTE · API: $GH_SRC</div>"
+  elif [ -n "$gd" ]; then
+    gdtime=$(printf '%s' "$gd" | py 'import sys,json
+try: print(json.load(sys.stdin).get("generated_at","?"))
+except Exception: print("?")')
+    echo "PR/CI/даты взяты из gh-pages panel-data.json (сборка $gdtime, обновляется nightly 03:00 UTC) — API не нужен"
   fi
 fi
 

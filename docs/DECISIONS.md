@@ -193,3 +193,8 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Идея: nightly.yml (на main, с GITHUB_TOKEN) запускает `tools/export-data.sh` → `panel-data.json` (generated_at, branches+sha+date, prs, runs, issues) и кладёт в ветку gh-pages рядом со status-страницей.
 - Панель: если API-вызовы пустые, studio.sh читает `refs/remotes/origin/gh-pages:panel-data.json` через `git show` (update.bat тянет все ветки, включая gh-pages) и заполняет prs/runs/issues/ветки/даты из него. NET_OK=1 при наличии gd. Без api.github.com и без gh — PR/CI/даты всё равно видны (с задержкой до nightly-прогона).
 - Первый ночной прогон создаст gh-pages; до первого ночного прогона фолбэка нет — тогда PR/CI = «—».
+
+## D44 — Волна 25 (gh-pages запущен вручную + фикс export-data.sh)
+- export-data.sh не выставлял REPO → дамп был пустой; починено, перегенерирован panel-data.json с реальными данными (10 веток+даты, 12 PR, 100 runs, issues) и запушен в ветку gh-pages (ветка создана; nightly будет обновлять её в 03:00 UTC).
+- studio.sh: в curl-режиме, если PR/CI пришли из gh-pages, в консоли печатается «PR/CI/даты взяты из gh-pages panel-data.json (сборка <generated_at>)» вместо красного баннера.
+- Панель теперь не зависит от api.github.com: ветки/даты/PUBLISH — локальный git; PR/CI/issues — API (gh/PAT/curl) или gh-pages через git show.

@@ -3,6 +3,7 @@
 # CI (nightly.yml) кладёт его в ветку gh-pages; панель читает: git show refs/remotes/origin/gh-pages:panel-data.json
 # — т.е. PR/CI работают даже когда api.github.com недоступен (чистый git-протокол).
 # Локально: sh tools/export-data.sh > panel-data.json
+REPO="dreamkinRU/-drm-ROBLOX-games"
 . "$(dirname "$0")/ghapi.sh"
 echo '{'
 printf '"generated_at": "%s",\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
