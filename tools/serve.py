@@ -110,8 +110,25 @@ def do_update():
     try:
         r1 = git("fetch", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=120)
         log.append((r1.stderr or r1.stdout or "").strip()[-500:])
+        br = git("branch", "--show-current", timeout=30).stdout.strip()
+        clean = git("status", "--porcelain", timeout=30).stdout.strip() == ""
+        if br and br != "main":
+            if clean:
+                git("checkout", "main", timeout=30)
+                log.append("ветка %s -> main" % br)
+            else:
+                log.append("ветка %s и грязное дерево — checkout main пропущен" % br)
         r2 = git("pull", "--ff-only", timeout=120)
-        log.append((r2.stderr or r2.stdout or "").strip()[-500:])
+        if r2.returncode != 0:
+            log.append((r2.stderr or r2.stdout or "").strip()[-300:])
+            clean = git("status", "--porcelain", timeout=30).stdout.strip() == ""
+            if clean:
+                git("reset", "--hard", "origin/main", timeout=60)
+                log.append("pull не ff -> reset --hard origin/main (чистое дерево, только получение, push никогда)")
+            else:
+                log.append("pull не прошёл и дерево грязное — без ручных действий не трогаю")
+        else:
+            log.append((r2.stderr or r2.stdout or "").strip()[-500:])
     except Exception as e:
         log.append("error: %s" % e)
     new = sha()

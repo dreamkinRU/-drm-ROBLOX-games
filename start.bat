@@ -64,7 +64,17 @@ if /i "%~1"=="watch" (
 REM --- [1/3] обновление ---
 echo [1/3] git fetch ВСЕХ веток + pull --ff-only ...
 git fetch --prune origin "+refs/heads/*:refs/remotes/origin/*" || echo fetch не удался — продолжаю с локальным состоянием
-git pull --ff-only || echo pull не удался — продолжаю с локальным состоянием
+git checkout main >nul 2>&1
+git pull --ff-only
+if errorlevel 1 (
+  git status --porcelain | findstr /r "." >nul
+  if errorlevel 1 (
+    git reset --hard origin/main
+    echo pull не ff — сброшен на origin/main, чистое дерево, только получение
+  ) else (
+    echo pull не удался и есть локальные правки — не трогаю
+  )
+)
 
 set "VER=local"
 for /f "delims=" %%v in ('git rev-parse --short HEAD 2^>nul') do set "VER=%%v"
