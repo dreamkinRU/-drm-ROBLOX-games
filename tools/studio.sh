@@ -285,6 +285,7 @@ fi
 n_issues=$(printf '%s\n' "$issues_html" | grep -c '<li><a' || true)
 n_alerts=$((n_ci_fail + n_issues))
 if [ "$n_alerts" -gt 0 ]; then alertc="#dc2626"; else alertc="#16a34a"; fi
+ci_tip="CI: зеленых $n_ci_ok/$n_games, падений $n_ci_fail, открытых issues $n_issues — клик раскроет панель алертов"
 
 cat > "$OUT" <<HTML
 <!DOCTYPE html>
@@ -305,6 +306,10 @@ h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px}
 #qaBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updNote{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+[data-tip]{position:relative}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#f9fafb;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.45;max-width:320px;width:max-content;white-space:normal;text-align:left;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+.srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
+.srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
 button{font:inherit}
 .pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
 .pub-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -329,10 +334,10 @@ footer{color:var(--muted);font-size:12px;padding:0 24px 24px} table{border-colla
 <header>
   <div><h1>drmAIcu Studio — управление играми</h1><div class="sub">ветки vibe/g01–g10 · репозиторий $REPO · локальная папка: $ROOT · <b>build $VER</b> · сборка $STAMP</div></div>
   <div style="display:flex;gap:8px">
-    <button id="updBtn" title="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
-    <button id="qaBtn" title="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
-    <button id="ciBtn" title="Последние запуски CI + открытые issues">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
-    <button id="themeBtn">🌙 тёмная</button>
+    <span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; если есть обновления — панель перегенерируется и перезагрузится сама">🔄 Обновить</button>
+    <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button>
+    <button id="ciBtn" data-tip="$ci_tip">CI · алерты<span id="ciBadge" style="background:$alertc">$n_alerts</span></button> <span id="updNote" class="muted" style="font-size:12px"></span>
+    <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button>
   </div>
 </header>
 $BANNER
@@ -490,10 +495,15 @@ sel.onchange=apply;apply()})();
 try{var st=JSON.parse(localStorage.getItem('drm-pub-'+s)||'[]');el.textContent='чек-лист: '+st.length+'/'+(t||'?')}catch(e){el.textContent='чек-лист: —'}})})();
 </script>
 <script>
+(function(){var sd=document.getElementById('srvDot');if(!sd)return;
+if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
+fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка'))}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
+else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
+</script>
+<script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
 function note(t){if(n)n.textContent=t}
-if(n&&location.protocol==='http:')note('сервер '+location.host)
 function setBtn(t){b.textContent=t}
 b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -502,25 +512,24 @@ if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
 fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
 if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
-setBtn(label);b.title='уже свежая версия, build '+(d.new||'?');
-b.title+=(d.log?(' · '+d.log.split('\n').pop()):'');note(b.title);
+setBtn(label);b.setAttribute('data-tip','уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
-}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
+}).catch(function(e){setBtn(label);b.setAttribute('data-tip','ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');note('ошибка обновления — см. тултип кнопки');b.disabled=false})}})();
 </script>
 <script>
 (function(){var bs=document.querySelectorAll('.pub-btn'),n=document.getElementById('updNote');if(!bs.length)return;
-bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;b.title='Open Cloud '+op+' ('+g+') — ТОЛЬКО по клику; нужен ROBLOX_CLOUD_KEY в env сервера (иначе подсказка, ничего не выполнится)';
+bs.forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-slug'),op=b.getAttribute('data-op'),old=b.textContent;b.setAttribute('data-tip','Open Cloud '+op+' ('+g+') — ТОЛЬКО по клику; нужен ROBLOX_CLOUD_KEY в env сервера (иначе подсказка, ничего не выполнится)');
 b.disabled=true;b.textContent=(op==='publish'?'публикую...':'снимаю...');
 fetch('/publish?g='+g+'&op='+op).then(function(r){return r.json()}).then(function(d){
-b.disabled=false;b.textContent=old;b.title=(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):'');
+b.disabled=false;b.textContent=old;b.setAttribute('data-tip',(op==='publish'?'Публикация ':'Снятие публикации ')+g+': '+(d.ok?'OK':(d.error||'ошибка'))+(d.out?(' — '+d.out.split('\n').pop()):''));
 })
-.catch(function(e){b.disabled=false;b.textContent=old;b.title='ошибка: '+e.message+' — нужен сервер (start.bat)'})}})})();
+.catch(function(e){b.disabled=false;b.textContent=old;b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})})();
 (function(){var b=document.getElementById('qaBtn'),n=document.getElementById('updNote');if(!b)return;
-b.title='QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи) и в строке статуса.';
+b.setAttribute('data-tip','QA всех 10 веток: lua_check (баланс скобок) + secret-scan + структура репо — sh tools/qa-all.sh, ~10-30с. Результат клика — в этом тултипе (наведи на кнопку).');
 b.onclick=function(){b.disabled=true;b.textContent='QA...';
-fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.title='QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):'');
+fetch('/qa').then(function(r){return r.json()}).then(function(d){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','QA: '+(d.ok?'OK, все ветки зелёные':(d.error||'ошибки'))+(d.out?(' — '+d.out.split('\n').pop()):''));
 })
-.catch(function(e){b.disabled=false;b.textContent='QA';b.title='ошибка: '+e.message+' — нужен сервер (start.bat)'})}})();
+.catch(function(e){b.disabled=false;b.textContent='QA';b.setAttribute('data-tip','ошибка: '+e.message+' — нужен сервер (start.bat)')})}})();
 </script>
 </body>
 </html>
@@ -604,6 +613,10 @@ input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border
 #qaBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #ciBtn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
 #updNote{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+[data-tip]{position:relative}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#f9fafb;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.45;max-width:320px;width:max-content;white-space:normal;text-align:left;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+.srvdot{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block;flex:none}
+.srvdot.ok{background:#16a34a}.srvdot.err{background:#dc2626}
 button{font:inherit}
 .pub-btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);white-space:nowrap}
 .pub-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -613,8 +626,8 @@ li{font-size:13px;margin:3px 0}
 <body>
 <header><div><h1>$gname <span class="muted">($ggenre)</span></h1>
 <div class="muted">ветка <code>$gbr</code> · PR: $gpr · CI: $gci · синк: $gsy · публикация: <b>$gpub</b> · плейс: $gver · build: $VER ($STAMP)</div></div>
-<div style="display:flex;gap:8px;align-items:center"><button id="updBtn" title="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button>
-    <button id="qaBtn" title="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="themeBtn">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
+<div style="display:flex;gap:8px;align-items:center"><span id="srvDot" class="srvdot" data-tip="сервер: file:// — запусти start.bat в корне репо"></span> <button id="updBtn" data-tip="git fetch + pull --ff-only; при обновлениях — перегенерация + reload">🔄 Обновить</button>
+    <button id="qaBtn" data-tip="QA всех веток: sh tools/qa-all.sh (через сервер)">QA</button> <button id="themeBtn" data-tip="тема светлая/темная, сохраняется в localStorage">🌙 тёмная</button> <span id="updNote" class="muted"></span></div></header>
 <main>
 <div class="card"><h2>Лидерборд LB_$gslug (Open Cloud)</h2><div class="row">$glb</div></div>
 <div class="card"><h2>Мета-статы (DataStore meta, раз в 60с)</h2><div class="row">$gmeta</div></div>
@@ -655,10 +668,15 @@ boxes.forEach(function(b){b.onchange=function(){var st=[];boxes.forEach(function
 upd()})();
 </script>
 <script>
+(function(){var sd=document.getElementById('srvDot');if(!sd)return;
+if(location.protocol==='http:'){sd.setAttribute('data-tip','сервер '+location.host+' · проверяю /ping...');
+fetch('/ping').then(function(r){return r.json()}).then(function(d){sd.classList.add(d.ok?'ok':'err');sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.build||'?')+(d.ok?' · OK':' · ошибка'))}).catch(function(){sd.classList.add('err');sd.setAttribute('data-tip','сервер '+location.host+' · нет ответа')})}
+else{sd.setAttribute('data-tip','file:// — запусти start.bat в корне репо: панель откроется на http://127.0.0.1:8377/')}})();
+</script>
+<script>
 (function(){var b=document.getElementById('updBtn'),n=document.getElementById('updNote');if(!b)return;
 var label=b.textContent;
 function note(t){if(n)n.textContent=t}
-if(n&&location.protocol==='http:')note('сервер '+location.host)
 function setBtn(t){b.textContent=t}
 b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('git fetch + pull --ff-only...');
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -667,10 +685,9 @@ if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
 fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
 if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
-setBtn(label);b.title='уже свежая версия, build '+(d.new||'?');
-b.title+=(d.log?(' · '+d.log.split('\n').pop()):'');note(b.title);
+setBtn(label);b.setAttribute('data-tip','уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
 b.disabled=false
-}).catch(function(e){setBtn(label);note('ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');b.disabled=false})}})();
+}).catch(function(e){setBtn(label);b.setAttribute('data-tip','ошибка: '+e.message+' · открыто: '+location.href+' — если это file://, запусти start.bat и открой http://127.0.0.1:8377/');note('ошибка обновления — см. тултип кнопки');b.disabled=false})}})();
 </script>
 </body></html>
 HTML2
