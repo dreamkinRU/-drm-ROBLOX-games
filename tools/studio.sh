@@ -317,7 +317,7 @@ cat > "$OUT" <<HTML
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>drmAIcu Studio — управление играми</title>
+<title>drmRobloxStudio — управление играми</title>
 <style>
 :root,[data-theme="light"]{--bg:#f3f4f6;--fg:#111827;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--accent2:#8b5cf6;--border:#e5e7eb}
 [data-skin="neon"]{--bg:#07090f;--card:#0e1220;--fg:#e8ecf5;--muted:#8b93a7;--accent:#22d3ee;--accent2:#a78bfa;--border:#1c2336}

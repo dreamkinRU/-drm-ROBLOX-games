@@ -20,7 +20,7 @@ sed -i "s/g01-star-forge/$ID-$slug/g" src/Game.lua
 sed -i "1s|.*|# $ID — $NAME ($GENRE)|" README.md
 python3 tools/lua_check.py src/*.lua || { echo "lua QA FAIL — шаблон сломан?" >&2; exit 1; }
 git add -A
-git -c commit.gpgsign=false -c user.email=dev@drm.local -c user.name=drmAIcu commit -q -m "feat($ID-$slug): $NAME — шаблон от g01 (StoreName=$ID-$slug)"
+git -c commit.gpgsign=false -c user.email=dev@drm.local -c user.name=drmRobloxStudio commit -q -m "feat($ID-$slug): $NAME — шаблон от g01 (StoreName=$ID-$slug)"
 if [ "$DRY" = 1 ]; then echo "DRY: ветка $br создана локально в $wt, без push/PR"; exit 0; fi
 sha=$(git rev-parse HEAD)
 git push -q origin "$sha:$br" || { echo "push FAIL" >&2; exit 1; }
