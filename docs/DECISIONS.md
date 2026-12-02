@@ -366,3 +366,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Новый скин `ref` (4-й): bg #121212, card #1a1a1a/#1e1e1e, border #2a2a2a, radius 6–10px, без сетки/glow; логотип через spans lg-a/lg-b/lg-c/lg-d (#8a2be2/#00bfff/#7cfc00/muted) — для других скинов градиент-текст .logo остаётся как был.
 - KPI: per-nth-child цветной border+glow (#9d4edd/#00ff88/#ff6b35/#ffd700) + цветные цифры 24px; активная вкладка #4b0082; кнопки шапки border:0 transparent; .btn #8a2be2 radius 4px; pub-btn ghost.
 - Дефолт data-skin=ref (оба html-тега); миграция: stored neon → ref один раз (флаг drm-skin65), ручной выбор пользователя сохраняется. SKINS=[ref,neon,light,compact]; кнопка в шапке циклически по 4. neon/light/compact — прежние карточки, не тронуты.
+
+## D77 — Волна 66 (акцент «Референса» → синий #00bfff)
+- Пользователь: фиолетово-розовый (#9d4edd/#8a2be2/#4b0082) на тёмном фоне выглядит "розовеньким" — выбран синий #00bfff.
+- Перекрашено только внутри [data-skin="ref"] (+sw-ref): --accent #00bfff, --accent2 #7cfc00; .btn #00bfff с тёмным текстом #06121a, hover #00a3e0; вкладка/chip #0284c7; KPI-1 rgba(0,191,255,*); card hover #00bfff; pub-btn hover #00bfff/#7dd3fc; .skin.on #0b2437; toast/skrollbar/gbar #00bfff; code #7dd3fc.
+- Логотип: lg-a (drm) #e8e8e8, lg-b (AIcu) #00bfff, lg-c (Studio) #7cfc00 — фиолет из логотипа убран.
+- Не тронуты: семантические цвета (CI green #00ff88, P0 orange #ff6b35, ROI yellow #ffd700, ошибки #ff5555) и остальные 3 скина.
