@@ -25,9 +25,9 @@ api() {
   try_curl() {
     t=$1
     if [ -n "$t" ]; then
-      curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $t" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+      curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $t" -H "User-Agent: drmRobloxStudio-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
     else
-      curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
+      curl -s --connect-timeout 3 --max-time 10 -o "$tmp" -w '%{http_code}' -H "User-Agent: drmRobloxStudio-studio-panel" -H "Accept: application/vnd.github+json" "$url" 2>/dev/null
     fi
   }
   t1=$(gh_tok_n 1)
@@ -85,9 +85,9 @@ apip() {
   try_put() {
     t=$1
     if [ -n "$t" ]; then
-      curl -s --connect-timeout 3 --max-time 15 -X "$m" -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $t" -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$body" "$url" 2>/dev/null
+      curl -s --connect-timeout 3 --max-time 15 -X "$m" -o "$tmp" -w '%{http_code}' -H "Authorization: Bearer $t" -H "User-Agent: drmRobloxStudio-studio-panel" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$body" "$url" 2>/dev/null
     else
-      curl -s --connect-timeout 3 --max-time 15 -X "$m" -o "$tmp" -w '%{http_code}' -H "User-Agent: drmAIcu-studio-panel" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$body" "$url" 2>/dev/null
+      curl -s --connect-timeout 3 --max-time 15 -X "$m" -o "$tmp" -w '%{http_code}' -H "User-Agent: drmRobloxStudio-studio-panel" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "$body" "$url" 2>/dev/null
     fi
   }
   t1=$(gh_tok_n 1)

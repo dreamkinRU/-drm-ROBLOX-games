@@ -318,7 +318,7 @@ def main():
             f.write(str(os.getpid()))
     except OSError:
         pass
-    log("drmAIcu Studio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
+    log("drmRobloxStudio panel: http://127.0.0.1:%d/  build=%s" % (PORT, sha()))
     log("root=%s  log=%s  pid=.drm-serve.pid" % (ROOT, LOGF))
     srv.serve_forever()
 

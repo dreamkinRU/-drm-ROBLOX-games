@@ -9,8 +9,8 @@ toast() {
   ps=$(mktemp --suffix=.ps1)
   {
     printf '%s\n' '$ErrorActionPreference="SilentlyContinue"'
-    printf '%s\n' 'try { Import-Module BurntToast -ErrorAction Stop; New-BurntToastNotification -Text "drmAIcu CI", "'"$1"'" } catch {'
-    printf '%s\n' '  try { [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime]>$null; $t=[Windows.UI.Notifications.ToastTemplateType]::ToastText02; $x=[Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent($t); $x.GetElementsByTagName("text")[0].AppendChild($x.CreateTextNode("'"$1"'"))>$null; $n=[Windows.UI.Notifications.ToastNotification]::new($x); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("drmAIcu").Show($n) } catch {}'
+    printf '%s\n' 'try { Import-Module BurntToast -ErrorAction Stop; New-BurntToastNotification -Text "drmRobloxStudio CI", "'"$1"'" } catch {'
+    printf '%s\n' '  try { [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime]>$null; $t=[Windows.UI.Notifications.ToastTemplateType]::ToastText02; $x=[Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent($t); $x.GetElementsByTagName("text")[0].AppendChild($x.CreateTextNode("'"$1"'"))>$null; $n=[Windows.UI.Notifications.ToastNotification]::new($x); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("drmRobloxStudio").Show($n) } catch {}'
     printf '%s\n' '}'
   } > "$ps"
   powershell -NoProfile -File "$ps" >/dev/null 2>&1
