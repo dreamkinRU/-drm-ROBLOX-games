@@ -372,3 +372,9 @@ P2: g05 TD, g09 гонки, g08 PvP, g07 escape — сложнее в конте
 - Перекрашено только внутри [data-skin="ref"] (+sw-ref): --accent #00bfff, --accent2 #7cfc00; .btn #00bfff с тёмным текстом #06121a, hover #00a3e0; вкладка/chip #0284c7; KPI-1 rgba(0,191,255,*); card hover #00bfff; pub-btn hover #00bfff/#7dd3fc; .skin.on #0b2437; toast/skrollbar/gbar #00bfff; code #7dd3fc.
 - Логотип: lg-a (drm) #e8e8e8, lg-b (AIcu) #00bfff, lg-c (Studio) #7cfc00 — фиолет из логотипа убран.
 - Не тронуты: семантические цвета (CI green #00ff88, P0 orange #ff6b35, ROI yellow #ffd700, ошибки #ff5555) и остальные 3 скина.
+
+## D78 — Волна 67 (анти-висяк /update)
+- Причины виса мастера обновлений на Windows: (1) git pull/fetch открывает pager (less) в cmd и ждёт клавишу; (2) Git Credential Manager показывает GUI-промпт, который GIT_TERMINAL_PROMPT=0 не глушит; (3) параллельные /update (кнопка + авто 120с) → index.lock; (4) ls-remote без env/таймаута.
+- Лечение: serve.py git() env = GIT_PAGER=cat, PAGER=cat, GCM_INTERACTIVE=never, GIT_CONFIG_COUNT=1 + credential.helper= (пустой), GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0; subprocess timeout → TimeoutExpired ловится, возвращается returncode=-1 «TIMEOUT …». UPDATE_LOCK (threading.Lock, acquire(blocking=False)) → второй /update сразу {busy:true}; do_update обёрнут в try/finally release. remote_sha → git(ls-remote, timeout=15).
+- JS панели (оба блока): ответ d.busy → кнопка: тост «обновление уже выполняется — подожди…» и возврат исходного label; авто-тик: тихий return. start.bat: set GIT_TERMINAL_PROMPT/GCM_INTERACTIVE/GIT_PAGER/PAGER после cd /d.
+- Правило не менялось: pull-only, push никогда; dirty tree не трогаем.

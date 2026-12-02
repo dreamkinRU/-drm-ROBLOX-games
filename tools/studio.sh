@@ -779,7 +779,7 @@ else{sd.setAttribute('data-tip','file:// — запусти start.bat в кор�
 try{if(localStorage.getItem(KEY)==='0')on=false}catch(e){}
 function paint(){if(b)b.textContent=on?'⏱ авто вкл':'⏱ авто выкл'}
 function tick(){if(location.protocol!=='http:'||document.hidden)return;
-fetch('/update').then(function(r){return r.json()}).then(function(d){
+fetch('/update').then(function(r){return r.json()}).then(function(d){if(d.busy)return;
 if(d.updated){fetch('/regen').then(function(){location.reload()});return}
 var sd=document.getElementById('srvDot');if(sd)sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.new||'?')+' · OK · автопроверка каждые 120с')}).catch(function(){})}
 function arm(){if(timer)clearInterval(timer);timer=null;if(on)timer=setInterval(tick,120000)}
@@ -795,7 +795,7 @@ b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('gi
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
 var opt=ac?{signal:ac.signal}:{};
 if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
-fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){if(d.busy){note('обновление уже выполняется — подожди…');setBtn(label);b.disabled=false;return}
 if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
 setBtn(label);b.setAttribute('data-tip','уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));
@@ -1258,7 +1258,7 @@ else{sd.setAttribute('data-tip','file:// — запусти start.bat в кор�
 try{if(localStorage.getItem(KEY)==='0')on=false}catch(e){}
 function paint(){if(b)b.textContent=on?'⏱ авто вкл':'⏱ авто выкл'}
 function tick(){if(location.protocol!=='http:'||document.hidden)return;
-fetch('/update').then(function(r){return r.json()}).then(function(d){
+fetch('/update').then(function(r){return r.json()}).then(function(d){if(d.busy)return;
 if(d.updated){fetch('/regen').then(function(){location.reload()});return}
 var sd=document.getElementById('srvDot');if(sd)sd.setAttribute('data-tip','сервер '+location.host+' · build '+(d.new||'?')+' · OK · автопроверка каждые 120с')}).catch(function(){})}
 function arm(){if(timer)clearInterval(timer);timer=null;if(on)timer=setInterval(tick,120000)}
@@ -1274,7 +1274,7 @@ b.onclick=function(){b.disabled=true;setBtn('🔄 проверяю...');note('gi
 var ac=(typeof AbortController!=='undefined')?new AbortController():null;
 var opt=ac?{signal:ac.signal}:{};
 if(ac)setTimeout(function(){try{ac.abort()}catch(e){}},180000);
-fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+fetch('/update',opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){if(d.busy){note('обновление уже выполняется — подожди…');setBtn(label);b.disabled=false;return}
 if(d.updated){setBtn('🔄 '+d.old+' → '+d.new);note('обновлено, перегенерирую панель...');
 fetch('/regen').then(function(){location.reload()});return}
 setBtn(label);b.setAttribute('data-tip','уже свежая версия, build '+(d.new||'?')+(d.log?(' · '+d.log.split('\n').pop()):''));

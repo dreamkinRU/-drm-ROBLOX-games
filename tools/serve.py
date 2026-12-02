@@ -6,7 +6,7 @@
 #   GET /regen       — перегенерировать панель: sh tools/studio.sh studio.html
 #   GET /<file>      — статика из корня репо (game-*.html и т.п.), без выхода за пределы корня
 # Запуск: tools\start.bat поднимает автоматически; вручную: python tools\serve.py
-import json, os, re, shutil, socket, subprocess, sys, time
+import json, os, re, shutil, socket, subprocess, sys, threading, time
 from urllib.parse import urlparse, parse_qs
 SLUG_RE = re.compile(r'^g\d{2}-[a-z0-9-]+$')
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,7 +25,7 @@ def remote_sha():
         return REMOTE["sha"]
     r = None
     try:
-        out = subprocess.run(["git", "-C", ROOT, "ls-remote", "origin", "main"], capture_output=True, text=True, timeout=10).stdout
+        out = git("ls-remote", "origin", "main", timeout=15).stdout
         r = out.split()[0][:7] if out.strip() else None
     except Exception:
         pass
@@ -64,7 +64,20 @@ def git(*args, timeout=90):
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"   # никогда не спрашивать логин/пароль — падать сразу
     env["GIT_OPTIONAL_LOCKS"] = "0"
-    return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, timeout=timeout, env=env)
+    env["GIT_PAGER"] = "cat"           # без less — иначе git pull зависнет в окне cmd
+    env["PAGER"] = "cat"
+    env["GCM_INTERACTIVE"] = "never"   # Git Credential Manager без GUI-промпта (главная причина виса на Windows)
+    env["GIT_CONFIG_COUNT"] = "1"      # credential.helper= (пустой) — никаких credential-helper'ов вообще
+    env["GIT_CONFIG_KEY_0"] = "credential.helper"
+    env["GIT_CONFIG_VALUE_0"] = ""
+    try:
+        return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        class _R:
+            returncode = -1
+            stdout = ""
+            stderr = "TIMEOUT %ss: git %s" % (timeout, " ".join(args))
+        return _R()
 
 
 def sha():
@@ -104,7 +117,21 @@ def run_tool(args, timeout):
         return {"ok": False, "error": str(e), "out": ""}
 
 
+UPDATE_LOCK = threading.Lock()
+
+
 def do_update():
+    # один /update за раз: кнопка + автопроверка каждые 120с не должны пересекаться (index.lock)
+    if not UPDATE_LOCK.acquire(blocking=False):
+        return {"ok": True, "busy": True, "old": sha(), "new": sha(),
+                "log": "уже выполняется другое обновление — подожди"}
+    try:
+        return _do_update_inner()
+    finally:
+        UPDATE_LOCK.release()
+
+
+def _do_update_inner():
     old = sha()
     log = []
     try:

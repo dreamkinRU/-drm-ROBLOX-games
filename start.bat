@@ -17,6 +17,11 @@ if /i not "%~f0"=="%TEMP%\drm_start_run.bat" (
   exit /b
 )
 cd /d "%DRM_ROOT%"
+REM анти-висяк git: без pager, без credential-GUI, без терминальных промптов
+set "GIT_TERMINAL_PROMPT=0"
+set "GCM_INTERACTIVE=never"
+set "GIT_PAGER=cat"
+set "PAGER=cat"
 
 if not exist tools\studio.sh (
   echo tools\studio.sh не найден — переключаюсь на main и обновляюсь...
