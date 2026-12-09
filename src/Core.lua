@@ -37,11 +37,11 @@ local function withRetry(fn, tries)
 	tries = tries or 3
 	for i = 1, tries do
 		local ok, res = pcall(fn)
-		if ok then return res end
-		task.wait(0.5 * i)
+		if ok then return true, res end
+		if i < tries then task.wait(0.5 * i) end
 	end
 	warn("DataStore: операция не удалась после 3 попыток")
-	return nil
+	return false
 end
 
 function Core.Defaults() return {Coins = 0, Keys = 0, Extra = {}} end
@@ -64,9 +64,35 @@ function Core.Sync(p)
 	if not e then e = Instance.new("StringValue", ls); e.Name = "Event" end
 end
 
+-- Serialize writes and keep a departing player's final save ahead of a local rejoin.
+local sessions = {}
+local function ready(p)
+	local session = sessions[p.UserId]
+	return session and session.player == p and session.ready and not session.closing
+end
+
+local profileReady = Instance.new("BindableEvent")
+function Core.OnProfileReady(callback)
+	local function invoke(p)
+		if ready(p) then callback(p) end
+	end
+	local connection = profileReady.Event:Connect(invoke)
+	for _, session in pairs(sessions) do
+		if ready(session.player) then task.defer(invoke, session.player) end
+	end
+	return connection
+end
+
+local function writeProfile(userId, data)
+	return withRetry(function() getDS():SetAsync("u" .. userId, data) end)
+end
+
 function Core.Save(p)
-	local d = Core.Data[p.UserId]
-	if d then withRetry(function() getDS():SetAsync("u" .. p.UserId, d) end) end
+	local session = sessions[p.UserId]
+	if not ready(p) or session.writing then return end
+	session.writing = true
+	writeProfile(p.UserId, Core.Data[p.UserId])
+	session.writing = false
 end
 
 function Core.SetActionLabel(t) strVal("ActionLabel", t) end
@@ -81,8 +107,24 @@ function Core.SetRobuxItems(t)
 end
 function Core.Notify(p, msg) notify:FireClient(p, msg) end
 
-Players.PlayerAdded:Connect(function(p)
-	local saved = withRetry(function() return getDS():GetAsync("u" .. p.UserId) end)
+local lastAction = {}
+local lastBuy = {}
+local shuttingDown = false
+
+local function loadPlayer(p)
+	local id = p.UserId
+	while sessions[id] and sessions[id].closing do
+		task.wait()
+	end
+	if shuttingDown or sessions[id] or p.Parent ~= Players then return end
+	local session = {player = p}
+	sessions[id] = session
+	local ok, saved = withRetry(function() return getDS():GetAsync("u" .. id) end)
+	if sessions[id] ~= session or p.Parent ~= Players or shuttingDown then return end
+	if not ok or (saved ~= nil and type(saved) ~= "table") then
+		p:Kick("Не удалось загрузить прогресс. Пожалуйста, зайдите снова.")
+		return
+	end
 	if saved then
 		saved.Coins = saved.Coins or 0
 		saved.Keys = saved.Keys or 0
@@ -90,19 +132,44 @@ Players.PlayerAdded:Connect(function(p)
 		saved.Version = 1
 	end
 	Core.Data[p.UserId] = saved or Core.Defaults()
-	Core.Data[p.UserId].Extra = Core.Data[p.UserId].Extra or {}
+	session.ready = true
 	Core.Sync(p)
+	profileReady:Fire(p)
 	task.delay(6, function()
-		if Core.PassId ~= 0 and not Core.Data[p.UserId].Extra.X2 then
+		if ready(p) and Core.PassId ~= 0 and not Core.Data[p.UserId].Extra.X2 then
 			pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end)
 		end
 	end)
-end)
-Players.PlayerRemoving:Connect(function(p) Core.Save(p); Core.Data[p.UserId] = nil end)
-game:BindToClose(function() for _, p in Players:GetPlayers() do Core.Save(p) end end)
+end
+Players.PlayerAdded:Connect(loadPlayer)
+for _, p in Players:GetPlayers() do task.defer(loadPlayer, p) end
 
-local lastAction = {}
+local function closePlayer(p)
+	local id = p.UserId
+	local session = sessions[id]
+	if not session or session.player ~= p or session.closing then return end
+	session.closing = true
+	local data = session.ready and Core.Data[id]
+	if data then data.Extra.LastSeen = os.time() end
+	Core.Data[id] = nil
+	lastAction[id] = nil
+	lastBuy[id] = nil
+	while session.writing do task.wait() end
+	if data then writeProfile(id, data) end
+	sessions[id] = nil
+end
+
+Players.PlayerRemoving:Connect(closePlayer)
+game:BindToClose(function()
+	shuttingDown = true
+	local pending = {}
+	for _, session in pairs(sessions) do table.insert(pending, session.player) end
+	for _, p in ipairs(pending) do task.spawn(closePlayer, p) end
+	while next(sessions) do task.wait() end
+end)
+
 action.OnServerEvent:Connect(function(p)
+	if not ready(p) then return end
 	local now = tick()
 	if now - (lastAction[p.UserId] or 0) < 0.05 then return end
 	lastAction[p.UserId] = now
@@ -115,8 +182,8 @@ action.OnServerEvent:Connect(function(p)
 	Core.Sync(p)
 end)
 
-local lastBuy = {}
 buy.OnServerInvoke = function(p, id)
+	if not ready(p) then return false end
 	local now = tick()
 	if now - (lastBuy[p.UserId] or 0) < 0.1 then return false end
 	lastBuy[p.UserId] = now
@@ -126,7 +193,7 @@ buy.OnServerInvoke = function(p, id)
 end
 
 askPass.OnServerEvent:Connect(function(p)
-	if Core.PassId ~= 0 then pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end) end
+	if ready(p) and Core.PassId ~= 0 then pcall(function() MPS:PromptGamePassPurchase(p, Core.PassId) end) end
 end)
 
 doneTut.OnServerEvent:Connect(function(p)
@@ -136,7 +203,7 @@ end)
 
 MPS.ProcessReceipt = function(info)
 	local d = Core.Data[info.PlayerId]
-	if not d then return Enum.ProductPurchaseDecision.PurchaseGranted end
+	if not d then return Enum.ProductPurchaseDecision.NotProcessedYet end
 	if info.ProductType == Enum.ProductType.GamePass and info.ProductId == Core.PassId then
 		d.Extra.X2 = true
 	elseif info.ProductType == Enum.ProductType.DeveloperProduct then
@@ -156,6 +223,7 @@ end)
 
 local resetMe = Instance.new("RemoteEvent", ev); resetMe.Name = "ResetMe"
 resetMe.OnServerEvent:Connect(function(p)
+	if not ready(p) then return end
 	Core.Data[p.UserId] = Core.Defaults()
 	Core.Sync(p)
 	Core.Notify(p, "Прогресс сброшен")
