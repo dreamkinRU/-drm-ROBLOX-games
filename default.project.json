@@ -5,39 +5,72 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Core": {
-        "$className": "ModuleScript",
         "$path": "src/Core.lua"
       }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "Game": {
-        "$className": "Script",
         "$path": "src/Game.lua"
       },
       "Extras": {
-        "$className": "Script",
         "$path": "src/Extras.lua"
       },
       "Pro": {
-        "$className": "Script",
         "$path": "src/Pro.lua"
       },
       "Admin": {
-        "$className": "Script",
         "$path": "src/Admin.lua"
       },
       "Event": {
-        "$className": "Script",
         "$path": "src/Event.lua"
       }
     },
-    "StarterPlayerScripts": {
-      "$className": "StarterPlayerScripts",
-      "ClientUI": {
-        "$className": "LocalScript",
-        "$path": "src/ClientUI.lua"
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "ClientUI": {
+          "$path": "src/ClientUI.lua"
+        }
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$ignoreUnknownInstances": true,
+      "Floor": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [90, 2, 90],
+          "Color": [0.208, 0.251, 0.306],
+          "Material": "Slate",
+          "CFrame": [0, -1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        }
+      },
+      "StartSpawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [10, 1, 10],
+          "Color": [0.208, 0.608, 0.639],
+          "Material": "SmoothPlastic",
+          "Neutral": true,
+          "Duration": 0,
+          "CFrame": [0, 0.5, 26, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        }
       }
     }
-  }
+  },
+  "syncRules": [
+    {
+      "pattern": "src/ClientUI.lua",
+      "use": "clientScript"
+    },
+    {
+      "pattern": "src/{Game,Extras,Pro,Admin,Event}.lua",
+      "use": "serverScript"
+    }
+  ],
+  "emitLegacyScripts": true
 }
