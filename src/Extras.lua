@@ -4,7 +4,7 @@ local Core = require(RS:WaitForChild("Core"))
 
 local DAY = 86400
 
-Players.PlayerAdded:Connect(function(p)
+Core.OnProfileReady(function(p)
 	local d = Core.Data[p.UserId]
 	if not d then return end
 	d.Extra = d.Extra or {}
