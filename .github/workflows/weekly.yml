@@ -18,10 +18,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sh tools/report.sh > report.md
+          gh label create report --repo "$GITHUB_REPOSITORY" --color 1D76DB --description "Weekly studio report" --force
           title="Weekly report — $(date +%Y-%m-%d)"
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
-            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" -b "$(cat report.md)"
+            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --body-file report.md
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$(cat report.md)" --label "report"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file report.md --label "report"
           fi
